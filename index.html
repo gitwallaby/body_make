@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>body_make 動く試作 版 202612022203</title>
+<title>body_make 動く試作 版 202612041723</title>
 <style>
 :root{--bg:#0f1419;--card:#18202a;--card2:#1f2a37;--line:#2b3748;--txt:#e8eef5;--sub:#92a3b8;--acc:#4cc9a0;--acc2:#3b82f6;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -56,17 +56,53 @@ button{font:inherit;color:inherit;cursor:pointer}
 .msg.w{color:var(--warn)}
 details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
 .empty{color:var(--sub);font-size:13px;padding:6px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+.cal .wh{font-size:11px;color:var(--sub);text-align:center;padding:2px 0}
+.cd{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 0 4px;min-height:46px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--txt)}
+.cd.blank{background:transparent;border:0}
+.cd.today .dn{color:var(--acc);font-weight:700}
+.cd.sel{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset}
+.cd .dots{display:flex;gap:2px}
+i.d{display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #3d4b5f;background:transparent}
+i.d.t-done{background:var(--acc);border-color:var(--acc)}
+i.d.t-part{background:var(--warn);border-color:var(--warn)}
+i.d.t-miss{background:var(--bad);border-color:var(--bad)}
+i.d.t-plan{border-color:var(--acc2)}
+i.d.f-rec{background:#9ec5ff;border-color:#9ec5ff}
+i.d.c-ok{background:var(--acc);border-color:var(--acc)}
+i.d.c-mid{background:var(--warn);border-color:var(--warn)}
+i.d.c-hi{background:var(--bad);border-color:var(--bad)}
+.legend{font-size:11px;color:var(--sub);line-height:1.7;margin-top:8px}
+.legend i.d{margin:0 2px 0 6px;vertical-align:-1px}
+.wk{display:grid;grid-template-columns:34px 1fr;gap:6px;align-items:center;margin-top:6px}
+.wk span{font-size:13px;text-align:center}
+.mn{border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
 </style>
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make</span><span class="ver">動く試作 版 202612022203</span></h1></header>
+<header class="top"><h1><span>body_make</span><span class="ver">動く試作 版 202612041723</span></h1></header>
 <div class="banner">入力したものは<b>この端末の中だけ</b>に保存され、ネットには送られません。公開ページ自体には、ダミーしか入っていません。ブラウザのデータを消すと記録も消えるので、<b>こまめに「書き出し」</b>でバックアップしてください。</div>
 <main>
-  <h2>1. 今日</h2>
+  <h2>カレンダー</h2>
+  <div class="card">
+    <div class="row"><button class="btn ghost sm" id="mprev">‹ 前の月</button><b id="mtitle"></b><button class="btn ghost sm" id="mnext">次の月 ›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend">各日の点は左から トレーニング・食事・疲労管理。<br>
+      トレ:<i class="d t-done"></i>予定どおり<i class="d t-part"></i>一部<i class="d t-miss"></i>未実施<i class="d t-plan"></i>これから<br>
+      食事:<i class="d f-rec"></i>記録あり(食事は第2段階で入ります)<br>
+      疲労:<i class="d c-ok"></i>1〜2 <i class="d c-mid"></i>3 <i class="d c-hi"></i>4〜5(記録した日に色が付きます)</div>
+  </div>
+
+  <h2>1. この日</h2>
   <div class="card">
     <label class="f" for="date">日付</label>
     <input type="date" id="date">
+    <div class="sub" id="daylbl" style="margin-top:4px"></div>
+    <label class="f" for="plansel">この日のメニュー(予定)</label>
+    <select id="plansel"></select>
+    <div class="sub" id="planitems" style="margin-top:4px"></div>
+    <button class="btn ghost sm" id="planfill" style="margin-top:6px;width:100%">予定の種目を「今日の種目」に入れる</button>
     <label class="f" for="menu">メニュー名(例: 月・背中の日)</label>
     <input type="text" id="menu" placeholder="メニュー名">
     <div class="btns">
@@ -77,7 +113,7 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
     <div class="msg" id="msg1"></div>
   </div>
 
-  <h2>2. 今日の状態</h2>
+  <h2>2. この日の状態</h2>
   <div class="card">
     <div class="sub">きょうの疲労度(1=元気 5=かなり疲れている)</div>
     <div class="seg" id="fat" style="margin-top:6px"></div>
@@ -89,13 +125,13 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
     </div>
   </div>
 
-  <h2>3. 今日の種目</h2>
+  <h2>3. この日の種目</h2>
   <div id="entries"></div>
   <div class="card">
     <label class="f" for="addname">種目を足す(台帳にある名前を選ぶか、新しい名前を入れる)</label>
     <input type="text" id="addname" list="ledlist" placeholder="種目名">
     <datalist id="ledlist"></datalist>
-    <button class="btn" id="add" style="margin-top:8px">今日に足す</button>
+    <button class="btn" id="add" style="margin-top:8px">この日に足す</button>
   </div>
 
   <div class="btns" style="margin-top:0">
@@ -107,7 +143,7 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
   <div class="card">
     <div class="sub">列: 日付 / 種目 / 重さkg / 回数 / セット数 / 器具の設定 / 意識すること・メモ / 疲労度(その日の最初の行だけ)。✓ の付いたセットだけが対象です。同じ重さ・同じ回数のセットは1行にまとめて、セット数に個数を入れます。</div>
     <label class="f" for="range">対象</label>
-    <select id="range"><option value="today">今日のぶんだけ</option><option value="all">全部の日</option></select>
+    <select id="range"><option value="today">選んだ日のぶんだけ</option><option value="all">全部の日</option></select>
     <div class="btns">
       <button class="btn sm" id="copy">コピー(貼り付け用)</button>
       <button class="btn sm ghost" id="csv">CSV ファイルに保存</button>
@@ -118,10 +154,19 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
     <textarea id="preview" readonly></textarea>
   </div>
 
-  <h2>5. 種目の台帳</h2>
+  <h2>5. メニュー(予定)と種目の台帳</h2>
   <div class="card">
     <details>
-      <summary>名前・目安・並び順を直す</summary>
+      <summary>メニューと曜日の予定を決める</summary>
+      <div class="sub" style="margin-top:6px">メニュー=その日にやる種目のまとまり(例: 背中の日)。種目名は台帳と同じ名前を1行に1つ書きます。曜日ごとに既定のメニューを決めると、カレンダーに予定が出ます。日ごとの変更は上の「この日のメニュー」で。</div>
+      <div id="menus"></div>
+      <button class="btn ghost sm" id="addmenu" style="margin-top:8px;width:100%">メニューを足す</button>
+      <div class="mn"><div class="sub">曜日ごとの既定のメニュー</div><div id="week"></div></div>
+    </details>
+  </div>
+  <div class="card">
+    <details>
+      <summary>種目の名前・目安・並び順を直す</summary>
       <div id="ledger"></div>
     </details>
   </div>
@@ -129,7 +174,7 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
 </div>
 <script>
 (function () {
-  var VER = "202612022203";
+  var VER = "202612041723";
   var KEY = "body_make_data_v1";
   var S = null, memStore = null, storeOK = true;
   var wipeArm = false, wipeTimer = null, saveTimer = null;
@@ -156,10 +201,45 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
     if (storeOK) { m.className = "msg"; var d = new Date(); m.textContent = "保存しました " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
     else { m.className = "msg w"; m.textContent = "この端末では保存できません(開いている間だけ有効)"; }
   }
-  function saveSoon() { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveNow(); refreshPreview(); }, 400); }
+  function saveSoon() { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveNow(); refreshPreview(); renderCal(); }, 400); }
 
   S = load();
+  function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; }
+  fixS();
   var cur = dstr(new Date());
+  var viewY = +cur.slice(0, 4), viewM = +cur.slice(5, 7);
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  function wdOf(s) { var a = s.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]).getDay(); }
+  function menuById(id) { for (var i = 0; i < S.menus.length; i++) if (S.menus[i].id === id) return S.menus[i]; return null; }
+  function planId(date) { if (S.plan[date] !== undefined) return S.plan[date]; return S.week[wdOf(date)] || ""; }
+  function planMenu(date) { var id = planId(date); return id ? menuById(id) : null; }
+  /* トレの達成: 予定の種目が全部できた=done、一部=part、できていない過去日=miss、これから=plan、予定なし=空 */
+  function trainState(date) {
+    var s = S.sessions[date], m = planMenu(date);
+    var doneNames = {}, anyDone = false;
+    if (s) (s.entries || []).forEach(function (e) {
+      if ((e.sets || []).some(function (st) { return st.d && st.r !== "" && st.r != null; })) { doneNames[e.ex] = true; anyDone = true; }
+    });
+    var items = m ? (m.items || []) : [];
+    if (!items.length) return anyDone ? "done" : "";
+    var n = items.filter(function (x) { return doneNames[x]; }).length;
+    if (n === items.length) return "done";
+    if (n > 0 || anyDone) return "part";
+    return date < dstr(new Date()) ? "miss" : "plan";
+  }
+  function fatState(date) { var s = S.sessions[date]; var f = s ? s.fatigue : 0; return !f ? "" : f <= 2 ? "c-ok" : f === 3 ? "c-mid" : "c-hi"; }
+  function foodState(date) { var s = S.sessions[date]; return s && s.food && s.food.length ? "f-rec" : ""; }
+  function renderCal() {
+    $("mtitle").textContent = viewY + "年" + viewM + "月";
+    var first = new Date(viewY, viewM - 1, 1).getDay(), days = new Date(viewY, viewM, 0).getDate(), t = dstr(new Date());
+    var h = WD.map(function (w) { return '<div class="wh">' + w + "</div>"; }).join("");
+    for (var b = 0; b < first; b++) h += '<div class="cd blank"></div>';
+    for (var d = 1; d <= days; d++) {
+      var ds = viewY + "-" + p2(viewM) + "-" + p2(d), ts = trainState(ds), fs = foodState(ds), cs = fatState(ds);
+      h += '<button class="cd' + (ds === cur ? " sel" : "") + (ds === t ? " today" : "") + '" data-day="' + ds + '"><span class="dn">' + d + '</span><span class="dots"><i class="d' + (ts ? " t-" + ts : "") + '"></i><i class="d' + (fs ? " " + fs : "") + '"></i><i class="d' + (cs ? " " + cs : "") + '"></i></span></button>';
+    }
+    $("cal").innerHTML = h;
+  }
 
   function sess(create) {
     var s = S.sessions[cur];
@@ -196,6 +276,29 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
 
   function render() {
     $("date").value = cur;
+    $("daylbl").textContent = md(cur) + "(" + WD[wdOf(cur)] + ")";
+    var pid = planId(cur), pm = planMenu(cur), defm = S.week[wdOf(cur)] ? menuById(S.week[wdOf(cur)]) : null;
+    var po = '<option value="__def"' + (S.plan[cur] === undefined ? " selected" : "") + ">曜日の既定: " + esc(defm ? defm.name : "なし") + "</option>";
+    po += '<option value=""' + (S.plan[cur] === "" ? " selected" : "") + ">休み(予定なし)</option>";
+    S.menus.forEach(function (m) { po += '<option value="' + esc(m.id) + '"' + (S.plan[cur] === m.id ? " selected" : "") + ">" + esc(m.name) + "</option>"; });
+    $("plansel").innerHTML = po;
+    $("planitems").textContent = pm ? "予定: " + (pm.items || []).join("、") : "この日の予定はありません。";
+    $("planfill").style.display = pm && (pm.items || []).length ? "" : "none";
+    var mh = "";
+    S.menus.forEach(function (m, i) {
+      mh += '<div class="led" style="margin-top:10px"><input type="text" data-m="' + i + '" data-f="name" value="' + esc(m.name) + '" placeholder="メニュー名"><button class="btn ghost sm" data-mdel="' + i + '" style="padding:9px 4px">消す</button></div>' +
+        '<textarea data-m="' + i + '" data-f="items" placeholder="種目名を1行に1つ" style="margin-top:4px;min-height:70px">' + esc((m.items || []).join("\n")) + "</textarea>";
+    });
+    $("menus").innerHTML = mh || '<div class="empty">まだメニューがありません。</div>';
+    var wh = "";
+    for (var w = 0; w < 7; w++) {
+      wh += '<div class="wk"><span>' + WD[w] + '</span><select data-wd="' + w + '"><option value="">なし(休み)</option>';
+      S.menus.forEach(function (m) { wh += '<option value="' + esc(m.id) + '"' + (S.week[w] === m.id ? " selected" : "") + ">" + esc(m.name) + "</option>"; });
+      wh += "</select></div>";
+    }
+    $("week").innerHTML = wh;
+    viewY = +cur.slice(0, 4); viewM = +cur.slice(5, 7);
+    renderCal();
     var s = sess(false) || { menu: "", fatigue: 0, sleep: "", rhr: "", hrv: "", entries: [] };
     $("menu").value = s.menu || "";
     $("sleep").value = s.sleep; $("rhr").value = s.rhr; $("hrv").value = s.hrv;
@@ -306,6 +409,13 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
       });
       S.sessions[p[0]] = { menu: p[1], fatigue: p[2], sleep: 7, rhr: 55, hrv: 60, entries: es };
     });
+    if (!S.menus.length) {
+      S.menus.push({ id: "mdummy1", name: "ダミー・背中の日", items: ["ダミー:ラットプルダウン", "ダミー:サイドレイズ"] });
+      S.menus.push({ id: "mdummy2", name: "ダミー・胸の日", items: ["ダミー:インクラインプレス", "ダミー:サイドレイズ"] });
+      S.week[1] = "mdummy1"; S.week[4] = "mdummy2";
+    }
+    S.plan[shiftDay(cur, -7)] = "mdummy1"; S.plan[shiftDay(cur, -3)] = "mdummy2";
+    if (S.plan[cur] === undefined) S.plan[cur] = "mdummy1";
     names.forEach(function (nm) { addEntry(nm[0]); });
     var s = sess(true); if (!s.menu) s.menu = "ダミー・今日";
   }
@@ -316,6 +426,15 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
     if (t.id === "menu") { sess(true).menu = t.value; saveSoon(); return; }
     if (t.id === "sleep" || t.id === "rhr" || t.id === "hrv") { sess(true)[t.id] = t.value; saveSoon(); return; }
     if (t.id === "range") { refreshPreview(); return; }
+    if (t.getAttribute("data-m") != null) {
+      var mm = S.menus[+t.getAttribute("data-m")];
+      if (mm) {
+        if (t.getAttribute("data-f") === "name") mm.name = t.value;
+        else mm.items = t.value.split("\n").map(function (x) { return x.replace(/^\s+|\s+$/g, ""); }).filter(Boolean);
+        saveSoon();
+      }
+      return;
+    }
     if (t.getAttribute("data-l") != null) {
       var l = S.ledger[+t.getAttribute("data-l")], f = t.getAttribute("data-f");
       if (l) { l[f] = f === "n" ? (t.value === "" ? "" : parseInt(t.value, 10) || 0) : t.value; saveSoon(); }
@@ -338,11 +457,33 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
     }
   });
   $("date").addEventListener("change", function () { if (this.value) { cur = this.value; render(); } });
+  document.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (t.id === "plansel") { if (t.value === "__def") delete S.plan[cur]; else S.plan[cur] = t.value; saveNow(); render(); return; }
+    if (t.getAttribute("data-wd") != null) { S.week[+t.getAttribute("data-wd")] = t.value; saveNow(); render(); }
+  });
+  function shiftMonth(k) { viewM += k; if (viewM < 1) { viewM = 12; viewY--; } if (viewM > 12) { viewM = 1; viewY++; } renderCal(); }
+  $("mprev").addEventListener("click", function () { shiftMonth(-1); });
+  $("mnext").addEventListener("click", function () { shiftMonth(1); });
+  $("planfill").addEventListener("click", function () {
+    var m = planMenu(cur); if (!m) return;
+    var n = 0; (m.items || []).forEach(function (x) { if (addEntry(x)) n++; });
+    saveNow(); render(); say("msg1", n ? n + " 種目を入れました。" : "予定の種目はすべて入っています。", false);
+  });
+  $("addmenu").addEventListener("click", function () { S.menus.push({ id: "m" + Date.now(), name: "新しいメニュー", items: [] }); saveNow(); render(); });
   $("range").addEventListener("change", refreshPreview);
 
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest("button"); if (!b) return;
     var s;
+    if (b.getAttribute("data-day")) { cur = b.getAttribute("data-day"); render(); return; }
+    if (b.getAttribute("data-mdel") != null) {
+      var di = +b.getAttribute("data-mdel"), did = S.menus[di] && S.menus[di].id;
+      S.menus.splice(di, 1);
+      Object.keys(S.week).forEach(function (k) { if (S.week[k] === did) S.week[k] = ""; });
+      Object.keys(S.plan).forEach(function (k) { if (S.plan[k] === did) delete S.plan[k]; });
+      saveNow(); render(); return;
+    }
     if (b.getAttribute("data-fat")) { s = sess(true); var v = +b.getAttribute("data-fat"); s.fatigue = s.fatigue === v ? 0 : v; saveNow(); render(); return; }
     if (b.getAttribute("data-up") != null || b.getAttribute("data-dn") != null) {
       s = sess(true);
@@ -387,7 +528,7 @@ details summary{cursor:pointer;font-weight:700;font-size:15px;padding:4px 0}
       var self = this; wipeTimer = setTimeout(function () { wipeArm = false; self.textContent = "全部消す"; }, 4000);
     } else {
       clearTimeout(wipeTimer); wipeArm = false; this.textContent = "全部消す";
-      S = { ledger: [], sessions: {} }; saveNow(); render(); say("msg1", "全部消しました。", false);
+      S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {} }; saveNow(); render(); say("msg1", "全部消しました。", false);
     }
   });
   $("copy").addEventListener("click", function () {
