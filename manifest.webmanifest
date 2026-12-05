@@ -1,7 +1,7 @@
 {
   "name": "body_make",
   "short_name": "body_make",
-  "description": "筋トレ・食事・疲労管理のアプリ(動く試作 版 202612051056)",
+  "description": "筋トレ・食事・疲労管理のアプリ(動く試作 版 202612051529)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

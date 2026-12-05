@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>body_make 動く試作 版 202612051056</title>
+<title>body_make 動く試作 版 202612051529</title>
 <style>
 :root{--bg:#0f1419;--card:#18202a;--card2:#1f2a37;--line:#2b3748;--txt:#e8eef5;--sub:#92a3b8;--acc:#4cc9a0;--acc2:#3b82f6;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -119,11 +119,26 @@ header.top h1 .ver{margin-left:8px}
 .fab{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(66px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:var(--acc);color:#052018;border:0;font-size:30px;line-height:1;z-index:8;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .fabmenu{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(126px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 .fabmenu button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+label.chkl{display:flex;align-items:center;gap:8px;font-size:14px}
+input[type=checkbox]{width:22px;height:22px}
+.ch{width:100%;height:64px;display:block;margin:4px 0}
+.ch .ln{fill:none;stroke:var(--acc2);stroke-width:2}
+.ch circle{fill:var(--acc2)}
+.ch rect{fill:var(--line)}
+.ch rect.c-ok{fill:var(--acc)}
+.ch rect.c-mid{fill:var(--warn)}
+.ch rect.c-hi{fill:var(--bad)}
+.an{margin-bottom:12px}
+.fbars.tall{height:100px}
+.fb span.v{font-size:9px;color:var(--sub)}
+.dummy{border-style:dashed;opacity:.7}
+.gb{height:10px;border-radius:5px;background:var(--bg);margin:2px 0 8px;overflow:hidden}
+.gb i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--sub) 0 4px,transparent 4px 8px)}
 </style>
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612051056</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612051529</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner">保存はこの端末の中だけ。こまめにバックアップを。</div>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
@@ -148,10 +163,11 @@ header.top h1 .ver{margin-left:8px}
   <div class="card" id="fatpanel" style="display:none;margin-top:10px">
     <label class="f">疲労度</label>
     <div class="seg" id="fat"></div>
-    <div class="grid3">
+    <div class="grid3" style="grid-template-columns:1fr 1fr">
       <div><label class="f" for="sleep">睡眠(時間)</label><input type="number" id="sleep" inputmode="decimal" step="0.1" placeholder="7.0"></div>
       <div><label class="f" for="rhr">安静時心拍</label><input type="number" id="rhr" inputmode="numeric" placeholder="bpm"></div>
       <div><label class="f" for="hrv">HRV</label><input type="number" id="hrv" inputmode="numeric" placeholder="ms"></div>
+      <div><label class="f" for="vo2">VO2Max</label><input type="number" id="vo2" inputmode="decimal" placeholder="50"></div>
     </div>
   </div>
   <div class="next" id="nextmove"></div>
@@ -203,7 +219,29 @@ header.top h1 .ver{margin-left:8px}
 </section>
 
 <section class="view" id="view-anal">
-  <h2>分析</h2>
+  <div class="seg" id="anrange"><button data-andays="7">7日</button><button data-andays="30">30日</button></div>
+  <h2>AI に渡す</h2>
+  <div class="card">
+    <label class="chkl"><input type="checkbox" id="aiprof">プロフィールの数字を入れる</label>
+    <button class="btn" id="aicopy" style="margin-top:8px">AI に渡す</button>
+    <div class="msg" id="aimsg"></div>
+    <textarea id="aitxt" readonly style="display:none"></textarea>
+  </div>
+  <h2>有酸素コンディション</h2>
+  <div class="card" id="an-aero"></div>
+  <h2>トレのボリューム</h2>
+  <div class="card" id="an-vol"></div>
+  <h2>疲労</h2>
+  <div class="card" id="an-fat"></div>
+  <h2>成長予測(参考・ダミー)</h2>
+  <div class="card dummy" id="an-grow"></div>
+  <h2>CSV を取り込む</h2>
+  <div class="card">
+    <label class="btn sm ghost" for="csvfile" style="display:block;text-align:center;cursor:pointer">CSV ファイルを選ぶ</label>
+    <input type="file" id="csvfile" class="hid" accept=".csv,.txt,text/csv">
+    <div id="csvmap"></div>
+    <div class="msg w" id="csvmsg"></div>
+  </div>
 </section>
 
 <section class="view" id="view-set">
@@ -268,7 +306,7 @@ header.top h1 .ver{margin-left:8px}
 </nav>
 <script>
 (function () {
-  var VER = "202612051056";
+  var VER = "202612051529";
   var KEY = "body_make_data_v1";
   var S = null, memStore = null, storeOK = true;
   var wipeArm = false, wipeTimer = null, saveTimer = null;
@@ -295,7 +333,7 @@ header.top h1 .ver{margin-left:8px}
     if (storeOK) { m.className = "msg"; var d = new Date(); m.textContent = "保存しました " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
     else { m.className = "msg w"; m.textContent = "この端末では保存できません(開いている間だけ有効)"; }
   }
-  function saveSoon() { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveNow(); refreshPreview(); renderCal(); renderHome(); renderFood(); renderSetInfo(); }, 400); }
+  function saveSoon() { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveNow(); refreshPreview(); renderCal(); renderHome(); renderFood(); renderSetInfo(); renderAnal(); }, 400); }
 
   S = load();
   function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; }
@@ -413,7 +451,7 @@ header.top h1 .ver{margin-left:8px}
     renderCal();
     var s = sess(false) || { menu: "", fatigue: 0, sleep: "", rhr: "", hrv: "", entries: [], food: [] };
     $("menu").value = s.menu || "";
-    $("sleep").value = s.sleep; $("rhr").value = s.rhr; $("hrv").value = s.hrv;
+    $("sleep").value = s.sleep; $("rhr").value = s.rhr; $("hrv").value = s.hrv; $("vo2").value = s.vo2 == null ? "" : s.vo2;
     var fh = "";
     for (var f = 1; f <= 5; f++) fh += '<button data-fat="' + f + '"' + (s.fatigue === f ? ' class="on"' : "") + ">" + f + "</button>";
     $("fat").innerHTML = fh;
@@ -464,13 +502,13 @@ header.top h1 .ver{margin-left:8px}
       lg2 += '<div class="led"><input type="text" data-l="' + i + '" data-f="name" value="' + esc(l.name) + '"><input type="number" inputmode="numeric" data-l="' + i + '" data-f="n" value="' + esc(l.n) + '" title="標準のセット数"></div>' +
         '<div class="led2"><input type="text" data-l="' + i + '" data-f="hint" value="' + esc(l.hint) + '" placeholder="目安">' +
         '<div class="mini"><button data-lup="' + i + '">↑</button><button data-ldn="' + i + '">↓</button><button data-ldel="' + i + '">消す</button></div></div>' +
-        '<div class="led2"><input type="text" data-l="' + i + '" data-f="gear" value="' + esc(l.gear) + '" placeholder="ギア"><input type="text" data-l="' + i + '" data-f="result" value="' + esc(l.result) + '" placeholder="成果"></div>' +
+        '<div class="led2"><input type="text" data-l="' + i + '" data-f="gear" value="' + esc(l.gear) + '" placeholder="ギア"><input type="text" data-l="' + i + '" data-f="result" value="' + esc(l.result) + '" placeholder="成果"><input type="text" data-l="' + i + '" data-f="part" value="' + esc(l.part) + '" placeholder="部位"></div>' +
         '<textarea data-l="' + i + '" data-f="steps" placeholder="手順" style="margin-top:4px;min-height:48px">' + esc(l.steps) + "</textarea>";
     });
     $("ledlist").innerHTML = ld;
     $("ledger").innerHTML = lg2;
     refreshPreview();
-    renderHome(); renderFood(); renderSet();
+    renderHome(); renderFood(); renderSet(); renderAnal();
   }
 
   function addEntry(name) {
@@ -531,8 +569,8 @@ header.top h1 .ver{margin-left:8px}
 
   /* ダミー(見本)。過去2回ぶんは今日の 7日前・3日前 */
   function putDummy() {
-    var names = [["ダミー:ラットプルダウン", "5〜7回", 3], ["ダミー:サイドレイズ", "10〜12回", 2], ["ダミー:インクラインプレス", "5〜7回", 3]];
-    names.forEach(function (x) { if (!ledFind(x[0])) S.ledger.push({ name: x[0], hint: x[1], n: x[2] }); });
+    var names = [["ダミー:ラットプルダウン", "5〜7回", 3, "背中"], ["ダミー:サイドレイズ", "10〜12回", 2, "肩"], ["ダミー:インクラインプレス", "5〜7回", 3, "胸"]];
+    names.forEach(function (x) { if (!ledFind(x[0])) S.ledger.push({ name: x[0], hint: x[1], n: x[2], part: x[3] }); });
     var past = [
       [shiftDay(cur, -7), "ダミー・月", 3, [[30, 7, 3], [10, 12, 2], [25, 6, 3]], [{ t: "ダミー:鶏むね肉とごはん", p: true, o: 2, k: 650, g: 40 }, { t: "ダミー:ラーメン", p: false, o: 3, k: 900, g: 20 }]],
       [shiftDay(cur, -3), "ダミー・木", 2, [[32.5, 6, 3], [10, 12, 2], [27.5, 6, 2]], [{ t: "ダミー:卵とサラダ", p: true, o: 1, k: 350, g: 25 }, { t: "ダミー:鮭定食", p: true, o: 2, k: 700, g: 35 }]]
@@ -544,7 +582,7 @@ header.top h1 .ver{margin-left:8px}
         for (var c = 0; c < a[2]; c++) sets.push({ w: a[0], r: a[1], d: true });
         return { ex: nm[0], sets: sets, eq: k === 2 ? "ダミー: ベンチ角度30度" : "", memo: k === 0 ? "ダミー: 肩甲骨から動かす" : "" };
       });
-      S.sessions[p[0]] = { menu: p[1], fatigue: p[2], sleep: 7, rhr: 55, hrv: 60, entries: es, food: p[4] };
+      S.sessions[p[0]] = { menu: p[1], fatigue: p[2], sleep: 7, rhr: 55, hrv: 60, vo2: 48, entries: es, food: p[4] };
     });
     if (!S.menus.length) {
       S.menus.push({ id: "mdummy1", name: "ダミー・背中の日", items: ["ダミー:ラットプルダウン", "ダミー:サイドレイズ"] });
@@ -563,7 +601,7 @@ header.top h1 .ver{margin-left:8px}
   document.addEventListener("input", function (ev) {
     var t = ev.target;
     if (t.id === "menu") { sess(true).menu = t.value; saveSoon(); return; }
-    if (t.id === "sleep" || t.id === "rhr" || t.id === "hrv") { sess(true)[t.id] = t.value; saveSoon(); return; }
+    if (t.id === "sleep" || t.id === "rhr" || t.id === "hrv" || t.id === "vo2") { sess(true)[t.id] = t.value; saveSoon(); return; }
     if (t.id === "range") { refreshPreview(); return; }
     if (t.getAttribute("data-prof") != null) { S.profile[t.getAttribute("data-prof")] = t.value; saveSoon(); return; }
     if (t.getAttribute("data-fk") != null || t.getAttribute("data-fg") != null) {
@@ -877,6 +915,224 @@ header.top h1 .ver{margin-left:8px}
   $("dprev").addEventListener("click", function () { cur = shiftDay(cur, -1); render(); });
   $("dnext").addEventListener("click", function () { cur = shiftDay(cur, 1); render(); });
   $("fab").addEventListener("click", function () { var m = $("fabmenu"); m.style.display = m.style.display === "none" ? "" : "none"; });
+
+  /* ---- 分析・AIに渡す・CSV取り込み ---- */
+  var anDays = 30, csvSt = null;
+  function lastDays(n) { var o = [], t = dstr(new Date()); for (var i = n - 1; i >= 0; i--) o.push(shiftDay(t, -i)); return o; }
+  function dayVol(s) {
+    var v = 0;
+    (s.entries || []).forEach(function (e) { (e.sets || []).forEach(function (st) { if (st.d && st.r !== "" && st.r != null) v += nz(st.w) * nz(st.r); }); });
+    return v;
+  }
+  function numTxt(v) { return Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1); }
+  /* 数字の無い日は線をつながない(M で途切れさせ、1点だけの日は丸で出す) */
+  function lineChart(title, vals) {
+    var nums = vals.filter(function (v) { return v != null; });
+    if (!nums.length) return '<div class="an"><div class="tg"><span>' + title + "</span><b>—</b></div></div>";
+    var mn = Math.min.apply(null, nums), mx = Math.max.apply(null, nums), lo = mn, hi = mx;
+    if (mx === mn) { mx += 1; mn -= 1; }
+    var W = 300, H = 64, pad = 5, n = vals.length, path = "", dots = "", pen = false;
+    vals.forEach(function (v, i) {
+      if (v == null) { pen = false; return; }
+      var x = pad + (n === 1 ? 0 : (W - 2 * pad) * i / (n - 1)), y = H - pad - (H - 2 * pad) * (v - mn) / (mx - mn);
+      path += (pen ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1) + " "; pen = true;
+      dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="2.5"/>';
+    });
+    return '<div class="an"><div class="tg"><span>' + title + "</span><b>最新 " + numTxt(nums[nums.length - 1]) + '</b></div><svg viewBox="0 0 300 64" class="ch"><path d="' + path + '" class="ln"/>' + dots + '</svg><div class="tg"><span>' + numTxt(lo) + "</span><span>" + numTxt(hi) + "</span></div></div>";
+  }
+  function renderAnal() {
+    Array.prototype.forEach.call($("anrange").children, function (bt) { bt.className = +bt.getAttribute("data-andays") === anDays ? "on" : ""; });
+    var ds = lastDays(anDays), i, j;
+    function ser(f) { return ds.map(function (d) { var s = S.sessions[d], v = s ? nz(s[f]) : 0; return v ? v : null; }); }
+    $("an-aero").innerHTML = lineChart("VO2Max", ser("vo2")) + lineChart("安静時心拍", ser("rhr")) + lineChart("HRV", ser("hrv"));
+    /* トレのボリューム: 週ごと(6週)と、台帳に部位があれば部位ごと */
+    var t = dstr(new Date()), sun = shiftDay(t, -wdOf(t)), wk = [], mx = 0;
+    for (i = 5; i >= 0; i--) {
+      var w0 = shiftDay(sun, -7 * i), v = 0;
+      for (j = 0; j < 7; j++) { var s1 = S.sessions[shiftDay(w0, j)]; if (s1) v += dayVol(s1); }
+      wk.push([w0, v]); if (v > mx) mx = v;
+    }
+    var vh = '<div class="fbars tall">';
+    wk.forEach(function (x) { vh += '<div class="fb"><span class="v">' + (x[1] ? fmt(x[1]) : "") + '</span><i style="height:' + (x[1] && mx ? 6 + Math.round(44 * x[1] / mx) : 3) + 'px;background:var(--acc2)"></i><span>' + md(x[0]) + "</span></div>"; });
+    vh += "</div>";
+    var pv = {}, anyP = false;
+    ds.forEach(function (d) {
+      var s2 = S.sessions[d]; if (!s2) return;
+      (s2.entries || []).forEach(function (e) {
+        var lg = ledFind(e.ex); if (!lg || !lg.part) return;
+        var vv = 0; (e.sets || []).forEach(function (st) { if (st.d && st.r !== "" && st.r != null) vv += nz(st.w) * nz(st.r); });
+        pv[lg.part] = (pv[lg.part] || 0) + vv; anyP = true;
+      });
+    });
+    if (anyP) Object.keys(pv).sort(function (a, b) { return pv[b] - pv[a]; }).forEach(function (p) { vh += '<div class="tg"><span>' + esc(p) + "</span><b>" + fmt(pv[p]) + " kg</b></div>"; });
+    $("an-vol").innerHTML = vh;
+    /* 疲労の推移 */
+    var W = 300, H = 56, n = ds.length, bw = W / n, fh = '<svg viewBox="0 0 300 56" class="ch">', fs = 0, fn = 0;
+    ds.forEach(function (d, k) {
+      var s3 = S.sessions[d], f = s3 ? s3.fatigue : 0;
+      if (f) { fs += f; fn++; fh += '<rect class="' + fatState(d) + '" x="' + (k * bw + 1).toFixed(1) + '" y="' + (H - f * 10) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + (f * 10) + '" rx="2"/>'; }
+    });
+    fh += "</svg>";
+    $("an-fat").innerHTML = '<div class="tg"><span>平均</span><b>' + (fn ? (fs / fn).toFixed(1) : "—") + "</b></div>" + fh;
+    /* 成長予測は参考・ダミー(実測ではない。計算の根拠は作らない) */
+    $("an-grow").innerHTML = ["筋肥大", "筋持久力", "瞬発力"].map(function (nm, k) { return '<div class="tg"><span>' + nm + "</span><b>ダミー</b></div>" + '<div class="gb"><i style="width:' + [40, 55, 30][k] + '%"></i></div>'; }).join("");
+  }
+
+  /* AI に渡す文章。体重・身長・年齢・性別・目標カロリーは、チェックしたときだけ入れる */
+  function aiText() {
+    var ds = lastDays(anDays), g = S.goal || {}, dir = g.dir || "維持", slim = dir === "減量" && g.pace === "slim", L = [];
+    L.push("次の記録を見て、トレ・食事・疲労の傾向と、来週の調整案を、方針と重点に合わせて出してください。");
+    L.push("方針: " + dir + (slim ? "(一気に痩身)" : ""));
+    L.push("重点: " + ((g.focus || []).length ? g.focus.join("、") : "なし"));
+    if ($("aiprof").checked) {
+      var p = S.profile || {}, T = targets(), pt = [];
+      if (p.sex === "m" || p.sex === "f") pt.push(p.sex === "f" ? "女性" : "男性");
+      if (nz(p.w)) pt.push("体重 " + p.w + " kg");
+      if (nz(p.h)) pt.push("身長 " + p.h + " cm");
+      if (nz(p.age)) pt.push("年齢 " + p.age + " 歳");
+      if (p.act !== "" && p.act != null && ACT[+p.act]) pt.push("活動レベル " + ["低い", "ふつう", "高い", "とても高い"][+p.act]);
+      if (pt.length) L.push("プロフィール: " + pt.join("、"));
+      if (T) L.push("目標: " + rangeTxt(T.kLo, T.kHi, "kcal") + "、たんぱく質 " + rangeTxt(T.pLo, T.pHi, "g"));
+    }
+    L.push("期間: " + md(ds[0]) + "〜" + md(ds[ds.length - 1]) + "(" + anDays + "日)");
+    var nTr = 0, nPl = 0, fsum = 0, fn = 0, lines = [];
+    ds.forEach(function (d) {
+      var s = S.sessions[d], pm = planMenu(d);
+      if (pm && (pm.items || []).length) { nPl++; if (trainState(d) === "done") nTr++; }
+      if (!s) return;
+      var parts = [], tr = [], st = [];
+      (s.entries || []).forEach(function (e) { var gs = groupSets(e.sets || []); if (gs.length) tr.push(e.ex + " " + gs.map(gtext).join(" / ")); });
+      if (tr.length) parts.push("トレ: " + (s.menu ? s.menu + "・" : "") + tr.join("、") + "(ボリューム " + fmt(dayVol(s)) + " kg)");
+      var fo = s.food || [];
+      if (fo.length) {
+        var E = eaten(d);
+        parts.push("食事: " + fo.map(function (m) { return (m.t || "食事") + (nz(m.k) ? " " + m.k + "kcal" : "") + (nz(m.g) ? " たんぱく質" + m.g + "g" : "") + (m.o ? "(" + ["少なめ", "ふつう", "食べ過ぎ"][m.o - 1] + ")" : ""); }).join("、") + "(合計 " + fmt(E.k) + " kcal・たんぱく質 " + fmt(E.g) + " g)");
+      }
+      if (s.fatigue) { st.push("疲労度 " + s.fatigue); fsum += s.fatigue; fn++; }
+      if (s.sleep !== "" && s.sleep != null) st.push("睡眠 " + s.sleep + " 時間");
+      if (nz(s.rhr)) st.push("安静時心拍 " + s.rhr);
+      if (nz(s.hrv)) st.push("HRV " + s.hrv);
+      if (nz(s.vo2)) st.push("VO2Max " + s.vo2);
+      if (st.length) parts.push("状態: " + st.join("、"));
+      if (parts.length) lines.push(md(d) + "(" + WD[wdOf(d)] + ") " + parts.join(" / "));
+    });
+    L.push("トレ達成: " + nTr + "/" + nPl + " 日" + (fn ? "、疲労度の平均 " + (fsum / fn).toFixed(1) : ""));
+    L.push("");
+    return L.concat(lines.length ? lines : ["記録なし"]).join("\n");
+  }
+  $("aicopy").addEventListener("click", function () {
+    var txt = aiText();
+    function ok() { say("aimsg", "コピーしました", false); }
+    function fb() {
+      var ta = $("aitxt"); ta.style.display = ""; ta.value = txt; ta.focus(); ta.select();
+      try { document.execCommand("copy"); ok(); } catch (e) { say("aimsg", "自動コピーできませんでした", true); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+  });
+
+  /* CSV 取り込み(汎用: 列の対応を画面で選ぶ。既存の入力は、上書きする日数を見せてから適用) */
+  function parseCSV(text) {
+    text = String(text).replace(/^﻿/, "");
+    var first = text.split(/\r?\n/)[0] || "";
+    var delim = [",", "\t", ";"].map(function (d) { return [d, first.split(d).length]; }).sort(function (a, b) { return b[1] - a[1]; })[0][0];
+    var rows = [], row = [], c2 = "", q = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (q) { if (c === '"') { if (text.charAt(i + 1) === '"') { c2 += '"'; i++; } else q = false; } else c2 += c; }
+      else if (c === '"') q = true;
+      else if (c === delim) { row.push(c2); c2 = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text.charAt(i + 1) === "\n") i++; row.push(c2); c2 = ""; if (row.length > 1 || row[0] !== "") rows.push(row); row = []; }
+      else c2 += c;
+    }
+    if (c2 !== "" || row.length) { row.push(c2); rows.push(row); }
+    return rows;
+  }
+  function parseDate(s) {
+    var m = String(s).trim().match(/(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})/);
+    if (!m) return "";
+    var mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+    return m[1] + "-" + p2(mo) + "-" + p2(d);
+  }
+  function parseNum(s) {
+    s = String(s).trim();
+    var hm = s.match(/^(\d+)\s*h(?:\D*?(\d+))?/i);
+    if (hm) return +hm[1] + (hm[2] ? +hm[2] / 60 : 0);
+    var m = s.replace(/,/g, "").match(/\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  }
+  var CSVF = [["date", "日付"], ["rhr", "安静時心拍"], ["sleep", "睡眠時間"], ["hrv", "HRV"], ["vo2", "VO2Max"]];
+  function csvRenderMap() {
+    var head = csvSt.rows[0], opt = '<option value="">なし</option>' + head.map(function (h, i) { return '<option value="' + i + '">' + esc(h || ("列" + (i + 1))) + "</option>"; }).join("");
+    var h = '<div class="grid3" style="grid-template-columns:1fr 1fr;margin-top:8px">';
+    CSVF.forEach(function (f) { h += '<div><label class="f">' + f[1] + '</label><select data-csvf="' + f[0] + '">' + opt + "</select></div>"; });
+    h += '</div><div class="btns"><button class="btn sm" data-csv="check">確認</button><button class="btn ghost sm" data-csv="cancel">やめる</button></div><div id="csvpre"></div>';
+    $("csvmap").innerHTML = h;
+    if (csvSt.rows[1] && parseDate(csvSt.rows[1][0])) document.querySelector('[data-csvf="date"]').value = "0";
+  }
+  function csvPlan() {
+    var m = {}, any = false;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-csvf]"), function (s) { m[s.getAttribute("data-csvf")] = s.value; });
+    if (m.date === "") return { err: "日付の列を選んでください" };
+    ["rhr", "sleep", "hrv", "vo2"].forEach(function (f) { if (m[f] !== "") any = true; });
+    if (!any) return { err: "取り込む列を選んでください" };
+    var byDate = {};
+    csvSt.rows.slice(1).forEach(function (r) {
+      var d = parseDate(r[+m.date] == null ? "" : r[+m.date]); if (!d) return;
+      var vals = {}, has = false;
+      ["rhr", "sleep", "hrv", "vo2"].forEach(function (f) {
+        if (m[f] === "") return;
+        var n = parseNum(r[+m[f]] == null ? "" : r[+m[f]]);
+        if (n != null && n > 0) { vals[f] = f === "sleep" ? Math.round(n * 10) / 10 : n; has = true; }
+      });
+      if (has) byDate[d] = vals;
+    });
+    var dates = Object.keys(byDate).sort(), ow = [];
+    dates.forEach(function (d) {
+      var s = S.sessions[d], hit = false;
+      if (s) Object.keys(byDate[d]).forEach(function (f) { if (s[f] !== "" && s[f] != null && Number(s[f]) !== byDate[d][f]) hit = true; });
+      if (hit) ow.push(d);
+    });
+    return { byDate: byDate, dates: dates, ow: ow };
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("button"); if (!b) return;
+    var a = b.getAttribute("data-andays");
+    if (a) { anDays = +a; renderAnal(); return; }
+    var c = b.getAttribute("data-csv");
+    if (!c || !csvSt) return;
+    if (c === "cancel") { csvSt = null; $("csvmap").innerHTML = ""; say("csvmsg", "", false); return; }
+    var pl = csvPlan();
+    if (pl.err) { say("csvmsg", pl.err, true); return; }
+    say("csvmsg", "", false);
+    if (c === "check") {
+      $("csvpre").innerHTML = '<div class="tg"><span>取り込み</span><b>' + pl.dates.length + ' 日</b></div><div class="tg"><span>上書き</span><b>' + pl.ow.length + " 日</b></div>" +
+        (pl.ow.length ? '<div class="sub">' + pl.ow.slice(0, 6).map(md).join("、") + (pl.ow.length > 6 ? "…" : "") + "</div>" : "") +
+        (pl.dates.length ? '<button class="btn" data-csv="apply" style="margin-top:8px;width:100%">適用</button>' : "");
+      return;
+    }
+    if (c === "apply") {
+      pl.dates.forEach(function (d) {
+        var s = S.sessions[d] || (S.sessions[d] = { menu: "", fatigue: 0, sleep: "", rhr: "", hrv: "", entries: [], food: [] });
+        Object.keys(pl.byDate[d]).forEach(function (f) { s[f] = pl.byDate[d][f]; });
+      });
+      saveNow(); render();
+      say("csvmsg", pl.dates.length + " 日ぶん取り込みました", false);
+      csvSt = null; $("csvmap").innerHTML = "";
+    }
+  });
+  $("csvmap").addEventListener("input", function (ev) { if (ev.target.getAttribute && ev.target.getAttribute("data-csvf") != null && $("csvpre")) $("csvpre").innerHTML = ""; });
+  $("csvfile").addEventListener("change", function () {
+    var f = this.files && this.files[0], inp = this;
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var rows = parseCSV(r.result); inp.value = "";
+      if (rows.length < 2) { csvSt = null; $("csvmap").innerHTML = ""; say("csvmsg", "読み込める行がありません", true); return; }
+      csvSt = { rows: rows }; say("csvmsg", "", false); csvRenderMap();
+    };
+    r.readAsText(f);
+  });
 
   if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
   if (!storeOK) { var m = $("savemsg"); m.className = "msg w"; m.textContent = "この端末では保存できません(開いている間だけ有効)"; }
