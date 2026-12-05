@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>benkyo 版 202612051657</title>
+<title>benkyo 版 202612051810</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -104,11 +104,28 @@ nav.bot button.on{color:var(--acc);font-weight:700}
 .pg{grid-column:1/-1;height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
 .pg i{display:block;height:100%;background:var(--acc)}
 .tip{display:inline-block;background:#222a5c;color:#d7ddff;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;margin:4px 6px 0 0}
+label.chkl{display:flex;align-items:center;gap:8px;font-size:14px}
+input[type=checkbox]{width:22px;height:22px}
+.gd{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:4px 6px;align-items:center;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
+.gd.h{font-size:11px;color:var(--sub);border-top:0;padding-top:0}
+.gd .ok{color:var(--ok)}.gd .mid{color:var(--warn)}.gd .bad{color:var(--bad)}
+.pg i.ok{background:var(--ok)}.pg i.mid{background:var(--warn)}.pg i.bad{background:var(--bad)}
+.at .st{color:var(--warn);font-weight:700}.at .st2{color:var(--bad);font-weight:700}
+.sl{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.sl:first-child{border-top:0}
+.sl .st{color:var(--warn);font-weight:700}.sl .st2{color:var(--bad);font-weight:700}
+.hm{display:grid;grid-template-columns:78px repeat(28,1fr);gap:2px;align-items:center;margin-top:8px}
+.hm .rl{font-size:11px;color:var(--sub);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hm i{display:block;aspect-ratio:1;border-radius:2px;background:var(--card2)}
+.hm i.h1{background:#3b4380}.hm i.h2{background:#5560b8}.hm i.h3{background:#7380e8}.hm i.h4{background:#a8b3ff}
+.hm i.tdy{outline:1px solid var(--txt)}
+.mapr{display:grid;grid-template-columns:90px 1fr;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.el3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
 </style>
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>benkyo<span class="ver">版 202612051657</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>benkyo<span class="ver">版 202612051810</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner" id="banner" style="display:none">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
@@ -136,6 +153,8 @@ nav.bot button.on{color:var(--acc);font-weight:700}
     <div class="seg" id="fatseg"></div>
   </div>
   <div class="next" id="nextmove"></div>
+  <div class="card" id="stalecard" style="display:none;margin-top:10px"></div>
+  <div class="card" id="goalcard" style="display:none;margin-top:10px"></div>
 </section>
 
 <section class="view" id="view-plan">
@@ -187,7 +206,29 @@ nav.bot button.on{color:var(--acc);font-weight:700}
 
 <section class="view" id="view-anal">
   <div class="seg" id="anrange"><button data-andays="7">7日</button><button data-andays="30">30日</button></div>
-  <div class="card" id="an-tab" style="margin-top:10px"></div>
+  <h2>目標</h2>
+  <div class="card" id="an-goal"></div>
+  <h2>要素</h2>
+  <div class="card" id="an-tab"></div>
+  <h2>ヒートマップ</h2>
+  <div class="card">
+    <select id="hm-el" aria-label="要素"></select>
+    <div class="hm" id="hm"></div>
+  </div>
+  <h2>AI に渡す</h2>
+  <div class="card">
+    <label class="chkl"><input type="checkbox" id="aifirst">最初の1手の文章を入れる</label>
+    <button class="btn" id="aicopy" style="margin-top:8px">AI に渡す</button>
+    <div class="msg" id="aimsg"></div>
+    <textarea id="aitxt" readonly style="display:none"></textarea>
+  </div>
+  <h2>CSV を取り込む</h2>
+  <div class="card">
+    <label class="btn sm ghost" for="csvfile" style="cursor:pointer">CSV ファイルを選ぶ</label>
+    <input type="file" id="csvfile" class="hid" accept=".csv,.txt,text/csv">
+    <div id="csvmap"></div>
+    <div class="msg w" id="csvmsg"></div>
+  </div>
 </section>
 
 <section class="view" id="view-set">
@@ -235,10 +276,11 @@ nav.bot button.on{color:var(--acc);font-weight:700}
 </nav>
 <script>
 (function () {
-  var VER = "202612051657";
+  var VER = "202612051810";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true, wipeArm = false, wipeTimer = null;
   var UNITS = ["分", "問", "枚", "本"];
+  var LOGIC_URL = "https://gitwallaby.github.io/logic_chart/logic_chart.html";
   var TIMES = ["足りない", "ぎりぎり", "足りる"];
   var DEF = [
     ["短答演習", "問", ["初見", "復習", "弱点つぶし"]],
@@ -263,7 +305,7 @@ nav.bot button.on{color:var(--acc);font-weight:700}
   function fmt(n) { return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1); }
 
   function seed() {
-    return { els: DEF.map(function (x, i) { return { id: "e" + (i + 1), name: x[0], unit: x[1], stims: x[2].slice() }; }), goals: [], links: { tanto: "", logic: "", kian: "" }, days: {} };
+    return { els: DEF.map(function (x, i) { return { id: "e" + (i + 1), name: x[0], unit: x[1], stims: x[2].slice() }; }), goals: [], links: { tanto: "", logic: LOGIC_URL, kian: "" }, linkInit: true, days: {} };
   }
   function fixS() {
     if (!Array.isArray(S.els)) S.els = [];
@@ -271,7 +313,9 @@ nav.bot button.on{color:var(--acc);font-weight:700}
     if (!S.links || typeof S.links !== "object") S.links = {};
     ["tanto", "logic", "kian"].forEach(function (k) { if (typeof S.links[k] !== "string") S.links[k] = ""; });
     if (!S.days || typeof S.days !== "object" || Array.isArray(S.days)) S.days = {};
-    S.els.forEach(function (e) { if (!Array.isArray(e.stims)) e.stims = []; if (UNITS.indexOf(e.unit) < 0) e.unit = "分"; });
+    S.els.forEach(function (e) { if (!Array.isArray(e.stims)) e.stims = []; if (UNITS.indexOf(e.unit) < 0) e.unit = "分"; e.stale = +e.stale > 0 ? +e.stale : 0; });
+    S.goals = S.goals.filter(function (g) { return g && (g.period === "week" || g.period === "month") && +g.amt > 0; });
+    if (!S.linkInit) { if (!S.links.logic) S.links.logic = LOGIC_URL; S.linkInit = true; }
     Object.keys(S.days).forEach(function (k) {
       var d = S.days[k];
       d.mood = +d.mood || 0; d.fat = +d.fat || 0;
@@ -412,6 +456,14 @@ nav.bot button.on{color:var(--acc);font-weight:700}
     setOn("fatseg", "fat", d ? d.fat : 0);
     $("nextmove").textContent = nextMove();
     renderWeek();
+    var sr = staleRows(), sh = "";
+    sr.forEach(function (x) {
+      var c = x.d == null || x.d >= 2 * staleOf(x.e) ? "st2" : "st";
+      sh += '<div class="sl"><span>' + esc(x.e.name) + '</span><b class="' + c + '">' + (x.d == null ? "未実施" : x.d + "日") + "</b></div>";
+    });
+    $("stalecard").style.display = sh ? "" : "none"; $("stalecard").innerHTML = sh;
+    var gr = goalRows(cur);
+    $("goalcard").style.display = gr ? "" : "none"; $("goalcard").innerHTML = gr;
   }
 
   function elOptions(sel, keep) {
@@ -474,9 +526,11 @@ nav.bot button.on{color:var(--acc);font-weight:700}
         if (k <= t && sumOf(d.act, e.id) > 0 && k > last) last = k;
       });
       var pc = p > 0 ? Math.min(100, Math.round(a / p * 100)) : 0;
-      h += '<div class="at"><b>' + esc(e.name) + "</b><span>" + fmt(p) + esc(e.unit) + "</span><span>" + fmt(a) + esc(e.unit) + "</span><span>" + (last ? between(last, t) + "日" : "—") + "</span>" + (p > 0 ? '<div class="pg"><i style="width:' + pc + '%"></i></div>' : "") + "</div>";
+      h += '<div class="at"><b>' + esc(e.name) + "</b><span>" + fmt(p) + esc(e.unit) + "</span><span>" + fmt(a) + esc(e.unit) + "</span>" + lastCell(e, last, t) + (p > 0 ? '<div class="pg"><i style="width:' + pc + '%"></i></div>' : "") + "</div>";
     });
     $("an-tab").innerHTML = h;
+    $("an-goal").innerHTML = goalRows(t) || '<div class="empty">目標なし</div>';
+    renderHeat();
   }
 
   function safeUrl(u) { return /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : ""; }
@@ -491,7 +545,7 @@ nav.bot button.on{color:var(--acc);font-weight:700}
     var h = "";
     S.els.forEach(function (e, i) {
       h += '<div class="el"><div class="elr"><input type="text" data-elname="' + i + '" value="' + esc(e.name) + '" aria-label="要素名"><select data-elunit="' + i + '" aria-label="単位">' + UNITS.map(function (u) { return '<option' + (u === e.unit ? " selected" : "") + ">" + u + "</option>"; }).join("") + '</select><button class="btn sm ghost bad" data-eldel="' + i + '">消す</button></div>' +
-        '<input type="text" data-elstim="' + i + '" value="' + esc(e.stims.join(",")) + '" placeholder="刺激(カンマ区切り)" style="margin-top:6px" aria-label="刺激"></div>';
+        '<input type="text" data-elstim="' + i + '" value="' + esc(e.stims.join(",")) + '" placeholder="刺激(カンマ区切り)" style="margin-top:6px" aria-label="刺激"><div class="el3"><input type="number" inputmode="numeric" data-goal="' + i + ':week" value="' + (goalOf(e.id, "week") || "") + '" placeholder="週の目標" aria-label="週の目標"><input type="number" inputmode="numeric" data-goal="' + i + ':month" value="' + (goalOf(e.id, "month") || "") + '" placeholder="月の目標" aria-label="月の目標"><input type="number" inputmode="numeric" data-stale="' + i + '" value="' + (e.stale || "") + '" placeholder="空き日数" aria-label="空き日数"></div></div>';
     });
     $("ellist").innerHTML = h;
     renderLinks();
@@ -556,6 +610,189 @@ nav.bot button.on{color:var(--acc);font-weight:700}
     });
   }
 
+  function goalOf(el, per) { for (var i = 0; i < S.goals.length; i++) if (S.goals[i].el === el && S.goals[i].period === per) return +S.goals[i].amt || 0; return 0; }
+  function setGoal(el, per, amt) {
+    S.goals = S.goals.filter(function (g) { return !(g.el === el && g.period === per); });
+    if (amt > 0) S.goals.push({ el: el, period: per, amt: amt });
+  }
+  function staleOf(e) { return +e.stale > 0 ? +e.stale : 7; }
+  function actIn(el, from, to) { var t = 0; Object.keys(S.days).forEach(function (k) { if (k >= from && k <= to) t += sumOf(S.days[k].act, el); }); return t; }
+  function monthRange(date) { var y = +date.slice(0, 4), m = +date.slice(5, 7); return [y + "-" + p2(m) + "-01", y + "-" + p2(m) + "-" + p2(new Date(y, m, 0).getDate())]; }
+  function weekRange(date) { var w = weekDates(date); return [w[0], w[6]]; }
+  /* 目標の色: 届いた=緑、半分以上=黄、半分未満=赤 */
+  function goalRows(date) {
+    var h = "", any = false;
+    S.els.forEach(function (e) {
+      [["week", "週", weekRange(date)], ["month", "月", monthRange(date)]].forEach(function (p) {
+        var g = goalOf(e.id, p[0]);
+        if (!g) return;
+        any = true;
+        var a = actIn(e.id, p[2][0], p[2][1]), r = a / g, c = r >= 1 ? "ok" : (r >= 0.5 ? "mid" : "bad"), df = a - g;
+        h += '<div class="gd"><b>' + esc(e.name) + " " + p[1] + "</b><span>" + fmt(g) + esc(e.unit) + "</span><span>" + fmt(a) + esc(e.unit) + '</span><span class="' + c + '">' + (df > 0 ? "+" : df < 0 ? "−" : "±") + fmt(Math.abs(df)) + esc(e.unit) + '</span><div class="pg"><i class="' + c + '" style="width:' + Math.min(100, Math.round(r * 100)) + '%"></i></div></div>';
+      });
+    });
+    return any ? '<div class="gd h"><span></span><span>目標</span><span>実績</span><span>差</span></div>' + h : "";
+  }
+  function lastActOf(elId, t) { var last = ""; Object.keys(S.days).forEach(function (k) { if (k <= t && k > last && sumOf(S.days[k].act, elId) > 0) last = k; }); return last; }
+  function staleRows() {
+    var t = dstr(new Date()), out = [];
+    S.els.forEach(function (e) {
+      var l = lastActOf(e.id, t);
+      if (!l) { if (goalOf(e.id, "week") || goalOf(e.id, "month")) out.push({ e: e, d: null }); return; }
+      var d = between(l, t);
+      if (d >= staleOf(e)) out.push({ e: e, d: d });
+    });
+    out.sort(function (a, b) { return (b.d == null ? 1e9 : b.d) - (a.d == null ? 1e9 : a.d); });
+    return out;
+  }
+  function lastCell(e, last, t) {
+    if (!last) return "<span>—</span>";
+    var d = between(last, t), c = d >= 2 * staleOf(e) ? "st2" : (d >= staleOf(e) ? "st" : "");
+    return '<span class="' + c + '">' + d + "日</span>";
+  }
+
+  function renderHeat() {
+    var sel = $("hm-el"), keep = sel.value;
+    sel.innerHTML = '<option value="">全要素</option>' + S.els.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name) + "</option>"; }).join("");
+    sel.value = elById(keep) ? keep : "";
+    var t = dstr(new Date()), dates = [], rows = [], i;
+    for (i = 27; i >= 0; i--) dates.push(shiftDay(t, -i));
+    if (!sel.value) {
+      S.els.forEach(function (e) { rows.push({ name: e.name, unit: e.unit, vals: dates.map(function (ds) { var d = S.days[ds]; return d ? sumOf(d.act, e.id) : 0; }) }); });
+    } else {
+      var e = elById(sel.value);
+      e.stims.concat([""]).forEach(function (st) {
+        rows.push({ name: st || "刺激なし", unit: e.unit, vals: dates.map(function (ds) { var d = S.days[ds], tt = 0; if (d) d.act.forEach(function (a) { if (a.el === e.id && (a.stim || "") === st) tt += +a.amt || 0; }); return tt; }) });
+      });
+    }
+    var gmax = 0;
+    rows.forEach(function (r) { r.vals.forEach(function (v) { if (v > gmax) gmax = v; }); });
+    var h = "";
+    rows.forEach(function (r) {
+      var mx = sel.value ? gmax : Math.max.apply(null, r.vals.concat([0]));
+      h += '<span class="rl">' + esc(r.name) + "</span>";
+      r.vals.forEach(function (v, k) {
+        var q = v <= 0 || mx <= 0 ? 0 : (v / mx >= 0.75 ? 4 : v / mx >= 0.5 ? 3 : v / mx >= 0.25 ? 2 : 1);
+        h += '<i class="h' + q + (k === 27 ? " tdy" : "") + '" title="' + md(dates[k]) + " " + fmt(v) + esc(r.unit) + '"></i>';
+      });
+    });
+    $("hm").innerHTML = h;
+  }
+
+  function aiText() {
+    var t = dstr(new Date()), n = anDays, dates = [], i, L = [], withFirst = $("aifirst").checked;
+    for (i = n - 1; i >= 0; i--) dates.push(shiftDay(t, -i));
+    L.push("次の記録を見て、勉強の計画と実績のずれ、要素ごとの偏り、精神的疲労とモチベの傾向、着手でつまずく傾向と、来週の調整案を出してください。");
+    L.push("期間: " + md(dates[0]) + "〜" + md(t) + "(" + n + "日)");
+    var gs = [];
+    S.els.forEach(function (e) {
+      [["week", "今週", weekRange(t)], ["month", "今月", monthRange(t)]].forEach(function (p) {
+        var g = goalOf(e.id, p[0]);
+        if (g) gs.push(e.name + " " + p[1] + ": 目標 " + fmt(g) + e.unit + " 実績 " + fmt(actIn(e.id, p[2][0], p[2][1])) + e.unit);
+      });
+    });
+    if (gs.length) L.push("目標と実績: " + gs.join(" / "));
+    L.push("要素ごと(期間内): " + S.els.map(function (e) {
+      var pp = 0, aa = 0, l = lastActOf(e.id, t);
+      dates.forEach(function (ds) { var d = S.days[ds]; if (d) { pp += sumOf(d.plan, e.id); aa += sumOf(d.act, e.id); } });
+      return e.name + " 予定 " + fmt(pp) + e.unit + " 実績 " + fmt(aa) + e.unit + " 最後から " + (l ? between(l, t) + "日" : "なし");
+    }).join(" / "));
+    var ms = [], fs = [];
+    dates.forEach(function (ds) { var d = S.days[ds]; if (d && d.mood) ms.push(d.mood); if (d && d.fat) fs.push(d.fat); });
+    function avg(a) { return a.length ? (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(1) : "なし"; }
+    L.push("モチベの平均: " + avg(ms) + " / 精神的疲労の平均: " + avg(fs));
+    L.push("");
+    dates.forEach(function (ds) {
+      var d = S.days[ds];
+      if (!d || !(d.plan.length || d.act.length || d.mood || d.fat || d.fr.length)) return;
+      var parts = [];
+      if (d.plan.length) parts.push("予定: " + d.plan.map(function (p) { return elName(p.el) + " " + fmt(+p.amt) + elUnit(p.el); }).join("、"));
+      if (d.act.length) parts.push("実績: " + d.act.map(function (a) { return elName(a.el) + " " + fmt(+a.amt) + elUnit(a.el) + (a.stim ? "(" + a.stim + ")" : ""); }).join("、"));
+      if (d.mood || d.fat) parts.push("モチベ " + (d.mood || "-") + " 精神的疲労 " + (d.fat || "-"));
+      if (d.fr.length) parts.push("着手: " + d.fr.map(function (f) { return elName(f.el) + " 重さ" + f.heavy + " 自信" + f.conf + " 時間" + (TIMES[f.time] || "") + (withFirst && f.first ? " 最初の1手「" + f.first + "」" : "") + "→" + (f.tips || []).join("・"); }).join("、"));
+      L.push(md(ds) + "(" + WD[wdOf(ds)] + ") " + parts.join(" / "));
+    });
+    return L.join("\n");
+  }
+  function copyAI() {
+    var txt = aiText();
+    function show() { var ta = $("aitxt"); ta.style.display = ""; ta.value = txt; say("aimsg", "コピーできませんでした。下の文を長押しでコピー", true); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt).then(function () { say("aimsg", "コピーしました", false); $("aitxt").style.display = "none"; }, show); }
+      else show();
+    } catch (e) { show(); }
+  }
+
+  var csvSt = null;
+  var CSVF = [["date", "日付"], ["kind", "種別"], ["el", "要素"], ["amt", "量"], ["stim", "刺激"], ["mood", "モチベ"], ["fat", "精神的疲労"]];
+  var CSVG = { date: /日付|^日$|date/i, kind: /種別|区分|type|kind/i, el: /要素|科目|項目|element|subject/i, amt: /量|amount|minutes/i, stim: /刺激|種類|方法|stimul/i, mood: /モチベ|motiv/i, fat: /疲労|fatigue/i };
+  function parseCSV(text) {
+    text = String(text).replace(/^\ufeff/, "");
+    var first = text.split(/\r?\n/)[0] || "", cnt = { ",": 0, "\t": 0, ";": 0 }, delim = ",", i;
+    for (i = 0; i < first.length; i++) if (cnt[first[i]] != null) cnt[first[i]]++;
+    ["\t", ";"].forEach(function (c) { if (cnt[c] > cnt[delim]) delim = c; });
+    var rows = [], row = [], cell = "", q = false;
+    function nonEmpty(r) { return r.some(function (x) { return x.trim() !== ""; }); }
+    for (i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true;
+      else if (c === delim) { row.push(cell); cell = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; if (nonEmpty(row)) rows.push(row); row = []; }
+      else cell += c;
+    }
+    row.push(cell); if (nonEmpty(row)) rows.push(row);
+    return rows;
+  }
+  function parseDate(s) {
+    var m = String(s || "").trim().match(/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/);
+    if (!m) return "";
+    var y = +m[1], mo = +m[2], d = +m[3], dt = new Date(y, mo - 1, d);
+    if (dt.getMonth() !== mo - 1 || dt.getDate() !== d) return "";
+    return y + "-" + p2(mo) + "-" + p2(d);
+  }
+  function parseNum(s) { var m = String(s || "").replace(/[,，]/g, "").match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : 0; }
+  function csvRenderMap() {
+    var head = csvSt.rows[0], used = {}, h = "";
+    CSVF.forEach(function (f) {
+      var guess = -1;
+      head.forEach(function (c, i) { if (guess < 0 && !used[i] && CSVG[f[0]].test(String(c))) guess = i; });
+      if (guess < 0 && f[0] === "date") guess = 0;
+      if (guess >= 0) used[guess] = true;
+      h += '<div class="mapr"><span>' + f[1] + '</span><select data-csvf="' + f[0] + '"><option value="-1">なし</option>' + head.map(function (c, i) { return '<option value="' + i + '"' + (i === guess ? " selected" : "") + ">" + esc(String(c).trim() || "列" + (i + 1)) + "</option>"; }).join("") + "</select></div>";
+    });
+    h += '<div class="btns"><button class="btn sm" data-csv="check">確認</button><button class="btn sm ghost" data-csv="cancel">やめる</button></div><div id="csvpre"></div>';
+    $("csvmap").innerHTML = h;
+  }
+  function csvSel(k) { var s = document.querySelector('[data-csvf="' + k + '"]'); return s ? +s.value : -1; }
+  function csvPlan() {
+    var col = {};
+    CSVF.forEach(function (f) { col[f[0]] = csvSel(f[0]); });
+    if (col.date < 0) return { err: "日付の列を選んでください" };
+    if (!((col.el >= 0 && col.amt >= 0) || col.mood >= 0 || col.fat >= 0)) return { err: "要素と量、またはモチベ・精神的疲労の列を選んでください" };
+    var byDate = {}, unk = {}, bad = 0;
+    csvSt.rows.slice(1).forEach(function (r) {
+      var ds = parseDate(r[col.date]);
+      if (!ds) { bad++; return; }
+      var o = byDate[ds] || (byDate[ds] = { acts: [], plans: [], mood: 0, fat: 0 });
+      if (col.el >= 0 && col.amt >= 0) {
+        var nm = String(r[col.el] || "").trim(), amt = parseNum(r[col.amt]);
+        if (nm && amt > 0) {
+          var e = null;
+          S.els.forEach(function (x) { if (x.name === nm) e = x; });
+          if (!e) unk[nm] = true;
+          else if (/予定|plan/i.test(col.kind >= 0 ? String(r[col.kind] || "") : "")) o.plans.push({ el: e.id, amt: amt });
+          else o.acts.push({ el: e.id, amt: amt, stim: col.stim >= 0 ? String(r[col.stim] || "").trim() : "" });
+        }
+      }
+      if (col.mood >= 0) { var m = Math.round(parseNum(r[col.mood])); if (m >= 1 && m <= 5) o.mood = m; }
+      if (col.fat >= 0) { var f = Math.round(parseNum(r[col.fat])); if (f >= 1 && f <= 5) o.fat = f; }
+    });
+    var dates = Object.keys(byDate).filter(function (k) { var o = byDate[k]; return o.acts.length || o.plans.length || o.mood || o.fat; }).sort();
+    var ow = dates.filter(function (k) { var o = byDate[k], d = S.days[k]; return d && ((o.acts.length && d.act.length) || (o.plans.length && d.plan.length) || (o.mood && d.mood) || (o.fat && d.fat)); });
+    return { byDate: byDate, dates: dates, ow: ow, unk: Object.keys(unk), bad: bad };
+  }
+
   /* 画面の部品を作る */
   $("moodseg").innerHTML = segHtml("mood", 5);
   $("fatseg").innerHTML = segHtml("fat", 5);
@@ -581,6 +818,34 @@ nav.bot button.on{color:var(--acc);font-weight:700}
     if ((a = b.getAttribute("data-del"))) {
       var ps = a.split(":"), dl = S.days[cur];
       if (dl && Array.isArray(dl[ps[0]])) { dl[ps[0]].splice(+ps[1], 1); saveNow(); render(true); }
+      return;
+    }
+    if ((a = b.getAttribute("data-csv"))) {
+      if (a === "cancel") { csvSt = null; $("csvmap").innerHTML = ""; say("csvmsg", "", false); return; }
+      if (!csvSt) return;
+      var pl = csvPlan();
+      if (pl.err) { say("csvmsg", pl.err, true); return; }
+      say("csvmsg", "", false);
+      if (a === "check") {
+        $("csvpre").innerHTML = '<div class="gd" style="grid-template-columns:1fr auto"><span>取り込み</span><b>' + pl.dates.length + ' 日</b></div><div class="gd" style="grid-template-columns:1fr auto"><span>上書き</span><b>' + pl.ow.length + " 日</b></div>" +
+          (pl.ow.length ? '<div class="sub">' + pl.ow.slice(0, 6).map(md).join("、") + (pl.ow.length > 6 ? "…" : "") + "</div>" : "") +
+          (pl.unk.length ? '<div class="msg w">要素が見つかりません: ' + pl.unk.slice(0, 3).map(esc).join("、") + (pl.unk.length > 3 ? "…" : "") + "</div>" : "") +
+          (pl.bad ? '<div class="msg w">日付が読めない行: ' + pl.bad + "</div>" : "") +
+          (pl.dates.length ? '<button class="btn" data-csv="apply" style="margin-top:8px;width:100%">適用</button>' : "");
+        return;
+      }
+      if (a === "apply") {
+        pl.dates.forEach(function (k) {
+          var o = pl.byDate[k], d = day(true, k);
+          if (o.acts.length) d.act = o.acts;
+          if (o.plans.length) d.plan = o.plans;
+          if (o.mood) d.mood = o.mood;
+          if (o.fat) d.fat = o.fat;
+        });
+        saveNow(); render(true);
+        say("csvmsg", pl.dates.length + " 日ぶん取り込みました", false);
+        csvSt = null; $("csvmap").innerHTML = "";
+      }
       return;
     }
     if ((a = b.getAttribute("data-heavy"))) { fx.heavy = +a; renderStart(); return; }
@@ -630,6 +895,7 @@ nav.bot button.on{color:var(--acc);font-weight:700}
         say("fx-msg", "", false);
         fx = { heavy: 0, conf: 0, time: -1 }; $("fx-first").value = "";
         render(true); break;
+      case "aicopy": copyAI(); break;
       case "addel":
         S.els.push({ id: newElId(), name: "新しい要素", unit: "分", stims: [] }); saveNow(); render(); break;
       case "bkup": download("benkyo_backup_" + stamp() + ".json", JSON.stringify(S), "application/json"); say("msg2", "バックアップを保存しました", false); break;
@@ -650,12 +916,28 @@ nav.bot button.on{color:var(--acc);font-weight:700}
     r.onload = function () { inp.value = ""; importBackup(r.result); };
     r.readAsText(f);
   });
+  $("csvfile").addEventListener("change", function () {
+    var f = this.files && this.files[0], inp = this;
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var rows = parseCSV(r.result);
+      try { inp.value = ""; } catch (e) {}
+      if (rows.length < 2) { csvSt = null; $("csvmap").innerHTML = ""; say("csvmsg", "読み込める行がありません", true); return; }
+      csvSt = { rows: rows }; say("csvmsg", "", false); csvRenderMap();
+    };
+    r.readAsText(f);
+  });
   document.addEventListener("change", function (ev) {
     var t = ev.target, a;
     if (!t.getAttribute) return;
     if ((a = t.getAttribute("data-elname")) != null && S.els[+a]) { S.els[+a].name = t.value.trim() || S.els[+a].name; saveNow(); render(true); return; }
     if ((a = t.getAttribute("data-elunit")) != null && S.els[+a]) { S.els[+a].unit = t.value; saveNow(); render(true); return; }
     if ((a = t.getAttribute("data-elstim")) != null && S.els[+a]) { S.els[+a].stims = t.value.split(/[,、]/).map(function (x) { return x.trim(); }).filter(Boolean); saveNow(); render(true); return; }
+    if (t.id === "hm-el") { renderHeat(); return; }
+    if (t.getAttribute("data-csvf") != null) { if ($("csvpre")) $("csvpre").innerHTML = ""; return; }
+    if ((a = t.getAttribute("data-goal")) != null) { var gp = a.split(":"), ge = S.els[+gp[0]]; if (ge) { setGoal(ge.id, gp[1], num(t.value)); saveNow(); render(true); } return; }
+    if ((a = t.getAttribute("data-stale")) != null && S.els[+a]) { S.els[+a].stale = num(t.value); saveNow(); render(true); return; }
     if ((a = t.getAttribute("data-link")) != null) { S.links[a] = t.value.trim(); saveNow(); renderLinks(); }
   });
 
