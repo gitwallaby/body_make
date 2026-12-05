@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11131f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="benkyo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>benkyo 版 202612051657</title>
+<style>
+:root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#000;color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
+#app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:150px}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+header.top h1{font-size:18px;margin:0;display:flex;align-items:center;justify-content:space-between}
+header.top .ver{font-size:10px;color:var(--sub);font-weight:400;margin-left:8px}
+.banner{background:#3a2a12;color:#ffd9a0;font-size:11px;padding:5px 16px;line-height:1.4}
+main{padding:14px 16px}
+h2{font-size:15px;margin:20px 0 8px}
+h2:first-child{margin-top:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sub{color:var(--sub);font-size:12px;line-height:1.5}
+label.f{display:block;font-size:12px;color:var(--sub);margin:8px 0 3px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 8px;font:inherit;font-size:15px}
+textarea{resize:vertical;min-height:60px;font-size:12px}
+button,a.btn{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0b0d24;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%;display:block;text-align:center;text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:500}
+.btn.sm{width:auto;padding:7px 12px;font-size:12px;border-radius:10px;display:inline-block}
+.btn.bad{border-color:#7a2d2d;color:#ffb3b3}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btns .btn.sm{width:100%}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 4px;font-size:14px}
+.seg button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.msg{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.msg.w{color:var(--warn)}
+.empty{color:var(--sub);font-size:13px;padding:6px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:8px}
+.cal .wh{font-size:11px;color:var(--sub);text-align:center;padding:2px 0}
+.cd{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 0 4px;min-height:46px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--txt)}
+.cd.blank{background:transparent;border:0}
+.cd.today .dn{color:var(--acc);font-weight:700}
+.cd.sel{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset}
+.cd .dots{display:flex;gap:2px}
+i.d{display:inline-block;width:8px;height:8px;border-radius:50%;border:1px solid #4a5280;background:transparent}
+i.d.t-done{background:var(--ok);border-color:var(--ok)}
+i.d.t-part{background:var(--warn);border-color:var(--warn)}
+i.d.t-miss{background:var(--bad);border-color:var(--bad)}
+i.d.t-plan{border-color:var(--acc2)}
+i.d.c-ok{background:var(--ok);border-color:var(--ok)}
+i.d.c-mid{background:var(--warn);border-color:var(--warn)}
+i.d.c-hi{background:var(--bad);border-color:var(--bad)}
+i.d.c-in{background:#9ec5ff;border-color:#9ec5ff}
+i.d.k-on{background:var(--acc);border-color:var(--acc)}
+.view{display:none}
+.view.on{display:block}
+nav.bot{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);z-index:7;padding-bottom:env(safe-area-inset-bottom)}
+nav.bot button{background:none;border:0;padding:14px 4px;font-size:14px;color:var(--sub)}
+nav.bot button.on{color:var(--acc);font-weight:700}
+.gear{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:10px;width:38px;height:34px;font-size:18px;padding:0}
+.daybar{display:flex;gap:6px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.daybar input[type=date]{flex:1;width:auto}
+.hcards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;gap:4px;text-align:left;min-height:88px}
+.hc .ct{font-size:11px;color:var(--sub)}
+.hc b{font-size:13px;line-height:1.3}
+.hc .cs{font-size:12px;color:#9ec5ff}
+.next{margin-top:12px;background:#222a5c;color:#d7ddff;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
+.wsum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.wsum b{display:block;font-size:15px}
+.wsum span{font-size:11px;color:var(--sub)}
+.fbars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:70px;margin-top:10px}
+.fb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%}
+.fb i{display:block;width:70%;border-radius:3px;background:var(--line)}
+.fb i.c-ok{background:var(--ok)}
+.fb i.c-mid{background:var(--warn)}
+.fb i.c-hi{background:var(--bad)}
+.fb span{font-size:10px;color:var(--sub)}
+.fab{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(66px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;background:var(--acc);color:#0b0d24;border:0;font-size:30px;line-height:1;z-index:8;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.fabmenu{position:fixed;right:max(16px,calc(50vw - 199px));bottom:calc(126px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.fabmenu button{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.rw:first-child{border-top:0}
+.rw .rg{display:flex;gap:6px;flex-shrink:0}
+.rw .rs{font-size:12px;color:#9ec5ff}
+.addrow{display:grid;grid-template-columns:1fr 78px 22px auto;gap:6px;align-items:center;margin-top:8px}
+.addrow .un{font-size:13px;color:var(--sub)}
+.addrow2{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.el{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.el:first-child{border-top:0;margin-top:0;padding-top:0}
+.elr{display:grid;grid-template-columns:1fr 64px auto;gap:6px;align-items:center}
+.hid{display:none}
+.at{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:4px 6px;align-items:center;font-size:13px;padding:7px 0;border-top:1px solid var(--line)}
+.at.h{font-size:11px;color:var(--sub);border-top:0;padding-top:0}
+.at b{font-weight:600}
+.pg{grid-column:1/-1;height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
+.pg i{display:block;height:100%;background:var(--acc)}
+.tip{display:inline-block;background:#222a5c;color:#d7ddff;border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;margin:4px 6px 0 0}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="top"><h1><span>benkyo<span class="ver">版 202612051657</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<div class="banner" id="banner" style="display:none">この端末では保存できません(開いている間だけ有効)</div>
+<div class="daybar" id="daybar" style="display:none">
+  <button class="btn ghost sm" id="dprev">‹</button>
+  <input type="date" id="date">
+  <button class="btn ghost sm" id="dnext">›</button>
+</div>
+<main>
+<section class="view on" id="view-home">
+  <div class="card">
+    <div class="row"><button class="btn ghost sm" id="mprev">‹</button><b id="mtitle"></b><button class="btn ghost sm" id="mnext">›</button></div>
+    <div class="seg" id="calmode" style="margin-top:8px"><button data-calmode="month">月</button><button data-calmode="week">週</button></div>
+    <div class="cal" id="cal"></div>
+  </div>
+  <div class="card" id="weeksum" style="display:none"></div>
+  <h2 id="hday"></h2>
+  <div class="hcards">
+    <button class="hc" data-tab="plan" id="hc-plan"></button>
+    <button class="hc" data-card="state" id="hc-state"></button>
+    <button class="hc" data-tab="start" id="hc-start"></button>
+  </div>
+  <div class="card" id="statepanel" style="display:none;margin-top:10px">
+    <label class="f">モチベ</label>
+    <div class="seg" id="moodseg"></div>
+    <label class="f">精神的疲労</label>
+    <div class="seg" id="fatseg"></div>
+  </div>
+  <div class="next" id="nextmove"></div>
+</section>
+
+<section class="view" id="view-plan">
+  <h2>予定</h2>
+  <div class="card">
+    <div id="planlist"></div>
+    <div class="addrow">
+      <select id="pl-el"></select>
+      <input type="number" id="pl-amt" inputmode="numeric" placeholder="量">
+      <span class="un" id="pl-un"></span>
+      <button class="btn sm" id="pl-add">足す</button>
+    </div>
+  </div>
+  <h2>実績</h2>
+  <div class="card">
+    <div id="actlist"></div>
+    <div class="addrow2">
+      <select id="ac-el"></select>
+      <select id="ac-st"></select>
+    </div>
+    <div class="addrow">
+      <span></span>
+      <input type="number" id="ac-amt" inputmode="numeric" placeholder="量">
+      <span class="un" id="ac-un"></span>
+      <button class="btn sm" id="ac-add">足す</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-start">
+  <div class="card">
+    <label class="f" for="fx-el">要素</label>
+    <select id="fx-el"></select>
+    <label class="f">タスクの重さ</label>
+    <div class="seg" id="fx-heavy"></div>
+    <label class="f">やりきる自信</label>
+    <div class="seg" id="fx-conf"></div>
+    <label class="f">時間の確保</label>
+    <div class="seg" id="fx-time"></div>
+    <label class="f" for="fx-first">最初の1手</label>
+    <input type="text" id="fx-first" placeholder="最初の1手">
+    <button class="btn" id="fx-go" style="margin-top:10px">判定</button>
+    <div class="msg w" id="fx-msg"></div>
+    <div id="fx-res"></div>
+  </div>
+  <h2>この日のチェック</h2>
+  <div class="card" id="fx-hist"></div>
+</section>
+
+<section class="view" id="view-anal">
+  <div class="seg" id="anrange"><button data-andays="7">7日</button><button data-andays="30">30日</button></div>
+  <div class="card" id="an-tab" style="margin-top:10px"></div>
+</section>
+
+<section class="view" id="view-set">
+  <h2>要素</h2>
+  <div class="card">
+    <div id="ellist"></div>
+    <button class="btn ghost sm" id="addel" style="margin-top:10px;width:100%">要素を足す</button>
+  </div>
+  <h2>他の道具へのリンク</h2>
+  <div class="card">
+    <label class="f" for="lk-tanto-i">tanto_tool</label>
+    <div class="elr"><input type="text" id="lk-tanto-i" data-link="tanto" placeholder="https://"><span></span><a class="btn sm ghost" id="lk-tanto" target="_blank" rel="noopener">開く</a></div>
+    <label class="f" for="lk-logic-i">logic_chart</label>
+    <div class="elr"><input type="text" id="lk-logic-i" data-link="logic" placeholder="https://"><span></span><a class="btn sm ghost" id="lk-logic" target="_blank" rel="noopener">開く</a></div>
+    <label class="f" for="lk-kian-i">起案スプシ</label>
+    <div class="elr"><input type="text" id="lk-kian-i" data-link="kian" placeholder="https://"><span></span><a class="btn sm ghost" id="lk-kian" target="_blank" rel="noopener">開く</a></div>
+  </div>
+  <h2>バックアップ</h2>
+  <div class="card">
+    <div class="btns">
+      <button class="btn sm" id="bkup">バックアップを保存</button>
+      <label class="btn sm ghost" for="impfile" style="cursor:pointer">バックアップを読み込む</label>
+    </div>
+    <input type="file" id="impfile" class="hid" accept=".json,application/json">
+    <div class="msg" id="msg2"></div>
+  </div>
+  <div class="btns">
+    <button class="btn ghost sm" id="dummy">ダミーを入れる</button>
+    <button class="btn ghost sm bad" id="wipe">全部消す</button>
+  </div>
+</section>
+</main>
+</div>
+<button class="fab" id="fab" aria-label="追加">+</button>
+<div class="fabmenu" id="fabmenu" style="display:none">
+  <button data-fab="act">実績を入れる</button>
+  <button data-fab="state">状態を入れる</button>
+  <button data-fab="start">着手チェック</button>
+</div>
+<nav class="bot">
+  <button data-tab="home">ホーム</button>
+  <button data-tab="plan">予定実績</button>
+  <button data-tab="start">着手</button>
+  <button data-tab="anal">分析</button>
+</nav>
+<script>
+(function () {
+  var VER = "202612051657";
+  var KEY = "benkyo_data_v1";
+  var S = null, memStore = null, storeOK = true, wipeArm = false, wipeTimer = null;
+  var UNITS = ["分", "問", "枚", "本"];
+  var TIMES = ["足りない", "ぎりぎり", "足りる"];
+  var DEF = [
+    ["短答演習", "問", ["初見", "復習", "弱点つぶし"]],
+    ["短答プロパー", "分", ["読む", "書き出す", "確認テスト"]],
+    ["論文構造理解", "枚", ["読む", "図を見る", "自分で書き出す"]],
+    ["論文論証記憶", "枚", ["音声", "カード", "白紙で再現"]],
+    ["起案", "本", ["時間内", "時間外", "見直し"]],
+    ["その他", "分", []]
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function dstr(d) { return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+  function shiftDay(s, k) { var a = s.split("-"); var d = new Date(+a[0], +a[1] - 1, +a[2]); d.setDate(d.getDate() + k); return dstr(d); }
+  function md(s) { var a = s.split("-"); return (+a[1]) + "/" + (+a[2]); }
+  function stamp() { var d = new Date(); return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + p2(d.getHours()) + p2(d.getMinutes()); }
+  function wdOf(s) { var a = s.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]).getDay(); }
+  function between(a, b) { var x = a.split("-"), y = b.split("-"); return Math.round((Date.UTC(+y[0], +y[1] - 1, +y[2]) - Date.UTC(+x[0], +x[1] - 1, +x[2])) / 86400000); }
+  function validDate(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || ""); }
+  function num(x) { var n = parseFloat(x); return isFinite(n) && n > 0 ? n : 0; }
+  function fmt(n) { return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1); }
+
+  function seed() {
+    return { els: DEF.map(function (x, i) { return { id: "e" + (i + 1), name: x[0], unit: x[1], stims: x[2].slice() }; }), goals: [], links: { tanto: "", logic: "", kian: "" }, days: {} };
+  }
+  function fixS() {
+    if (!Array.isArray(S.els)) S.els = [];
+    if (!Array.isArray(S.goals)) S.goals = [];
+    if (!S.links || typeof S.links !== "object") S.links = {};
+    ["tanto", "logic", "kian"].forEach(function (k) { if (typeof S.links[k] !== "string") S.links[k] = ""; });
+    if (!S.days || typeof S.days !== "object" || Array.isArray(S.days)) S.days = {};
+    S.els.forEach(function (e) { if (!Array.isArray(e.stims)) e.stims = []; if (UNITS.indexOf(e.unit) < 0) e.unit = "分"; });
+    Object.keys(S.days).forEach(function (k) {
+      var d = S.days[k];
+      d.mood = +d.mood || 0; d.fat = +d.fat || 0;
+      ["plan", "act", "fr"].forEach(function (f) { if (!Array.isArray(d[f])) d[f] = []; });
+    });
+  }
+  function load() {
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s) { var d = JSON.parse(s); if (d && Array.isArray(d.els) && d.days && typeof d.days === "object") return d; }
+    } catch (e) { storeOK = false; }
+    return memStore || seed();
+  }
+  function saveNow() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; }
+    catch (e) { storeOK = false; memStore = S; }
+    $("banner").style.display = storeOK ? "none" : "";
+  }
+
+  S = load(); fixS();
+  var cur = dstr(new Date());
+  var viewY = +cur.slice(0, 4), viewM = +cur.slice(5, 7);
+  var tab = "home", calMode = "month", viewAnchor = cur, stateOpen = false, anDays = 7;
+  var fx = { heavy: 0, conf: 0, time: -1 };
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+
+  function elById(id) { for (var i = 0; i < S.els.length; i++) if (S.els[i].id === id) return S.els[i]; return null; }
+  function elName(id) { var e = elById(id); return e ? e.name : "(消した要素)"; }
+  function elUnit(id) { var e = elById(id); return e ? e.unit : ""; }
+  function newElId() { var m = 0; S.els.forEach(function (e) { var n = parseInt(String(e.id).replace(/\D/g, ""), 10); if (n > m) m = n; }); return "e" + (m + 1); }
+  function day(create, date) {
+    date = date || cur;
+    var d = S.days[date];
+    if (!d && create) d = S.days[date] = { mood: 0, fat: 0, plan: [], act: [], fr: [] };
+    return d;
+  }
+  function sumOf(list, el) { var t = 0; list.forEach(function (x) { if (x.el === el) t += +x.amt || 0; }); return t; }
+
+  /* 予定と実績の点: 予定の要素が全部量に届いた=done、一部=part、過去日で何もない=miss、これから=plan、予定なしで実績あり=done */
+  function planState(date) {
+    var d = S.days[date];
+    var plan = d ? d.plan : [], act = d ? d.act : [];
+    var anyAct = act.some(function (a) { return +a.amt > 0; });
+    if (!plan.length) return anyAct ? "done" : "";
+    var need = {};
+    plan.forEach(function (p) { need[p.el] = (need[p.el] || 0) + (+p.amt || 0); });
+    var ks = Object.keys(need);
+    var met = ks.filter(function (k) { return sumOf(act, k) >= need[k]; }).length;
+    if (met === ks.length) return "done";
+    if (met > 0 || anyAct) return "part";
+    return date < dstr(new Date()) ? "miss" : "plan";
+  }
+  /* 状態の点: 精神的疲労 1〜2 緑・3 黄・4〜5 赤。モチベだけ入れた日は青 */
+  function moodState(date) {
+    var d = S.days[date];
+    if (!d) return "";
+    if (d.fat) return d.fat <= 2 ? "c-ok" : d.fat === 3 ? "c-mid" : "c-hi";
+    return d.mood ? "c-in" : "";
+  }
+  function frState(date) { var d = S.days[date]; return d && d.fr.length ? "k-on" : ""; }
+
+  function dayCell(ds, label, t) {
+    var a = planState(ds), b = moodState(ds), c = frState(ds);
+    return '<button class="cd' + (ds === cur ? " sel" : "") + (ds === t ? " today" : "") + '" data-day="' + ds + '"><span class="dn">' + label + '</span><span class="dots"><i class="d' + (a ? " t-" + a : "") + '"></i><i class="d' + (b ? " " + b : "") + '"></i><i class="d' + (c ? " " + c : "") + '"></i></span></button>';
+  }
+  function weekDates(a) { var sun = shiftDay(a, -wdOf(a)), o = []; for (var i = 0; i < 7; i++) o.push(shiftDay(sun, i)); return o; }
+  function renderCal() {
+    var t = dstr(new Date());
+    var h = WD.map(function (w) { return '<div class="wh">' + w + "</div>"; }).join("");
+    if (calMode === "week") {
+      var wd = weekDates(viewAnchor);
+      $("mtitle").textContent = md(wd[0]) + "〜" + md(wd[6]);
+      wd.forEach(function (d) { h += dayCell(d, +d.slice(8), t); });
+    } else {
+      $("mtitle").textContent = viewY + "年" + viewM + "月";
+      var first = new Date(viewY, viewM - 1, 1).getDay(), days = new Date(viewY, viewM, 0).getDate();
+      for (var b = 0; b < first; b++) h += '<div class="cd blank"></div>';
+      for (var d = 1; d <= days; d++) h += dayCell(viewY + "-" + p2(viewM) + "-" + p2(d), d, t);
+    }
+    $("cal").innerHTML = h;
+    Array.prototype.forEach.call($("calmode").children, function (bt) { bt.className = bt.getAttribute("data-calmode") === calMode ? "on" : ""; });
+  }
+
+  function segHtml(key, n, labels) {
+    var h = "";
+    for (var i = 1; i <= n; i++) h += '<button data-' + key + '="' + i + '">' + (labels ? labels[i - 1] : i) + "</button>";
+    return h;
+  }
+  function setOn(id, key, val) {
+    Array.prototype.forEach.call($(id).children, function (bt) { bt.className = +bt.getAttribute("data-" + key) === val ? "on" : ""; });
+  }
+
+  function remainText(d) {
+    var need = {}, out = [];
+    d.plan.forEach(function (p) { need[p.el] = (need[p.el] || 0) + (+p.amt || 0); });
+    Object.keys(need).forEach(function (k) {
+      var left = need[k] - sumOf(d.act, k);
+      if (left > 0) out.push(elName(k) + " " + fmt(left) + elUnit(k));
+    });
+    return out;
+  }
+  function nextMove() {
+    var d = S.days[cur], t = dstr(new Date());
+    if (cur > t) return d && d.plan.length ? "予定は入っています" : "予定を入れる";
+    if (!d || (!d.mood && !d.fat)) return "モチベと精神的疲労を入れる";
+    if (cur === t && d.plan.length && !d.fr.length) return "着手前のチェックをする";
+    if (cur === t) { var r = remainText(d); if (r.length) return "残り: " + r.slice(0, 2).join("、") + (r.length > 2 ? " ほか" : ""); }
+    return "そろっています";
+  }
+  function renderWeek() {
+    var box = $("weeksum");
+    if (calMode !== "week") { box.style.display = "none"; return; }
+    var wd = weekDates(viewAnchor), planned = 0, done = 0, actDays = 0, frs = 0;
+    wd.forEach(function (ds) {
+      var d = S.days[ds];
+      if (d && d.plan.length) { planned++; if (planState(ds) === "done") done++; }
+      if (d && d.act.length) actDays++;
+      if (d) frs += d.fr.length;
+    });
+    var bars = wd.map(function (ds) {
+      var d = S.days[ds], f = d ? d.fat : 0, c = moodState(ds);
+      return '<div class="fb"><i class="' + (c === "c-in" ? "" : c) + '" style="height:' + (f ? f * 12 + 6 : 4) + 'px"></i><span>' + WD[wdOf(ds)] + "</span></div>";
+    }).join("");
+    box.style.display = "";
+    box.innerHTML = '<div class="wsum"><div><b>' + done + "/" + planned + "</b><span>予定の達成</span></div><div><b>" + actDays + "/7</b><span>実績の日</span></div><div><b>" + frs + "</b><span>着手チェック</span></div></div>" +
+      '<div class="sub" style="margin-top:8px">精神的疲労</div><div class="fbars">' + bars + "</div>";
+  }
+  function renderHome() {
+    var d = S.days[cur], t = dstr(new Date());
+    $("hday").textContent = md(cur) + "(" + WD[wdOf(cur)] + ")" + (cur === t ? " 今日" : "");
+    var np = d ? d.plan.length : 0, na = d ? d.act.length : 0, nf = d ? d.fr.length : 0;
+    $("hc-plan").innerHTML = '<span class="ct">予定と実績</span><b>予定 ' + np + '件</b><span class="cs">実績 ' + na + "件</span>";
+    $("hc-state").innerHTML = '<span class="ct">状態</span><b>モチベ ' + (d && d.mood ? d.mood : "-") + '</b><span class="cs">疲労 ' + (d && d.fat ? d.fat : "-") + "</span>";
+    var lastTip = nf ? (d.fr[nf - 1].tips || [])[0] || "" : "";
+    $("hc-start").innerHTML = '<span class="ct">着手</span><b>' + nf + '回</b><span class="cs">' + esc(lastTip) + "</span>";
+    $("statepanel").style.display = stateOpen ? "" : "none";
+    setOn("moodseg", "mood", d ? d.mood : 0);
+    setOn("fatseg", "fat", d ? d.fat : 0);
+    $("nextmove").textContent = nextMove();
+    renderWeek();
+  }
+
+  function elOptions(sel, keep) {
+    var h = S.els.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name) + "</option>"; }).join("");
+    sel.innerHTML = h;
+    if (keep && elById(keep)) sel.value = keep;
+  }
+  function stimOptions() {
+    var e = elById($("ac-el").value), h = '<option value="">刺激</option>';
+    if (e) e.stims.forEach(function (s) { h += '<option value="' + esc(s) + '">' + esc(s) + "</option>"; });
+    $("ac-st").innerHTML = h;
+  }
+  function unitLabels() {
+    $("pl-un").textContent = elUnit($("pl-el").value);
+    $("ac-un").textContent = elUnit($("ac-el").value);
+  }
+  function renderPlan() {
+    var d = S.days[cur] || { plan: [], act: [], fr: [] };
+    elOptions($("pl-el"), $("pl-el").value); elOptions($("ac-el"), $("ac-el").value); elOptions($("fx-el"), $("fx-el").value);
+    stimOptions(); unitLabels();
+    var h = "";
+    d.plan.forEach(function (p, i) {
+      h += '<div class="rw"><span>' + esc(elName(p.el)) + " " + fmt(+p.amt) + esc(elUnit(p.el)) + '<br><span class="rs">実績 ' + fmt(sumOf(d.act, p.el)) + " / " + fmt(+p.amt) + esc(elUnit(p.el)) + '</span></span><span class="rg"><button class="btn sm ghost" data-done="' + i + '">できた</button><button class="btn sm ghost bad" data-del="plan:' + i + '">消す</button></span></div>';
+    });
+    $("planlist").innerHTML = h || '<div class="empty">予定なし</div>';
+    h = "";
+    d.act.forEach(function (a, i) {
+      h += '<div class="rw"><span>' + esc(elName(a.el)) + " " + fmt(+a.amt) + esc(elUnit(a.el)) + (a.stim ? ' <span class="rs">' + esc(a.stim) + "</span>" : "") + '</span><span class="rg"><button class="btn sm ghost bad" data-del="act:' + i + '">消す</button></span></div>';
+    });
+    $("actlist").innerHTML = h || '<div class="empty">実績なし</div>';
+  }
+
+  function tipsOf(f) {
+    var t = [];
+    if (f.heavy >= 4 && f.conf <= 2) t.push("分割する");
+    if (!String(f.first || "").trim()) t.push("最初の1手を入れる");
+    if (f.time === 0) t.push("最小版にする");
+    if (!t.length) t.push("そのまま始める");
+    return t;
+  }
+  function renderStart() {
+    setOn("fx-heavy", "heavy", fx.heavy); setOn("fx-conf", "conf", fx.conf);
+    Array.prototype.forEach.call($("fx-time").children, function (bt) { bt.className = +bt.getAttribute("data-time") === fx.time ? "on" : ""; });
+    var d = S.days[cur], h = "";
+    if (d) d.fr.forEach(function (f, i) {
+      h += '<div class="rw"><span>' + esc(elName(f.el)) + " 重さ" + f.heavy + " 自信" + f.conf + " 時間" + esc(TIMES[f.time] || "") + (f.first ? '<br><span class="rs">' + esc(f.first) + "</span>" : "") + '<br>' + (f.tips || []).map(function (x) { return '<span class="tip">' + esc(x) + "</span>"; }).join("") + '</span><span class="rg"><button class="btn sm ghost bad" data-del="fr:' + i + '">消す</button></span></div>';
+    });
+    $("fx-hist").innerHTML = h || '<div class="empty">チェックなし</div>';
+  }
+
+  function renderAnal() {
+    setOn("anrange", "andays", anDays);
+    var t = dstr(new Date()), from = shiftDay(t, -(anDays - 1));
+    var h = '<div class="at h"><span>要素</span><span>予定</span><span>実績</span><span>最後から</span></div>';
+    S.els.forEach(function (e) {
+      var p = 0, a = 0, last = "";
+      Object.keys(S.days).forEach(function (k) {
+        var d = S.days[k];
+        if (k >= from && k <= t) { p += sumOf(d.plan, e.id); a += sumOf(d.act, e.id); }
+        if (k <= t && sumOf(d.act, e.id) > 0 && k > last) last = k;
+      });
+      var pc = p > 0 ? Math.min(100, Math.round(a / p * 100)) : 0;
+      h += '<div class="at"><b>' + esc(e.name) + "</b><span>" + fmt(p) + esc(e.unit) + "</span><span>" + fmt(a) + esc(e.unit) + "</span><span>" + (last ? between(last, t) + "日" : "—") + "</span>" + (p > 0 ? '<div class="pg"><i style="width:' + pc + '%"></i></div>' : "") + "</div>";
+    });
+    $("an-tab").innerHTML = h;
+  }
+
+  function safeUrl(u) { return /^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : ""; }
+  function renderLinks() {
+    ["tanto", "logic", "kian"].forEach(function (k) {
+      var u = safeUrl(S.links[k]), a = $("lk-" + k);
+      if (document.activeElement !== $("lk-" + k + "-i")) $("lk-" + k + "-i").value = S.links[k];
+      if (u) { a.setAttribute("href", u); a.style.visibility = "visible"; } else { a.removeAttribute("href"); a.style.visibility = "hidden"; }
+    });
+  }
+  function renderSet() {
+    var h = "";
+    S.els.forEach(function (e, i) {
+      h += '<div class="el"><div class="elr"><input type="text" data-elname="' + i + '" value="' + esc(e.name) + '" aria-label="要素名"><select data-elunit="' + i + '" aria-label="単位">' + UNITS.map(function (u) { return '<option' + (u === e.unit ? " selected" : "") + ">" + u + "</option>"; }).join("") + '</select><button class="btn sm ghost bad" data-eldel="' + i + '">消す</button></div>' +
+        '<input type="text" data-elstim="' + i + '" value="' + esc(e.stims.join(",")) + '" placeholder="刺激(カンマ区切り)" style="margin-top:6px" aria-label="刺激"></div>';
+    });
+    $("ellist").innerHTML = h;
+    renderLinks();
+  }
+
+  function render(skipSet) {
+    if (validDate(cur)) $("date").value = cur;
+    renderCal(); renderHome(); renderPlan(); renderStart(); renderAnal();
+    if (!skipSet) renderSet(); else renderLinks();
+  }
+  function showTab(t) {
+    tab = t;
+    ["home", "plan", "start", "anal", "set"].forEach(function (v) { $("view-" + v).className = "view" + (v === t ? " on" : ""); });
+    Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (bt) { bt.className = bt.getAttribute("data-tab") === t ? "on" : ""; });
+    $("daybar").style.display = (t === "plan" || t === "start") ? "" : "none";
+    $("fab").style.display = t === "home" ? "" : "none";
+    $("fabmenu").style.display = "none";
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function gotoDay(ds) {
+    cur = ds; viewAnchor = ds; viewY = +ds.slice(0, 4); viewM = +ds.slice(5, 7);
+    render(true);
+  }
+  function say(id, t, w) { var m = $(id); m.className = "msg" + (w ? " w" : ""); m.textContent = t; }
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function importBackup(text) {
+    var d;
+    try { d = JSON.parse(String(text).replace(/^﻿/, "")); } catch (e) { d = null; }
+    if (!d || !Array.isArray(d.els) || !d.days || typeof d.days !== "object" || Array.isArray(d.days)) { say("msg2", "このファイルは読み込めません", true); return; }
+    if (!window.confirm("今のデータを、このバックアップで置き換えます。")) { say("msg2", "取りやめました", false); return; }
+    S = d; fixS(); saveNow(); render(); say("msg2", "バックアップを読み込みました", false);
+  }
+
+  /* ダミー(見本)。すでに記録のある日は上書きしない */
+  function putDummy() {
+    if (!S.els.length) return;
+    function id(n) { return (S.els[n] || S.els[0]).id; }
+    var t = dstr(new Date());
+    var rows = [
+      [-7, 3, 3, [[0, 20], [2, 10]], [[0, 20, "初見"], [2, 6, "読む"]], []],
+      [-3, 4, 2, [[0, 30], [1, 60]], [[0, 30, "復習"], [1, 60, "読む"]], [[1, 2, 4, 2, "条文を開く", ["そのまま始める"]]]],
+      [-2, 2, 4, [[3, 20]], [], []],
+      [-1, 3, 3, [[4, 1]], [[4, 1, "時間内"]], []],
+      [0, 0, 0, [[0, 20], [3, 15]], [[0, 10, "初見"]], [[3, 4, 2, 0, "", ["分割する", "最初の1手を入れる", "最小版にする"]]]]
+    ];
+    rows.forEach(function (r) {
+      var ds = shiftDay(t, r[0]);
+      if (S.days[ds]) return;
+      S.days[ds] = {
+        mood: r[1], fat: r[2],
+        plan: r[3].map(function (x) { return { el: id(x[0]), amt: x[1] }; }),
+        act: r[4].map(function (x) { return { el: id(x[0]), amt: x[1], stim: x[2] }; }),
+        fr: r[5].map(function (x) { return { el: id(x[0]), heavy: x[1], conf: x[2], time: x[3], first: x[4], tips: x[5] }; })
+      };
+    });
+  }
+
+  /* 画面の部品を作る */
+  $("moodseg").innerHTML = segHtml("mood", 5);
+  $("fatseg").innerHTML = segHtml("fat", 5);
+  $("fx-heavy").innerHTML = segHtml("heavy", 5);
+  $("fx-conf").innerHTML = segHtml("conf", 5);
+  $("fx-time").innerHTML = TIMES.map(function (x, i) { return '<button data-time="' + i + '">' + x + "</button>"; }).join("");
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("button") : null;
+    if (!b) return;
+    var a;
+    if ((a = b.getAttribute("data-tab"))) { showTab(a); return; }
+    if ((a = b.getAttribute("data-day"))) { gotoDay(a); return; }
+    if ((a = b.getAttribute("data-calmode"))) { calMode = a; viewAnchor = cur; viewY = +cur.slice(0, 4); viewM = +cur.slice(5, 7); render(true); return; }
+    if (b.getAttribute("data-card") === "state") { stateOpen = !stateOpen; renderHome(); return; }
+    if ((a = b.getAttribute("data-mood"))) { var dm = day(true); dm.mood = dm.mood === +a ? 0 : +a; saveNow(); render(true); return; }
+    if ((a = b.getAttribute("data-fat"))) { var df = day(true); df.fat = df.fat === +a ? 0 : +a; saveNow(); render(true); return; }
+    if ((a = b.getAttribute("data-done"))) {
+      var dd = S.days[cur], p = dd && dd.plan[+a];
+      if (p) { dd.act.push({ el: p.el, amt: +p.amt, stim: "" }); saveNow(); render(true); }
+      return;
+    }
+    if ((a = b.getAttribute("data-del"))) {
+      var ps = a.split(":"), dl = S.days[cur];
+      if (dl && Array.isArray(dl[ps[0]])) { dl[ps[0]].splice(+ps[1], 1); saveNow(); render(true); }
+      return;
+    }
+    if ((a = b.getAttribute("data-heavy"))) { fx.heavy = +a; renderStart(); return; }
+    if ((a = b.getAttribute("data-conf"))) { fx.conf = +a; renderStart(); return; }
+    if ((a = b.getAttribute("data-time"))) { fx.time = +a; renderStart(); return; }
+    if ((a = b.getAttribute("data-andays"))) { anDays = +a; renderAnal(); return; }
+    if ((a = b.getAttribute("data-fab"))) {
+      $("fabmenu").style.display = "none";
+      if (a === "act") showTab("plan");
+      else if (a === "start") showTab("start");
+      else { stateOpen = true; renderHome(); }
+      return;
+    }
+    if (b.getAttribute("data-eldel") != null) {
+      var ei = +b.getAttribute("data-eldel"), el = S.els[ei];
+      if (!el) return;
+      var used = Object.keys(S.days).some(function (k) { var d = S.days[k]; return d.plan.concat(d.act, d.fr).some(function (x) { return x.el === el.id; }); });
+      if (used && !window.confirm("この要素の予定・実績・チェックも消えます。")) return;
+      S.els.splice(ei, 1);
+      Object.keys(S.days).forEach(function (k) { var d = S.days[k]; ["plan", "act", "fr"].forEach(function (f) { d[f] = d[f].filter(function (x) { return x.el !== el.id; }); }); });
+      saveNow(); render(); return;
+    }
+    switch (b.id) {
+      case "fab": $("fabmenu").style.display = $("fabmenu").style.display === "none" ? "" : "none"; break;
+      case "dprev": gotoDay(shiftDay(cur, -1)); break;
+      case "dnext": gotoDay(shiftDay(cur, 1)); break;
+      case "mprev": case "mnext":
+        var k = b.id === "mprev" ? -1 : 1;
+        if (calMode === "week") { viewAnchor = shiftDay(viewAnchor, 7 * k); }
+        else { viewM += k; if (viewM < 1) { viewM = 12; viewY--; } if (viewM > 12) { viewM = 1; viewY++; } }
+        renderCal(); renderWeek(); break;
+      case "pl-add":
+        var pe = $("pl-el").value, pa = num($("pl-amt").value);
+        if (!pe || !pa) return;
+        day(true).plan.push({ el: pe, amt: pa }); $("pl-amt").value = ""; saveNow(); render(true); break;
+      case "ac-add":
+        var ae = $("ac-el").value, aa = num($("ac-amt").value);
+        if (!ae || !aa) return;
+        day(true).act.push({ el: ae, amt: aa, stim: $("ac-st").value }); $("ac-amt").value = ""; saveNow(); render(true); break;
+      case "fx-go":
+        var fe = $("fx-el").value;
+        if (!fe || !fx.heavy || !fx.conf || fx.time < 0) { say("fx-msg", "重さ・自信・時間を選んでください", true); return; }
+        var fr = { el: fe, heavy: fx.heavy, conf: fx.conf, time: fx.time, first: $("fx-first").value.trim() };
+        fr.tips = tipsOf(fr);
+        day(true).fr.push(fr); saveNow();
+        $("fx-res").innerHTML = fr.tips.map(function (x) { return '<span class="tip">' + esc(x) + "</span>"; }).join("");
+        say("fx-msg", "", false);
+        fx = { heavy: 0, conf: 0, time: -1 }; $("fx-first").value = "";
+        render(true); break;
+      case "addel":
+        S.els.push({ id: newElId(), name: "新しい要素", unit: "分", stims: [] }); saveNow(); render(); break;
+      case "bkup": download("benkyo_backup_" + stamp() + ".json", JSON.stringify(S), "application/json"); say("msg2", "バックアップを保存しました", false); break;
+      case "dummy": putDummy(); saveNow(); render(); say("msg2", "ダミーを入れました", false); break;
+      case "wipe":
+        if (!wipeArm) { wipeArm = true; b.textContent = "もう一度押すと全部消えます"; wipeTimer = setTimeout(function () { wipeArm = false; b.textContent = "全部消す"; }, 4000); }
+        else { clearTimeout(wipeTimer); wipeArm = false; b.textContent = "全部消す"; S = seed(); saveNow(); render(); say("msg2", "全部消しました", false); }
+        break;
+    }
+  });
+  $("pl-el").addEventListener("change", unitLabels);
+  $("ac-el").addEventListener("change", function () { stimOptions(); unitLabels(); });
+  $("date").addEventListener("change", function () { if (validDate(this.value)) gotoDay(this.value); });
+  $("impfile").addEventListener("change", function () {
+    var f = this.files && this.files[0], inp = this;
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () { inp.value = ""; importBackup(r.result); };
+    r.readAsText(f);
+  });
+  document.addEventListener("change", function (ev) {
+    var t = ev.target, a;
+    if (!t.getAttribute) return;
+    if ((a = t.getAttribute("data-elname")) != null && S.els[+a]) { S.els[+a].name = t.value.trim() || S.els[+a].name; saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-elunit")) != null && S.els[+a]) { S.els[+a].unit = t.value; saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-elstim")) != null && S.els[+a]) { S.els[+a].stims = t.value.split(/[,、]/).map(function (x) { return x.trim(); }).filter(Boolean); saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-link")) != null) { S.links[a] = t.value.trim(); saveNow(); renderLinks(); }
+  });
+
+  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+  if (!storeOK) $("banner").style.display = "";
+  showTab("home");
+  render();
+})();
+</script>
+</body>
+</html>
