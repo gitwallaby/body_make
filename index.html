@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>body_make 動く試作 版 202612051759</title>
+<title>body_make 動く試作 版 202612082342</title>
 <style>
 :root{--bg:#0f1419;--card:#18202a;--card2:#1f2a37;--line:#2b3748;--txt:#e8eef5;--sub:#92a3b8;--acc:#4cc9a0;--acc2:#3b82f6;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -142,7 +142,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612051759</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612082342</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner">保存はこの端末の中だけ。こまめにバックアップを。</div>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
@@ -163,6 +163,13 @@ input[type=checkbox]{width:22px;height:22px}
     <button class="hc" data-tab="train" id="hc-train"></button>
     <button class="hc" data-tab="food" id="hc-food"></button>
     <button class="hc" data-fatcard="1" id="hc-fat"></button>
+  </div>
+  <div class="card" id="hmet" style="display:none;margin-top:10px"></div>
+  <div class="card" id="dayio" style="margin-top:10px">
+    <label class="f" id="ptl" for="pt"></label>
+    <textarea id="pt" style="min-height:56px"></textarea>
+    <label class="f" for="at">実績入力欄</label>
+    <textarea id="at" style="min-height:56px"></textarea>
   </div>
   <div class="card" id="fatpanel" style="display:none;margin-top:10px">
     <label class="f">疲労度</label>
@@ -270,6 +277,19 @@ input[type=checkbox]{width:22px;height:22px}
       <div><select id="p-act" data-prof="act"><option value="">活動レベル</option><option value="0">低い</option><option value="1">ふつう</option><option value="2">高い</option><option value="3">とても高い</option></select></div>
     </div>
   </div>
+  <h2>体の寸法</h2>
+  <div class="card">
+    <div class="grid3">
+      <div><input type="number" inputmode="decimal" id="p-sh" data-prof="sh" placeholder="肩幅 cm"></div>
+      <div><input type="number" inputmode="decimal" id="p-wa" data-prof="wa" placeholder="ウエスト cm"></div>
+      <div><input type="number" inputmode="decimal" id="p-ch" data-prof="ch" placeholder="胸囲 cm"></div>
+    </div>
+  </div>
+  <h2>指標</h2>
+  <div class="card">
+    <div class="wrapb" id="metbox"></div>
+    <div id="mtbox"></div>
+  </div>
   <h2>方針</h2>
   <div class="card">
     <div class="seg" id="dirseg"></div>
@@ -319,7 +339,7 @@ input[type=checkbox]{width:22px;height:22px}
 </nav>
 <script>
 (function () {
-  var VER = "202612051759";
+  var VER = "202612082342";
   var KEY = "body_make_data_v1";
   var S = null, memStore = null, storeOK = true;
   var wipeArm = false, wipeTimer = null, saveTimer = null;
@@ -464,6 +484,7 @@ input[type=checkbox]{width:22px;height:22px}
     renderCal();
     var s = sess(false) || { menu: "", fatigue: 0, sleep: "", rhr: "", hrv: "", entries: [], food: [] };
     $("menu").value = s.menu || "";
+    $("pt").value = s.pt || ""; $("at").value = s.at || "";
     $("sleep").value = s.sleep; $("rhr").value = s.rhr; $("hrv").value = s.hrv; $("vo2").value = s.vo2 == null ? "" : s.vo2;
     var fh = "";
     for (var f = 1; f <= 5; f++) fh += '<button data-fat="' + f + '"' + (s.fatigue === f ? ' class="on"' : "") + ">" + f + "</button>";
@@ -607,6 +628,8 @@ input[type=checkbox]{width:22px;height:22px}
     if (S.plan[cur] === undefined) S.plan[cur] = "mdummy1";
     if (!S.profile.w && !S.profile.h && !S.profile.age) S.profile = { sex: "m", w: 70, h: 170, age: 30, act: "1" };
     if (!S.goal.dir) S.goal = { dir: "維持", focus: ["見た目", "疲労軽減"] };
+    if (!S.profile.sh && !S.profile.wa && !S.profile.ch) { S.profile.sh = 120; S.profile.wa = 80; S.profile.ch = 95; }
+    if (!(S.goal.met || []).length) { S.goal.met = ["sw", "wh"]; S.goal.mt = { sw: 1.5, wh: 0.45 }; }
     if (!S.foods.length) FOOD_DUMMY.forEach(function (x) { S.foods.push({ name: x[0], sat: x[1], p: x[2], gi: x[3] }); });
     names.forEach(function (nm) { addEntry(nm[0]); });
     var s = sess(true); if (!s.menu) s.menu = "ダミー・今日";
@@ -616,6 +639,9 @@ input[type=checkbox]{width:22px;height:22px}
   document.addEventListener("input", function (ev) {
     var t = ev.target;
     if (t.id === "menu") { sess(true).menu = t.value; saveSoon(); return; }
+    if (t.id === "pt") { sess(true).pt = t.value; $("ptl").textContent = t.value ? "計画変更欄" : "計画入力欄"; saveSoon(); return; }
+    if (t.id === "at") { sess(true).at = t.value; saveSoon(); return; }
+    if (t.getAttribute("data-mt") != null) { S.goal.mt = S.goal.mt || {}; S.goal.mt[t.getAttribute("data-mt")] = t.value; saveSoon(); return; }
     if (t.id === "sleep" || t.id === "rhr" || t.id === "hrv" || t.id === "vo2") { sess(true)[t.id] = t.value; saveSoon(); return; }
     if (t.id === "range") { refreshPreview(); return; }
     if (t.getAttribute("data-prof") != null) { S.profile[t.getAttribute("data-prof")] = t.value; saveSoon(); return; }
@@ -722,6 +748,11 @@ input[type=checkbox]{width:22px;height:22px}
       saveNow(); renderSet(); renderFood(); renderHome(); return;
     }
     if (b.getAttribute("data-pace")) { S.goal.pace = b.getAttribute("data-pace"); saveNow(); renderSet(); renderFood(); renderHome(); return; }
+    if (b.getAttribute("data-met")) {
+      var mk = b.getAttribute("data-met"), ma = S.goal.met = S.goal.met || [], mi = ma.indexOf(mk);
+      if (mi >= 0) ma.splice(mi, 1); else ma.push(mk);
+      saveNow(); renderMet(); return;
+    }
     if (b.getAttribute("data-focus")) {
       var fo = b.getAttribute("data-focus"), fa2 = S.goal.focus = S.goal.focus || [], fi = fa2.indexOf(fo);
       say("setmsg", "", false);
@@ -970,6 +1001,8 @@ input[type=checkbox]{width:22px;height:22px}
     $("hc-food").innerHTML = '<span class="ct">食事</span><b>' + (T ? esc(rangeTxt(T.kLo, T.kHi, "kcal")) : "—") + '</b><span class="cs">' + E.n + " 食</span>";
     $("hc-fat").innerHTML = '<span class="ct">疲労</span><b>' + (s.fatigue ? s.fatigue : "—") + '</b><span class="cs">睡眠 ' + (s.sleep !== "" && s.sleep != null ? esc(s.sleep) + "h" : "—") + "</span>";
     $("nextmove").textContent = nextMove();
+    renderMet();
+    $("ptl").textContent = s.pt ? "計画変更欄" : "計画入力欄";
     $("fatpanel").style.display = fatOpen ? "" : "none";
     renderWeek();
   }
@@ -977,10 +1010,40 @@ input[type=checkbox]{width:22px;height:22px}
     var T = targets();
     $("tgtline").textContent = T ? "目標 " + rangeTxt(T.kLo, T.kHi, "kcal") + " ・ たんぱく質 " + rangeTxt(T.pLo, T.pHi, "g") : "";
   }
+  /* 指標: 体の寸法はプロフィール(端末内のみ)。ホームに選んだ指標の現在値と目標を出す */
+  var METS = [
+    { k: "sw", n: "肩幅÷ウエスト", f: function (p) { return nz(p.sh) && nz(p.wa) ? +p.sh / +p.wa : null; }, d: 2 },
+    { k: "cw", n: "胸囲÷ウエスト", f: function (p) { return nz(p.ch) && nz(p.wa) ? +p.ch / +p.wa : null; }, d: 2 },
+    { k: "wh", n: "ウエスト÷身長", f: function (p) { return nz(p.wa) && nz(p.h) ? +p.wa / +p.h : null; }, d: 2 },
+    { k: "bw", n: "体重 kg", f: function (p) { return nz(p.w) ? +p.w : null; }, d: 1 }
+  ];
+  function metOn(k) { return (S.goal.met || []).indexOf(k) >= 0; }
+  function renderMet() {
+    var h = "", t = "", i;
+    METS.forEach(function (m) {
+      h += '<button class="pbtn' + (metOn(m.k) ? " on" : "") + '" data-met="' + m.k + '">' + m.n + "</button>";
+      if (metOn(m.k)) t += '<div class="tg"><span>' + m.n + ' 目標</span><input type="number" inputmode="decimal" step="any" data-mt="' + m.k + '" value="' + esc((S.goal.mt || {})[m.k] == null ? "" : S.goal.mt[m.k]) + '" style="width:90px"></div>';
+    });
+    if ($("metbox")) { $("metbox").innerHTML = h; $("mtbox").innerHTML = t; }
+    var hh = "";
+    METS.forEach(function (m) {
+      if (!metOn(m.k)) return;
+      var v = m.f(S.profile || {}), tg = (S.goal.mt || {})[m.k];
+      hh += '<div class="tg"><span>' + m.n + "</span><b>" + (v == null ? "—" : v.toFixed(m.d)) + " / 目標 " + (tg === "" || tg == null ? "—" : esc(tg)) + "</b></div>";
+    });
+    $("hmet").style.display = hh ? "" : "none"; $("hmet").innerHTML = hh;
+  }
+  function metText() {
+    var a = [];
+    METS.forEach(function (m) { if (!metOn(m.k)) return; var v = m.f(S.profile || {}), tg = (S.goal.mt || {})[m.k]; if (v != null) a.push(m.n + " " + v.toFixed(m.d) + (tg === "" || tg == null ? "" : "(目標 " + tg + ")")); });
+    return a.join("、");
+  }
   function renderSet() {
     var p = S.profile, g = S.goal, h = "", i;
     $("p-sex").value = p.sex || ""; $("p-w").value = p.w == null ? "" : p.w; $("p-h").value = p.h == null ? "" : p.h;
     $("p-age").value = p.age == null ? "" : p.age; $("p-act").value = p.act == null ? "" : p.act;
+    $("p-sh").value = p.sh == null ? "" : p.sh; $("p-wa").value = p.wa == null ? "" : p.wa; $("p-ch").value = p.ch == null ? "" : p.ch;
+    renderMet();
     var dir = g.dir || "維持";
     DIRS.forEach(function (d) { h += '<button data-dir="' + d + '"' + (dir === d ? ' class="on"' : "") + ">" + d + "</button>"; });
     $("dirseg").innerHTML = h;
@@ -1073,6 +1136,7 @@ input[type=checkbox]{width:22px;height:22px}
       if (nz(p.age)) pt.push("年齢 " + p.age + " 歳");
       if (p.act !== "" && p.act != null && ACT[+p.act]) pt.push("活動レベル " + ["低い", "ふつう", "高い", "とても高い"][+p.act]);
       if (pt.length) L.push("プロフィール: " + pt.join("、"));
+      if (metText()) L.push("指標: " + metText());
       if (T) L.push("目標: " + rangeTxt(T.kLo, T.kHi, "kcal") + "、たんぱく質 " + rangeTxt(T.pLo, T.pHi, "g"));
     }
     L.push("期間: " + md(ds[0]) + "〜" + md(ds[ds.length - 1]) + "(" + anDays + "日)");
@@ -1091,6 +1155,8 @@ input[type=checkbox]{width:22px;height:22px}
         parts.push("食事: " + fo.map(function (m) { return (m.t || "食事") + (nz(m.k) ? " " + m.k + "kcal" : "") + (nz(m.g) ? " たんぱく質" + m.g + "g" : "") + (m.o ? "(" + ["少なめ", "ふつう", "食べ過ぎ"][m.o - 1] + ")" : "") + (useFd && foodFind(m.t) ? "[目安: " + foodInfo(foodFind(m.t)) + "]" : ""); }).join("、") + "(合計 " + fmt(E.k) + " kcal・たんぱく質 " + fmt(E.g) + " g)");
         if (useFd) { var FD = foodDayTxt(foodDay(d)); if (FD.length) parts.push("食事の目安: " + FD.join("、")); }
       }
+      if (s.pt) parts.push("計画: " + s.pt.replace(/\s+/g, " "));
+      if (s.at) parts.push("実績メモ: " + s.at.replace(/\s+/g, " "));
       if (s.fatigue) { st.push("疲労度 " + s.fatigue); fsum += s.fatigue; fn++; }
       if (s.sleep !== "" && s.sleep != null) st.push("睡眠 " + s.sleep + " 時間");
       if (nz(s.rhr)) st.push("安静時心拍 " + s.rhr);
