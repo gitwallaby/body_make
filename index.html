@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>body_make 動く試作 版 202612091616</title>
+<title>body_make 動く試作 版 202612100751</title>
 <style>
 :root{--bg:#0f1419;--card:#18202a;--card2:#1f2a37;--line:#2b3748;--txt:#e8eef5;--sub:#92a3b8;--acc:#4cc9a0;--acc2:#3b82f6;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -127,7 +127,11 @@ header.top h1 .ver{margin-left:8px}
 .sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:430px;max-height:84vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;z-index:21;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
 .sh-h{font-weight:700;font-size:14px;margin:14px 0 2px}
 .fl2{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin-top:6px}
-.tpr{display:grid;grid-template-columns:1fr 1.7fr auto;gap:6px;align-items:center;margin-top:4px}
+.tpr{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:6px;align-items:center;margin-top:4px}
+.fl4{display:grid;grid-template-columns:1fr 64px auto;gap:6px;align-items:center;margin-top:6px}
+.fl3{display:grid;grid-template-columns:1fr 70px auto;gap:6px;align-items:center;margin-top:6px}
+.f5{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:6px;margin-top:6px}
+.kg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
 .tpx{margin-top:10px}
 label.chkl{display:flex;align-items:center;gap:8px;font-size:14px}
 input[type=checkbox]{width:22px;height:22px}
@@ -148,7 +152,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612091616</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612100751</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner">保存はこの端末の中だけ。こまめにバックアップを。</div>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
@@ -172,7 +176,9 @@ input[type=checkbox]{width:22px;height:22px}
   </div>
   <div class="card" id="hmet" style="display:none;margin-top:10px"></div>
   <div class="card" id="fatpanel" style="display:none;margin-top:10px">
-    <label class="f">疲労度</label>
+    <label class="f">精神的疲労</label>
+    <div class="seg" id="fatm"></div>
+    <label class="f">肉体的疲労</label>
     <div class="seg" id="fat"></div>
     <div class="grid3" style="grid-template-columns:1fr 1fr">
       <div><label class="f" for="sleep">睡眠(時間)</label><input type="number" id="sleep" inputmode="decimal" step="0.1" placeholder="7.0"></div>
@@ -224,6 +230,7 @@ input[type=checkbox]{width:22px;height:22px}
 <section class="view" id="view-food">
   <div class="card" id="foodtop"></div>
   <div class="card">
+    <div class="fl2" id="setrow" style="display:none;margin:0 0 10px"><select id="setsel"></select><button class="btn ghost sm" id="useset" style="padding:9px 12px">セットを入れる</button></div>
     <div id="meals"></div>
     <button class="btn ghost sm" id="addmeal" style="width:100%">食事を足す</button>
   </div>
@@ -232,6 +239,9 @@ input[type=checkbox]{width:22px;height:22px}
       <summary>食べ物の目安</summary>
       <div id="foods"></div>
       <button class="btn ghost sm" id="addfood" style="margin-top:8px;width:100%">食べ物を足す</button>
+      <div class="sh-h">セット</div>
+      <div id="sets"></div>
+      <button class="btn ghost sm" id="addsetdef" style="margin-top:8px;width:100%">セットを足す</button>
     </details>
   </div>
   <datalist id="foodlist"></datalist>
@@ -308,7 +318,8 @@ input[type=checkbox]{width:22px;height:22px}
       <button class="btn sm" id="copy">コピー(貼り付け用)</button>
       <button class="btn sm ghost" id="csv">CSV ファイルに保存</button>
     </div>
-    <button class="btn sm ghost" id="csv2" style="margin-top:8px;width:100%">状態(疲労度・睡眠・心拍・HRV)を CSV に保存</button>
+    <button class="btn sm ghost" id="csv2" style="margin-top:8px;width:100%">状態(疲労・睡眠・心拍・HRV)を CSV に保存</button>
+    <button class="btn sm ghost" id="jsonexp" style="margin-top:8px;width:100%">他のアプリ用に保存(日ごと・JSON)</button>
     <div class="btns">
       <button class="btn sm" id="bkup">バックアップを保存</button>
       <label class="btn sm ghost" for="impfile" style="text-align:center;cursor:pointer">バックアップを読み込む</label>
@@ -343,8 +354,9 @@ input[type=checkbox]{width:22px;height:22px}
 </nav>
 <script>
 (function () {
-  var VER = "202612091616";
+  var VER = "202612100751";
   var KEY = "body_make_data_v1";
+  var DKEY = "body_make_daily_v1";
   var S = null, memStore = null, storeOK = true;
   var wipeArm = false, wipeTimer = null, saveTimer = null;
 
@@ -364,7 +376,10 @@ input[type=checkbox]{width:22px;height:22px}
     return memStore || { ledger: [], sessions: {} };
   }
   function saveNow() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true; }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true;
+      try { localStorage.setItem(DKEY, JSON.stringify(dailyExport())); } catch (e2) {}
+    }
     catch (e) { storeOK = false; memStore = S; }
     var m = $("savemsg");
     if (storeOK) { m.className = "msg"; var d = new Date(); m.textContent = "保存しました " + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
@@ -373,7 +388,7 @@ input[type=checkbox]{width:22px;height:22px}
   function saveSoon() { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveNow(); refreshPreview(); renderCal(); renderHome(); renderFood(); renderSetInfo(); renderAnal(); }, 400); }
 
   S = load();
-  function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; }
+  function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; S.sets = Array.isArray(S.sets) ? S.sets : []; }
   fixS();
   var cur = dstr(new Date());
   var viewY = +cur.slice(0, 4), viewM = +cur.slice(5, 7);
@@ -397,7 +412,10 @@ input[type=checkbox]{width:22px;height:22px}
     if (n > 0 || anyDone) return "part";
     return date < dstr(new Date()) ? "miss" : "plan";
   }
-  function fatState(date) { var s = S.sessions[date]; var f = s ? s.fatigue : 0; return !f ? "" : f <= 2 ? "c-ok" : f === 3 ? "c-mid" : "c-hi"; }
+  /* 疲労: fatigue=肉体的(これまでの『疲労度』をそのまま肉体的として読む)、fm=精神的 */
+  function fatCls(f) { return !f ? "" : f <= 2 ? "c-ok" : f === 3 ? "c-mid" : "c-hi"; }
+  function fatMax(s) { return s ? Math.max(+s.fatigue || 0, +s.fm || 0) : 0; }
+  function fatState(date) { return fatCls(fatMax(S.sessions[date])); }
   /* 食事の点(仮置き): 記録なし=点なし。たんぱく質を摂った食事あり かつ 食べ過ぎ(3)なし=緑、片方だけ問題=黄、両方問題=赤 */
   function foodState(date) {
     var s = S.sessions[date], f = s && s.food ? s.food : [];
@@ -473,6 +491,12 @@ input[type=checkbox]{width:22px;height:22px}
     }
     return null;
   }
+  function prevW(name, date) {
+    var pv = prevOf(name, date), mx = 0;
+    if (!pv) return "";
+    pv.groups.forEach(function (g) { if (nz(g.w) > mx) mx = nz(g.w); });
+    return mx ? mx : "";
+  }
   function gtext(g) { return (g.w === "" || g.w == null ? "重さなし" : g.w + "kg") + "×" + g.r + "回×" + g.n + "セット"; }
 
   function render() {
@@ -505,8 +529,9 @@ input[type=checkbox]{width:22px;height:22px}
     $("menu").value = s.menu || "";
     $("sleep").value = s.sleep; $("rhr").value = s.rhr; $("hrv").value = s.hrv; $("vo2").value = s.vo2 == null ? "" : s.vo2;
     var fh = "";
-    for (var f = 1; f <= 5; f++) fh += '<button data-fat="' + f + '"' + (s.fatigue === f ? ' class="on"' : "") + ">" + f + "</button>";
-    $("fat").innerHTML = fh;
+    var fhm = "";
+    for (var f = 1; f <= 5; f++) { fh += '<button data-fat="' + f + '"' + (s.fatigue === f ? ' class="on"' : "") + ">" + f + "</button>"; fhm += '<button data-fatm="' + f + '"' + (s.fm === f ? ' class="on"' : "") + ">" + f + "</button>"; }
+    $("fat").innerHTML = fh; $("fatm").innerHTML = fhm;
 
     var mhh = "";
     (s.food || []).forEach(function (m, i) {
@@ -514,7 +539,7 @@ input[type=checkbox]{width:22px;height:22px}
         '<button class="pbtn' + (m.p ? " on" : "") + '" data-fp="' + i + '">たんぱく質</button>' +
         '<button class="btn ghost sm" data-fdel="' + i + '" style="padding:9px 8px">消す</button></div>' +
         '<div class="fi" data-fi="' + i + '">' + esc(foodInfo(foodFind(m.t))) + "</div>" +
-        '<div class="kg"><input type="number" inputmode="numeric" data-fk="' + i + '" value="' + esc(m.k) + '" placeholder="kcal"><input type="number" inputmode="decimal" data-fg="' + i + '" value="' + esc(m.g) + '" placeholder="たんぱく質 g"></div><div class="seg">';
+        '<div class="kg3"><input type="number" inputmode="numeric" data-fk="' + i + '" value="' + esc(m.k) + '" placeholder="kcal"><input type="number" inputmode="decimal" data-fg="' + i + '" value="' + esc(m.g) + '" placeholder="たんぱく質 g"><input type="number" inputmode="decimal" step="any" data-fq="' + i + '" value="' + esc(m.q) + '" placeholder="量"></div><div class="seg">';
       ["少なめ", "ふつう", "食べ過ぎ"].forEach(function (lb, k) { mhh += '<button data-fo="' + i + "," + (k + 1) + '"' + (m.o === k + 1 ? ' class="on"' : "") + ">" + lb + "</button>"; });
       mhh += "</div></div>";
     });
@@ -528,7 +553,7 @@ input[type=checkbox]{width:22px;height:22px}
       h += '<div class="card"><div class="row"><div class="ex-h">' + esc(e.ex) + "</div>" +
         '<div class="mini"><button data-up="' + i + '">↑</button><button data-dn="' + i + '">↓</button><button data-del="' + i + '">外す</button></div></div>';
       var tpr = tpFind(cur, e.ex);
-      if (tpr && (nz(tpr.n) || tpr.r)) h += '<div class="sub">計画: ' + (nz(tpr.n) ? esc(tpr.n) + " セット" : "") + (tpr.r ? " " + esc(tpr.r) : "") + "</div>";
+      if (tpr && (nz(tpr.n) || tpr.r || nz(tpr.w))) h += '<div class="sub">計画: ' + (nz(tpr.n) ? esc(tpr.n) + " セット" : "") + (tpr.r ? " " + esc(tpr.r) : "") + (nz(tpr.w) ? " " + esc(tpr.w) + " kg" : "") + "</div>";
       if (lg && lg.hint) h += '<div class="sub">目安: ' + esc(lg.hint) + "</div>";
       if (lg && lg.gear) h += '<div class="sub">ギア: ' + esc(lg.gear) + "</div>";
       if (lg && lg.steps) h += '<div class="sub">手順: ' + esc(lg.steps) + "</div>";
@@ -566,7 +591,7 @@ input[type=checkbox]{width:22px;height:22px}
     renderHome(); renderFood(); renderSet(); renderAnal();
   }
 
-  function addEntry(name, nset) {
+  function addEntry(name, nset, w) {
     name = name.replace(/^\s+|\s+$/g, "");
     if (!name) return false;
     var lg = ledFind(name);
@@ -575,7 +600,7 @@ input[type=checkbox]{width:22px;height:22px}
     for (var i = 0; i < s.entries.length; i++) if (s.entries[i].ex === name) return false;
     var n = Math.max(1, Math.min(10, parseInt(nset, 10) || parseInt(lg.n, 10) || 3));
     var sets = [];
-    for (var k = 0; k < n; k++) sets.push({ w: "", r: "", d: false });
+    for (var k = 0; k < n; k++) sets.push({ w: w == null ? "" : w, r: "", d: false });
     s.entries.push({ ex: name, sets: sets, eq: "", memo: "" });
     return true;
   }
@@ -627,8 +652,8 @@ input[type=checkbox]{width:22px;height:22px}
     var names = [["ダミー:ラットプルダウン", "5〜7回", 3, "背中"], ["ダミー:サイドレイズ", "10〜12回", 2, "肩"], ["ダミー:インクラインプレス", "5〜7回", 3, "胸"]];
     names.forEach(function (x) { if (!ledFind(x[0])) S.ledger.push({ name: x[0], hint: x[1], n: x[2], part: x[3] }); });
     var past = [
-      [shiftDay(cur, -7), "ダミー・月", 3, [[30, 7, 3], [10, 12, 2], [25, 6, 3]], [{ t: "ダミー:鶏むね肉とごはん", p: true, o: 2, k: 650, g: 40 }, { t: "ダミー:ラーメン", p: false, o: 3, k: 900, g: 20 }]],
-      [shiftDay(cur, -3), "ダミー・木", 2, [[32.5, 6, 3], [10, 12, 2], [27.5, 6, 2]], [{ t: "ダミー:卵とサラダ", p: true, o: 1, k: 350, g: 25 }, { t: "ダミー:鮭定食", p: true, o: 2, k: 700, g: 35 }]]
+      [shiftDay(cur, -7), "ダミー・月", 3, [[30, 7, 3], [10, 12, 2], [25, 6, 3]], [{ t: "ダミー:鶏むね肉とごはん", p: true, o: 2, k: 650, g: 40 }, { t: "ダミー:ラーメン", p: false, o: 3, k: 900, g: 20 }], 4],
+      [shiftDay(cur, -3), "ダミー・木", 2, [[32.5, 6, 3], [10, 12, 2], [27.5, 6, 2]], [{ t: "ダミー:卵とサラダ", p: true, o: 1, k: 350, g: 25 }, { t: "ダミー:鮭定食", p: true, o: 2, k: 700, g: 35 }], 2]
     ];
     past.forEach(function (p) {
       if (S.sessions[p[0]]) return;
@@ -637,7 +662,7 @@ input[type=checkbox]{width:22px;height:22px}
         for (var c = 0; c < a[2]; c++) sets.push({ w: a[0], r: a[1], d: true });
         return { ex: nm[0], sets: sets, eq: k === 2 ? "ダミー: ベンチ角度30度" : "", memo: k === 0 ? "ダミー: 肩甲骨から動かす" : "" };
       });
-      S.sessions[p[0]] = { menu: p[1], fatigue: p[2], sleep: 7, rhr: 55, hrv: 60, vo2: 48, entries: es, food: p[4] };
+      S.sessions[p[0]] = { menu: p[1], fatigue: p[2], fm: p[5], sleep: 7, rhr: 55, hrv: 60, vo2: 48, entries: es, food: p[4] };
     });
     if (!S.menus.length) {
       S.menus.push({ id: "mdummy1", name: "ダミー・背中の日", items: ["ダミー:ラットプルダウン", "ダミー:サイドレイズ"] });
@@ -650,10 +675,12 @@ input[type=checkbox]{width:22px;height:22px}
     if (!S.goal.dir) S.goal = { dir: "維持", focus: ["見た目", "疲労軽減"] };
     if (!S.profile.sh && !S.profile.wa && !S.profile.ch) { S.profile.sh = 120; S.profile.wa = 80; S.profile.ch = 95; }
     if (!(S.goal.met || []).length) { S.goal.met = ["sw", "wh"]; S.goal.mt = { sw: 1.5, wh: 0.45 }; }
-    if (!S.foods.length) FOOD_DUMMY.forEach(function (x) { S.foods.push({ name: x[0], sat: x[1], p: x[2], gi: x[3] }); });
+    if (!S.foods.length) FOOD_DUMMY.forEach(function (x) { S.foods.push({ name: x[0], sat: x[1], p: x[2], gi: x[3], u: x[4] || "", k: x[5] || "" }); });
+    else FOOD_DUMMY.forEach(function (x) { var ef = foodFind(x[0]); if (ef && x[4] && ef.u == null && ef.k == null) { ef.u = x[4]; ef.k = x[5]; } });
+    if (!S.sets.length) S.sets.push({ name: "ダミー:朝のいつもの3品", items: [{ f: "ダミー:卵(1個)", q: 2 }, { f: "ダミー:ごはん(茶碗1杯)", q: 1 }, { f: "ダミー:納豆(1パック)", q: 1 }] });
     names.forEach(function (nm) { addEntry(nm[0]); });
     var s = sess(true); if (!s.menu) s.menu = "ダミー・今日";
-    if (!planList(s, "tp").length) { s.tp = [{ ex: "ダミー:ラットプルダウン", n: 3, r: "5〜7回" }, { ex: "ダミー:サイドレイズ", n: 2, r: "10〜12回" }]; }
+    if (!planList(s, "tp").length) { s.tp = [{ ex: "ダミー:ラットプルダウン", n: 3, r: "5〜7回", w: 30 }, { ex: "ダミー:サイドレイズ", n: 2, r: "10〜12回", w: 10 }]; }
     if (!planList(s, "fp").length) { s.fp = [{ t: "ダミー:鶏むね肉(100g)" }, { t: "ダミー:ごはん(茶碗1杯)" }]; }
   }
 
@@ -663,7 +690,7 @@ input[type=checkbox]{width:22px;height:22px}
     if (t.id === "menu") { sess(true).menu = t.value; saveSoon(); return; }
     if (t.getAttribute("data-sh") != null) {
       var shs = sess(true), shi = +t.getAttribute("data-i"), shk = t.getAttribute("data-sh"), shr = planList(shs, shk)[shi];
-      if (shr) { if (shk === "fp") shr.t = t.value; else shr[t.getAttribute("data-sf")] = t.value; saveSoon(); }
+      if (shr) { var shf = t.getAttribute("data-sf"); if (shk === "fp" && !shf) shr.t = t.value; else shr[shf] = t.value; saveSoon(); }
       return;
     }
     if (t.id === "pt") { sess(true).pt = t.value; saveSoon(); return; }
@@ -672,6 +699,21 @@ input[type=checkbox]{width:22px;height:22px}
     if (t.id === "sleep" || t.id === "rhr" || t.id === "hrv" || t.id === "vo2") { sess(true)[t.id] = t.value; saveSoon(); return; }
     if (t.id === "range") { refreshPreview(); return; }
     if (t.getAttribute("data-prof") != null) { S.profile[t.getAttribute("data-prof")] = t.value; saveSoon(); return; }
+    if (t.getAttribute("data-fq") != null) {
+      var qi = +t.getAttribute("data-fq"), qm = sess(true).food[qi];
+      if (qm) { qm.q = t.value; applyUnit(qm, qi, true); saveSoon(); }
+      return;
+    }
+    if (t.getAttribute("data-sd") != null) {
+      var sdd = S.sets[+t.getAttribute("data-sd")];
+      if (sdd) { sdd.name = t.value; renderSetSel(); saveSoon(); }
+      return;
+    }
+    if (t.getAttribute("data-si") != null) {
+      var sia = t.getAttribute("data-si").split(","), sit = S.sets[+sia[0]] && S.sets[+sia[0]].items[+sia[1]];
+      if (sit) { sit[t.getAttribute("data-sif")] = t.value; var sfe = document.querySelector('[data-sfi="' + sia[0] + '"]'); if (sfe) sfe.textContent = setTotalTxt(S.sets[+sia[0]]); saveSoon(); }
+      return;
+    }
     if (t.getAttribute("data-fk") != null || t.getAttribute("data-fg") != null) {
       var isk = t.getAttribute("data-fk") != null, fm2 = sess(true).food[+(isk ? t.getAttribute("data-fk") : t.getAttribute("data-fg"))];
       if (fm2) {
@@ -735,12 +777,31 @@ input[type=checkbox]{width:22px;height:22px}
   $("date").addEventListener("change", function () { if (this.value) { cur = this.value; render(); } });
   document.addEventListener("change", function (ev) {
     var t = ev.target;
+    if (t.getAttribute("data-food") != null) {
+      var fci = +t.getAttribute("data-food"), fcm = sess(true).food[fci];
+      if (fcm) { applyUnit(fcm, fci, false); saveSoon(); }
+      return;
+    }
+    if (t.getAttribute("data-e") != null && t.getAttribute("data-s") != null && t.getAttribute("data-f") === "w") {
+      var wes = sess(true), wee = wes.entries[+t.getAttribute("data-e")], wj = +t.getAttribute("data-s");
+      if (wee && t.value !== "") {
+        for (var wk = wj + 1; wk < wee.sets.length; wk++) {
+          if (wee.sets[wk].w === "" || wee.sets[wk].w == null) {
+            wee.sets[wk].w = t.value;
+            var wq = document.querySelector('[data-e="' + t.getAttribute("data-e") + '"][data-s="' + wk + '"][data-f="w"]'); if (wq) wq.value = t.value;
+          }
+        }
+        saveSoon();
+      }
+      return;
+    }
     if (t.getAttribute("data-sh") === "tp" && t.getAttribute("data-sf") === "ex") {
       var tpi = t.getAttribute("data-i"), tpl = ledFind(t.value), tprow = planList(sess(true), "tp")[+tpi];
-      if (tpl && tprow) {
-        var qn = document.querySelector('[data-sh="tp"][data-i="' + tpi + '"][data-sf="n"]'), qr = document.querySelector('[data-sh="tp"][data-i="' + tpi + '"][data-sf="r"]');
-        if ((tprow.n === "" || tprow.n == null) && nz(tpl.n)) { tprow.n = tpl.n; if (qn) qn.value = tpl.n; }
-        if (!tprow.r && tpl.hint) { tprow.r = tpl.hint; if (qr) qr.value = tpl.hint; }
+      if (tprow) {
+        var qn = document.querySelector('[data-sh="tp"][data-i="' + tpi + '"][data-sf="n"]'), qr = document.querySelector('[data-sh="tp"][data-i="' + tpi + '"][data-sf="r"]'), qw = document.querySelector('[data-sh="tp"][data-i="' + tpi + '"][data-sf="w"]');
+        if (tpl && (tprow.n === "" || tprow.n == null) && nz(tpl.n)) { tprow.n = tpl.n; if (qn) qn.value = tpl.n; }
+        if (tpl && !tprow.r && tpl.hint) { tprow.r = tpl.hint; if (qr) qr.value = tpl.hint; }
+        if (tprow.w === "" || tprow.w == null) { var pw = prevW(t.value, cur); if (pw !== "") { tprow.w = pw; if (qw) qw.value = pw; } }
         saveSoon();
       }
       return;
@@ -757,7 +818,7 @@ input[type=checkbox]{width:22px;height:22px}
   $("mnext").addEventListener("click", function () { shiftMonth(1); });
   $("planfill").addEventListener("click", function () {
     var its = planItems(cur); if (!its.length) return;
-    var n = 0; its.forEach(function (x) { var r = tpFind(cur, x); if (addEntry(x, r && r.n)) n++; });
+    var n = 0; its.forEach(function (x) { var r = tpFind(cur, x); if (addEntry(x, r && r.n, r && r.w)) n++; });
     saveNow(); render(); say("msg1", n ? n + " 種目を入れました" : "すべて入っています", false);
   });
   $("addmenu").addEventListener("click", function () { S.menus.push({ id: "m" + Date.now(), name: "新しいメニュー", items: [] }); saveNow(); render(); });
@@ -810,8 +871,12 @@ input[type=checkbox]{width:22px;height:22px}
       if (fr) { fr.o = fr.o === +fa[1] ? 0 : +fa[1]; saveNow(); render(); }
       return;
     }
+    if (b.getAttribute("data-sddel") != null) { S.sets.splice(+b.getAttribute("data-sddel"), 1); saveNow(); renderFoods(); return; }
+    if (b.getAttribute("data-siadd") != null) { var sa = S.sets[+b.getAttribute("data-siadd")]; if (sa) { sa.items.push({ f: "", q: 1 }); saveNow(); renderFoods(); } return; }
+    if (b.getAttribute("data-sidel") != null) { var sd2 = b.getAttribute("data-sidel").split(","), sb = S.sets[+sd2[0]]; if (sb) { sb.items.splice(+sd2[1], 1); saveNow(); renderFoods(); } return; }
     if (b.getAttribute("data-fddel") != null) { S.foods.splice(+b.getAttribute("data-fddel"), 1); saveNow(); render(); return; }
     if (b.getAttribute("data-fdel") != null) { s = sess(true); s.food.splice(+b.getAttribute("data-fdel"), 1); saveNow(); render(); return; }
+    if (b.getAttribute("data-fatm")) { s = sess(true); var vm = +b.getAttribute("data-fatm"); s.fm = s.fm === vm ? 0 : vm; saveNow(); render(); return; }
     if (b.getAttribute("data-fat")) { s = sess(true); var v = +b.getAttribute("data-fat"); s.fatigue = s.fatigue === v ? 0 : v; saveNow(); render(); return; }
     if (b.getAttribute("data-up") != null || b.getAttribute("data-dn") != null) {
       s = sess(true);
@@ -849,7 +914,15 @@ input[type=checkbox]{width:22px;height:22px}
     else say("savemsg", nm.replace(/\s/g, "") ? "その種目はすでに入っています" : "種目名を入れてください", true);
   });
   $("save").addEventListener("click", saveNow);
-  $("addfood").addEventListener("click", function () { S.foods.push({ name: "", sat: "", p: "", gi: "" }); saveNow(); render(); var d = document.querySelector("#view-food details:last-of-type"); if (d) d.open = true; });
+  $("addsetdef").addEventListener("click", function () { S.sets.push({ name: "", items: [{ f: "", q: 1 }] }); saveNow(); renderFoods(); var d = document.querySelector("#view-food details:last-of-type"); if (d) d.open = true; });
+  $("useset").addEventListener("click", function () {
+    var v = $("setsel").value, st = v === "" ? null : S.sets[+v];
+    if (!st) return;
+    var s = sess(true);
+    (st.items || []).forEach(function (it) { if (it && it.f) s.food.push(mealFrom(it.f, nz(it.q) || 1)); });
+    saveNow(); render();
+  });
+  $("addfood").addEventListener("click", function () { S.foods.push({ name: "", sat: "", p: "", gi: "", u: "", k: "", fa: "", cb: "" }); saveNow(); render(); var d = document.querySelector("#view-food details:last-of-type"); if (d) d.open = true; });
   $("addmeal").addEventListener("click", function () { sess(true).food.push({ t: "", p: false, o: 2 }); saveNow(); render(); });
   $("bkup").addEventListener("click", function () { download("body_make_backup_" + stamp() + ".json", JSON.stringify(S), "application/json"); say("msg2", "バックアップを保存しました", false); });
   $("impfile").addEventListener("change", function () {
@@ -866,7 +939,7 @@ input[type=checkbox]{width:22px;height:22px}
       var self = this; wipeTimer = setTimeout(function () { wipeArm = false; self.textContent = "全部消す"; }, 4000);
     } else {
       clearTimeout(wipeTimer); wipeArm = false; this.textContent = "全部消す";
-      S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [] }; saveNow(); render(); say("setmsg", "全部消しました", false);
+      S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [] }; saveNow(); render(); say("setmsg", "全部消しました", false);
     }
   });
   $("copy").addEventListener("click", function () {
@@ -885,16 +958,42 @@ input[type=checkbox]{width:22px;height:22px}
     download("body_make_log_" + stamp() + ".csv", toCSV(["日付", "種目", "重さkg", "回数", "セット数", "器具の設定", "意識すること・メモ", "疲労度"], rows));
     say("msg2", rows.length + " 行を CSV にしました", false);
   });
+  $("jsonexp").addEventListener("click", function () {
+    var d = dailyExport();
+    if (!d.days.length) { say("msg2", "書き出す記録がありません", true); return; }
+    download("body_make_daily_" + stamp() + ".json", JSON.stringify(d, null, 1), "application/json");
+    say("msg2", d.days.length + " 日ぶんを JSON にしました", false);
+  });
   $("csv2").addEventListener("click", function () {
     var rows = [];
     dateList().forEach(function (dt) {
       var s = S.sessions[dt]; if (!s) return;
-      if (s.fatigue || s.sleep !== "" || s.rhr !== "" || s.hrv !== "") rows.push([dt.replace(/-/g, "/"), s.fatigue || "", s.sleep, s.rhr, s.hrv]);
+      if (s.fatigue || s.fm || s.sleep !== "" || s.rhr !== "" || s.hrv !== "") rows.push([dt.replace(/-/g, "/"), s.fatigue || "", s.fm || "", s.sleep, s.rhr, s.hrv]);
     });
     if (!rows.length) { say("msg2", "書き出す状態の記録がありません", true); return; }
-    download("body_make_condition_" + stamp() + ".csv", toCSV(["日付", "疲労度", "睡眠時間", "安静時心拍", "HRV"], rows));
+    download("body_make_condition_" + stamp() + ".csv", toCSV(["日付", "肉体的疲労", "精神的疲労", "睡眠時間", "安静時心拍", "HRV"], rows));
     say("msg2", rows.length + " 日ぶんの状態を CSV にしました", false);
   });
+
+  /* ---- 他のアプリ用の日ごとの書き出し(body_make_daily_v1。保存のたびに端末内の同名キーにも書く。読むだけで、書き換えは受け付けない) ---- */
+  function numOrNull(v) { var n = nz(v); return n ? n : null; }
+  function dailyExport() {
+    var days = [];
+    Object.keys(S.sessions).sort().forEach(function (d) {
+      var s = S.sessions[d]; if (!s) return;
+      var done = 0, fo = s.food || [], k = 0, g = 0;
+      (s.entries || []).forEach(function (e) { if ((e.sets || []).some(function (st) { return st.d && st.r !== "" && st.r != null; })) done++; });
+      fo.forEach(function (m) { k += nz(m.k); g += nz(m.g); });
+      var o = {
+        date: d, mental: s.fm ? +s.fm : null, physical: s.fatigue ? +s.fatigue : null,
+        sleep_h: numOrNull(s.sleep), rest_hr: numOrNull(s.rhr), hrv: numOrNull(s.hrv), vo2max: numOrNull(s.vo2),
+        train_planned: planItems(d).length, train_done: done, train_volume_kg: Math.round(dayVol(s)),
+        meals: fo.length, kcal: fo.length ? Math.round(k) : null, protein_g: fo.length ? Math.round(g * 10) / 10 : null
+      };
+      if (o.mental || o.physical || o.sleep_h || o.rest_hr || o.hrv || o.vo2max || o.train_planned || o.train_done || o.meals) days.push(o);
+    });
+    return { format: "body_make_daily_v1", app_ver: VER, exported_at: new Date().toISOString(), days: days };
+  }
 
   /* ---- 計算(目標カロリー・たんぱく質) ---- */
   var ACT = [1.2, 1.375, 1.55, 1.725];
@@ -948,13 +1047,14 @@ input[type=checkbox]{width:22px;height:22px}
     if (sheetMode === "plan") {
       h += '<div class="sh-h">食事</div>';
       (s.fp || []).forEach(function (x, k) {
-        h += '<div class="fl2"><input type="text" list="foodlist" data-sh="fp" data-i="' + k + '" value="' + esc(x.t) + '" placeholder="食べるもの"><button class="btn ghost sm" data-sa="fpdel" data-i="' + k + '" style="padding:9px 8px">消す</button></div>';
+        h += '<div class="fl4"><input type="text" list="foodlist" data-sh="fp" data-i="' + k + '" value="' + esc(x.t) + '" placeholder="食べるもの"><input type="number" inputmode="decimal" step="any" data-sh="fp" data-sf="q" data-i="' + k + '" value="' + esc(x.q) + '" placeholder="量"><button class="btn ghost sm" data-sa="fpdel" data-i="' + k + '" style="padding:9px 8px">消す</button></div>';
       });
       h += '<button class="btn ghost sm" data-sa="fpadd" style="width:100%;margin-top:8px">食事を足す</button>';
+      if (S.sets.length) h += '<div class="fl2" style="margin-top:8px"><select id="shset">' + S.sets.map(function (st, k) { return '<option value="' + k + '">' + esc(st.name || "(名前なし)") + "</option>"; }).join("") + '</select><button class="btn ghost sm" data-sa="fpset" style="padding:9px 12px">セットを入れる</button></div>';
       h += '<div class="sh-h tpx">トレーニング</div>';
       (s.tp || []).forEach(function (x, k) {
         h += '<div class="fl2" style="margin-top:10px"><input type="text" list="ledlist" data-sh="tp" data-sf="ex" data-i="' + k + '" value="' + esc(x.ex) + '" placeholder="種目"><button class="btn ghost sm" data-sa="tpdel" data-i="' + k + '" style="padding:9px 8px">消す</button></div>' +
-          '<div class="tpr"><input type="number" inputmode="numeric" data-sh="tp" data-sf="n" data-i="' + k + '" value="' + esc(x.n) + '" placeholder="セット数"><input type="text" data-sh="tp" data-sf="r" data-i="' + k + '" value="' + esc(x.r) + '" placeholder="回数の目安"><span></span></div>';
+          '<div class="tpr"><input type="number" inputmode="numeric" data-sh="tp" data-sf="n" data-i="' + k + '" value="' + esc(x.n) + '" placeholder="セット数"><input type="text" data-sh="tp" data-sf="r" data-i="' + k + '" value="' + esc(x.r) + '" placeholder="回数の目安"><input type="number" inputmode="decimal" step="0.5" data-sh="tp" data-sf="w" data-i="' + k + '" value="' + esc(x.w) + '" placeholder="重量 kg"></div>';
       });
       h += '<button class="btn ghost sm" data-sa="tpadd" style="width:100%;margin-top:8px">種目を足す</button>';
       h += '<label class="f" for="pt">メモ</label><textarea id="pt" style="min-height:56px">' + esc(s.pt || "") + "</textarea>";
@@ -971,17 +1071,22 @@ input[type=checkbox]{width:22px;height:22px}
     if (a === "x") { closeSheet(); saveNow(); render(); return; }
     if (a === "fpadd" || a === "tpadd") {
       s = sess(true);
-      if (a === "fpadd") planList(s, "fp").push({ t: "" }); else planList(s, "tp").push({ ex: "", n: "", r: "" });
+      if (a === "fpadd") planList(s, "fp").push({ t: "" }); else planList(s, "tp").push({ ex: "", n: "", r: "", w: "" });
       saveNow(); renderSheet();
       var qs = $("sheetb").querySelectorAll(a === "fpadd" ? '[data-sh="fp"]' : '[data-sf="ex"]');
       if (qs.length) qs[qs.length - 1].focus();
+      return;
+    }
+    if (a === "fpset") {
+      var sv = $("shset") && $("shset").value, sst = sv === "" || sv == null ? null : S.sets[+sv];
+      if (sst) { s = sess(true); (sst.items || []).forEach(function (it) { if (it && it.f) planList(s, "fp").push({ t: it.f, q: nz(it.q) || 1 }); }); saveNow(); renderSheet(); }
       return;
     }
     if (a === "fpdel" || a === "tpdel") { s = sess(true); planList(s, a === "fpdel" ? "fp" : "tp").splice(i, 1); saveNow(); renderSheet(); return; }
     if (a === "go-train") {
       closeSheet(); s = sess(true);
       var its = planItems(cur);
-      its.forEach(function (x) { var r = tpFind(cur, x); addEntry(x, r && r.n); });
+      its.forEach(function (x) { var r = tpFind(cur, x); addEntry(x, r && r.n, r && r.w); });
       saveNow(); showTab("train"); render();
       if (!its.length) $("addname").focus();
       return;
@@ -989,7 +1094,7 @@ input[type=checkbox]{width:22px;height:22px}
     if (a === "go-food") {
       closeSheet(); s = sess(true);
       var added = 0;
-      (s.fp || []).forEach(function (x) { if (x && x.t && !s.food.some(function (m) { return m.t === x.t; })) { s.food.push({ t: x.t, p: false, o: 2 }); added++; } });
+      (s.fp || []).forEach(function (x) { if (x && x.t && !s.food.some(function (m) { return m.t === x.t; })) { s.food.push(mealFrom(x.t, nz(x.q) || 1)); added++; } });
       if (!added) s.food.push({ t: "", p: false, o: 2 });
       saveNow(); showTab("food"); render();
       return;
@@ -1013,7 +1118,8 @@ input[type=checkbox]{width:22px;height:22px}
   function foodFind(name) { for (var i = 0; i < S.foods.length; i++) if (S.foods[i].name === name && name) return S.foods[i]; return null; }
   function foodInfo(f) {
     if (!f) return "";
-    var a = [];
+    var a = [], us = (f.u || "") + (nz(f.k) ? (f.u ? " " : "") + fmt(f.k) + "kcal" : "");
+    if (us) a.push(us);
     if (nz(f.sat)) a.push("腹持ち " + f.sat);
     if (f.p !== "" && f.p != null) a.push("たんぱく質 " + f.p + " g");
     if (f.gi) a.push("血糖 " + f.gi);
@@ -1044,16 +1150,68 @@ input[type=checkbox]{width:22px;height:22px}
         '<button class="btn ghost sm" data-fddel="' + i + '" style="padding:9px 8px">消す</button></div><div class="f4">' +
         '<select data-fd="' + i + '" data-ff="sat"><option value="">腹持ち</option>' + [1, 2, 3, 4, 5].map(function (k) { return '<option value="' + k + '"' + (+f.sat === k ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select>" +
         '<input type="number" inputmode="decimal" data-fd="' + i + '" data-ff="p" value="' + esc(f.p) + '" placeholder="たんぱく質 g">' +
-        '<select data-fd="' + i + '" data-ff="gi"><option value="">血糖</option>' + GIL.map(function (k) { return '<option value="' + k + '"' + (f.gi === k ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select></div></div>";
+        '<select data-fd="' + i + '" data-ff="gi"><option value="">血糖</option>' + GIL.map(function (k) { return '<option value="' + k + '"' + (f.gi === k ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select></div>" +
+        '<div class="f5"><input type="text" data-fd="' + i + '" data-ff="u" value="' + esc(f.u) + '" placeholder="単位"><input type="number" inputmode="decimal" data-fd="' + i + '" data-ff="k" value="' + esc(f.k) + '" placeholder="kcal"><input type="number" inputmode="decimal" data-fd="' + i + '" data-ff="fa" value="' + esc(f.fa) + '" placeholder="脂質"><input type="number" inputmode="decimal" data-fd="' + i + '" data-ff="cb" value="' + esc(f.cb) + '" placeholder="炭水"></div></div>';
     });
     $("foods").innerHTML = h; $("foodlist").innerHTML = dl;
+    renderSets(); renderSetSel();
+  }
+  /* セット: 最小単位(食べ物の台帳の単位)× 量 の組。1回で食事(または計画)に入れる */
+  function setTotal(st) {
+    var k = 0, g = 0, miss = 0;
+    (st.items || []).forEach(function (it) {
+      if (!it || !it.f) return;
+      var f = foodFind(it.f), q = nz(it.q) || 1;
+      if (f && nz(f.k)) k += nz(f.k) * q; else miss++;
+      if (f && f.p !== "" && f.p != null && !isNaN(+f.p)) g += +f.p * q; else miss++;
+    });
+    return { k: k, g: g, miss: miss };
+  }
+  function setTotalTxt(st) { var t = setTotal(st); return "合計 " + fmt(t.k) + " kcal / たんぱく質 " + (Math.round(t.g * 10) / 10) + " g" + (t.miss ? "(台帳に数字のない分あり)" : ""); }
+  function renderSets() {
+    var h = "";
+    S.sets.forEach(function (st, i) {
+      h += '<div class="fr"><div class="fl2"><input type="text" data-sd="' + i + '" value="' + esc(st.name) + '" placeholder="セット名"><button class="btn ghost sm" data-sddel="' + i + '" style="padding:9px 8px">消す</button></div>';
+      (st.items || []).forEach(function (it, k) {
+        h += '<div class="fl3"><input type="text" list="foodlist" data-si="' + i + "," + k + '" data-sif="f" value="' + esc(it.f) + '" placeholder="食べ物"><input type="number" inputmode="decimal" step="any" data-si="' + i + "," + k + '" data-sif="q" value="' + esc(it.q) + '" placeholder="量"><button class="btn ghost sm" data-sidel="' + i + "," + k + '" style="padding:9px 8px">消す</button></div>';
+      });
+      h += '<button class="btn ghost sm" data-siadd="' + i + '" style="width:100%;margin-top:6px">食べ物を足す</button><div class="fi" data-sfi="' + i + '">' + esc(setTotalTxt(st)) + "</div></div>";
+    });
+    $("sets").innerHTML = h;
+  }
+  function renderSetSel() {
+    var h = "";
+    S.sets.forEach(function (st, i) { h += '<option value="' + i + '">' + esc(st.name || "(名前なし)") + "</option>"; });
+    var cur0 = $("setsel").value;
+    $("setsel").innerHTML = h;
+    if (cur0 !== "" && S.sets[+cur0]) $("setsel").value = cur0;
+    $("setrow").style.display = S.sets.length ? "" : "none";
+  }
+  /* 食べ物の台帳の単位・kcal・たんぱく質 × 量 を食事の行に入れる(force=false は空欄のときだけ) */
+  function isBlank(v) { return v === "" || v == null; }
+  function applyUnit(m, i, force) {
+    var f = foodFind(m.t); if (!f) return;
+    var q = nz(m.q) || 1, qk = document.querySelector('[data-fk="' + i + '"]'), qg = document.querySelector('[data-fg="' + i + '"]');
+    if (nz(f.k) && (force || isBlank(m.k))) { m.k = Math.round(nz(f.k) * q * 10) / 10; if (qk) qk.value = m.k; }
+    if (f.p !== "" && f.p != null && !isNaN(+f.p) && (force || isBlank(m.g))) {
+      m.g = Math.round(+f.p * q * 10) / 10; if (qg) qg.value = m.g;
+      if (nz(m.g) >= 10 && !m.p) { m.p = true; var pb = document.querySelector('[data-fp="' + i + '"]'); if (pb) pb.className = "pbtn on"; }
+    }
+  }
+  function mealFrom(name, q) {
+    var m = { t: name, p: false, o: 2 };
+    if (q && q !== 1) m.q = q;
+    var f = foodFind(name);
+    if (f && nz(f.k)) m.k = Math.round(nz(f.k) * (q || 1) * 10) / 10;
+    if (f && f.p !== "" && f.p != null && !isNaN(+f.p)) { m.g = Math.round(+f.p * (q || 1) * 10) / 10; if (m.g >= 10) m.p = true; }
+    return m;
   }
   var FOOD_DUMMY = [
-    ["ダミー:ごはん(茶碗1杯)", 3, 3.8, "高"], ["ダミー:玄米ごはん(茶碗1杯)", 4, 4.2, "中"], ["ダミー:食パン(6枚切1枚)", 2, 5.4, "高"],
+    ["ダミー:ごはん(茶碗1杯)", 3, 3.8, "高", "1杯", 235], ["ダミー:玄米ごはん(茶碗1杯)", 4, 4.2, "中"], ["ダミー:食パン(6枚切1枚)", 2, 5.4, "高", "1枚", 160],
     ["ダミー:おにぎり(1個)", 2, "", "高"], ["ダミー:うどん(1玉)", 2, "", "高"], ["ダミー:そば(1玉)", 3, "", "中"], ["ダミー:パスタ(1人前)", 3, "", "中"],
-    ["ダミー:オートミール(30g)", 4, 4.1, "低"], ["ダミー:卵(1個)", 4, 6.2, "低"], ["ダミー:納豆(1パック)", 4, 6.6, "低"], ["ダミー:木綿豆腐(半丁)", 3, 9.9, "低"],
-    ["ダミー:鶏むね肉(100g)", 4, 23, "低"], ["ダミー:鶏もも肉(100g)", 4, "", "低"], ["ダミー:鮭(1切れ)", 4, 17.8, "低"], ["ダミー:さば(100g)", 4, "", "低"],
-    ["ダミー:牛乳(コップ1杯)", 3, 6.6, "低"], ["ダミー:無糖ヨーグルト(100g)", 2, 3.6, "低"], ["ダミー:バナナ(1本)", 2, "", "中"], ["ダミー:りんご(1個)", 2, "", "低"],
+    ["ダミー:オートミール(30g)", 4, 4.1, "低"], ["ダミー:卵(1個)", 4, 6.2, "低", "1個", 90], ["ダミー:納豆(1パック)", 4, 6.6, "低", "1パック", 90], ["ダミー:木綿豆腐(半丁)", 3, 9.9, "低"],
+    ["ダミー:鶏むね肉(100g)", 4, 23, "低", "100g", 110], ["ダミー:鶏もも肉(100g)", 4, "", "低"], ["ダミー:鮭(1切れ)", 4, 17.8, "低"], ["ダミー:さば(100g)", 4, "", "低"],
+    ["ダミー:牛乳(コップ1杯)", 3, 6.6, "低", "1杯", 130], ["ダミー:無糖ヨーグルト(100g)", 2, 3.6, "低"], ["ダミー:バナナ(1本)", 2, "", "中"], ["ダミー:りんご(1個)", 2, "", "低"],
     ["ダミー:サラダ(野菜)", 1, "", "低"], ["ダミー:ラーメン(1杯)", 3, "", "高"], ["ダミー:カレーライス(1皿)", 3, "", "高"], ["ダミー:プロテイン(1杯)", 2, "", "低"],
     ["ダミー:アーモンド(20g)", 4, 3.9, "低"], ["ダミー:さつまいも(100g)", 4, 1.2, "中"], ["ダミー:カップ麺(1個)", 2, "", "高"]
   ];
@@ -1081,7 +1239,7 @@ input[type=checkbox]{width:22px;height:22px}
       if (T) { var R = remain(T, E); if (R.p[0] > 0) return "たんぱく質がまだ(あと " + rangeTxt(R.p[0], R.p[1], "g") + ")"; }
       else if (!E.p) return "たんぱく質がまだ";
     }
-    if (!(s && s.fatigue)) return "疲労度を入れる";
+    if (!(s && s.fatigue && s.fm)) return "疲労度を入れる";
     return "そろっています";
   }
   function renderWeek() {
@@ -1096,7 +1254,7 @@ input[type=checkbox]{width:22px;height:22px}
         if (s.food && s.food.length) nFood++;
         (s.entries || []).forEach(function (e) { (e.sets || []).forEach(function (st) { if (st.d && st.r !== "" && st.r != null) vol += nz(st.w) * nz(st.r); }); });
       }
-      var f = s && s.fatigue ? s.fatigue : 0;
+      var f = fatMax(s);
       bars += '<div class="fb"><i class="' + fatState(d) + '" style="height:' + (f ? 8 + f * 8 : 4) + 'px"></i><span>' + WD[wdOf(d)] + "</span></div>";
     });
     box.innerHTML = '<div class="wsum"><div><b>' + nDone + "/" + nPlan + '日</b><span>トレ達成</span></div><div><b>' + fmt(vol) + ' kg</b><span>ボリューム</span></div><div><b>' + nFood + '/7日</b><span>食事の記録</span></div></div><div class="fbars">' + bars + "</div>";
@@ -1110,7 +1268,7 @@ input[type=checkbox]{width:22px;height:22px}
     $("hday").textContent = md(cur) + "(" + WD[wdOf(cur)] + ")";
     $("hc-train").innerHTML = '<span class="ct">トレ</span><b>' + esc(m ? m.name : (s.menu || (its.length ? "計画あり" : "予定なし"))) + '</b><span class="cs">' + done + "/" + total + " 種目</span>";
     $("hc-food").innerHTML = '<span class="ct">食事</span><b>' + (T ? esc(rangeTxt(T.kLo, T.kHi, "kcal")) : "—") + '</b><span class="cs">' + E.n + " 食</span>";
-    $("hc-fat").innerHTML = '<span class="ct">疲労</span><b>' + (s.fatigue ? s.fatigue : "—") + '</b><span class="cs">睡眠 ' + (s.sleep !== "" && s.sleep != null ? esc(s.sleep) + "h" : "—") + "</span>";
+    $("hc-fat").innerHTML = '<span class="ct">疲労</span><b>' + (s.fatigue || s.fm ? "精神 " + (s.fm || "—") + " 肉体 " + (s.fatigue || "—") : "—") + '</b><span class="cs">睡眠 ' + (s.sleep !== "" && s.sleep != null ? esc(s.sleep) + "h" : "—") + "</span>";
     $("nextmove").textContent = nextMove();
     renderMet();
     $("fatpanel").style.display = fatOpen ? "" : "none";
@@ -1221,13 +1379,16 @@ input[type=checkbox]{width:22px;height:22px}
     if (anyP) Object.keys(pv).sort(function (a, b) { return pv[b] - pv[a]; }).forEach(function (p) { vh += '<div class="tg"><span>' + esc(p) + "</span><b>" + fmt(pv[p]) + " kg</b></div>"; });
     $("an-vol").innerHTML = vh;
     /* 疲労の推移 */
-    var W = 300, H = 56, n = ds.length, bw = W / n, fh = '<svg viewBox="0 0 300 56" class="ch">', fs = 0, fn = 0;
-    ds.forEach(function (d, k) {
-      var s3 = S.sessions[d], f = s3 ? s3.fatigue : 0;
-      if (f) { fs += f; fn++; fh += '<rect class="' + fatState(d) + '" x="' + (k * bw + 1).toFixed(1) + '" y="' + (H - f * 10) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + (f * 10) + '" rx="2"/>'; }
-    });
-    fh += "</svg>";
-    $("an-fat").innerHTML = '<div class="tg"><span>平均</span><b>' + (fn ? (fs / fn).toFixed(1) : "—") + "</b></div>" + fh;
+    function fatBars(title, fld) {
+      var W = 300, H = 56, n = ds.length, bw = W / n, fh = '<svg viewBox="0 0 300 56" class="ch">', fs = 0, fn = 0;
+      ds.forEach(function (d, k) {
+        var s3 = S.sessions[d], f = s3 ? +s3[fld] || 0 : 0;
+        if (f) { fs += f; fn++; fh += '<rect class="' + fatCls(f) + '" x="' + (k * bw + 1).toFixed(1) + '" y="' + (H - f * 10) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + (f * 10) + '" rx="2"/>'; }
+      });
+      fh += "</svg>";
+      return '<div class="tg"><span>' + title + " 平均</span><b>" + (fn ? (fs / fn).toFixed(1) : "—") + "</b></div>" + fh;
+    }
+    $("an-fat").innerHTML = fatBars("精神的疲労", "fm") + fatBars("肉体的疲労", "fatigue");
     /* 成長予測は参考・ダミー(実測ではない。計算の根拠は作らない) */
     $("an-grow").innerHTML = ["筋肥大", "筋持久力", "瞬発力"].map(function (nm, k) { return '<div class="tg"><span>' + nm + "</span><b>ダミー</b></div>" + '<div class="gb"><i style="width:' + [40, 55, 30][k] + '%"></i></div>'; }).join("");
   }
@@ -1250,7 +1411,7 @@ input[type=checkbox]{width:22px;height:22px}
       if (T) L.push("目標: " + rangeTxt(T.kLo, T.kHi, "kcal") + "、たんぱく質 " + rangeTxt(T.pLo, T.pHi, "g"));
     }
     L.push("期間: " + md(ds[0]) + "〜" + md(ds[ds.length - 1]) + "(" + anDays + "日)");
-    var nTr = 0, nPl = 0, fsum = 0, fn = 0, lines = [], useFd = $("aifood").checked;
+    var nTr = 0, nPl = 0, fsum = 0, fn = 0, msum = 0, mn = 0, lines = [], useFd = $("aifood").checked;
     if (useFd) L.push("食べ物の目安(腹持ち 1〜5、たんぱく質 g、血糖への影響 低/中/高)は一般的な参考値です。");
     ds.forEach(function (d) {
       var s = S.sessions[d];
@@ -1266,11 +1427,12 @@ input[type=checkbox]{width:22px;height:22px}
         if (useFd) { var FD = foodDayTxt(foodDay(d)); if (FD.length) parts.push("食事の目安: " + FD.join("、")); }
       }
       var tpl = (s.tp || []).filter(function (x) { return x && x.ex; }), fpl = (s.fp || []).filter(function (x) { return x && x.t; });
-      if (tpl.length) parts.push("トレ計画: " + tpl.map(function (x) { return x.ex + (nz(x.n) ? " " + x.n + "セット" : "") + (x.r ? " " + x.r : ""); }).join("、"));
+      if (tpl.length) parts.push("トレ計画: " + tpl.map(function (x) { return x.ex + (nz(x.n) ? " " + x.n + "セット" : "") + (x.r ? " " + x.r : "") + (nz(x.w) ? " " + x.w + "kg" : ""); }).join("、"));
       if (fpl.length) parts.push("食事計画: " + fpl.map(function (x) { return x.t; }).join("、"));
       if (s.pt) parts.push("計画: " + s.pt.replace(/\s+/g, " "));
       if (s.at) parts.push("実績メモ: " + s.at.replace(/\s+/g, " "));
-      if (s.fatigue) { st.push("疲労度 " + s.fatigue); fsum += s.fatigue; fn++; }
+      if (s.fm) { st.push("精神的疲労 " + s.fm); msum += s.fm; mn++; }
+      if (s.fatigue) { st.push("肉体的疲労 " + s.fatigue); fsum += s.fatigue; fn++; }
       if (s.sleep !== "" && s.sleep != null) st.push("睡眠 " + s.sleep + " 時間");
       if (nz(s.rhr)) st.push("安静時心拍 " + s.rhr);
       if (nz(s.hrv)) st.push("HRV " + s.hrv);
@@ -1278,7 +1440,7 @@ input[type=checkbox]{width:22px;height:22px}
       if (st.length) parts.push("状態: " + st.join("、"));
       if (parts.length) lines.push(md(d) + "(" + WD[wdOf(d)] + ") " + parts.join(" / "));
     });
-    L.push("トレ達成: " + nTr + "/" + nPl + " 日" + (fn ? "、疲労度の平均 " + (fsum / fn).toFixed(1) : ""));
+    L.push("トレ達成: " + nTr + "/" + nPl + " 日" + (mn ? "、精神的疲労の平均 " + (msum / mn).toFixed(1) : "") + (fn ? "、肉体的疲労の平均 " + (fsum / fn).toFixed(1) : ""));
     L.push("");
     return L.concat(lines.length ? lines : ["記録なし"]).join("\n");
   }
