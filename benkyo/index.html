@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>benkyo 版 202612051810</title>
+<title>benkyo 版 202612091623</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -121,11 +121,24 @@ input[type=checkbox]{width:22px;height:22px}
 .hm i.tdy{outline:1px solid var(--txt)}
 .mapr{display:grid;grid-template-columns:90px 1fr;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .el3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.tb{display:grid;grid-template-columns:repeat(19,1fr);gap:2px;margin-bottom:8px}
+.tb i{display:block;height:22px;border-radius:3px;background:var(--card2);font-size:9px;color:var(--sub);font-style:normal;text-align:center;line-height:22px}
+.tb i.rest{background:#27304a}
+.tb i.dk{background:var(--acc);color:#0b0d24}.tb i.ac{background:var(--ok);color:#0b0d24}.tb i.wn{background:var(--warn);color:#0b0d24}
+.rw.wn{background:rgba(245,165,36,.12);border-radius:8px}
+.clock{font-size:46px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
+.stg{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.stg.on{border-color:var(--acc)}
+.sn{display:grid;grid-template-columns:1fr 62px 14px 62px;gap:6px;align-items:center;margin-top:8px;font-size:13px}
+.sn input{padding:7px 6px;font-size:14px}
+.pgb{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin-top:4px}
+.pgb i{display:block;height:100%;background:var(--acc)}.pgb i.ok{background:var(--ok)}
+.el2{display:grid;grid-template-columns:1fr 112px;gap:6px;margin-top:6px}
 </style>
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>benkyo<span class="ver">版 202612051810</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>benkyo<span class="ver">版 202612091623</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner" id="banner" style="display:none">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
@@ -153,6 +166,27 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="seg" id="fatseg"></div>
   </div>
   <div class="next" id="nextmove"></div>
+  <div class="card" id="timercard" style="margin-top:10px">
+    <div id="tm-idle">
+      <div class="seg" id="tm-cat"><button data-tcat="desk">デスク</button><button data-tcat="active">アクティブ</button></div>
+      <select id="tm-el" style="margin-top:8px" aria-label="要素"></select>
+      <div class="btns"><button class="btn sm" id="tm-start">開始</button><button class="btn sm ghost" id="tm-brk">5分休む</button></div>
+    </div>
+    <div id="tm-run" style="display:none">
+      <div class="sub" id="tm-lbl"></div>
+      <div class="clock" id="tm-clock">25:00</div>
+      <button class="btn ghost sm" id="tm-stop" style="width:100%">中止</button>
+    </div>
+    <div id="tm-done" style="display:none">
+      <div class="sub" id="tm-dl"></div>
+      <div class="addrow"><span></span><input type="number" id="tm-amt" inputmode="numeric" placeholder="量" aria-label="量"><span class="un" id="tm-un"></span><button class="btn sm" id="tm-add">足す</button></div>
+      <button class="btn ghost sm" id="tm-skip" style="width:100%;margin-top:8px">スキップ</button>
+    </div>
+    <div class="msg" id="tm-msg"></div>
+    <div class="sub" id="tm-pomo"></div>
+  </div>
+  <div class="card" id="stagecard" style="margin-top:10px"></div>
+  <div class="card" id="catcard" style="margin-top:10px"></div>
   <div class="card" id="stalecard" style="display:none;margin-top:10px"></div>
   <div class="card" id="goalcard" style="display:none;margin-top:10px"></div>
 </section>
@@ -160,7 +194,9 @@ input[type=checkbox]{width:22px;height:22px}
 <section class="view" id="view-plan">
   <h2>予定</h2>
   <div class="card">
+    <div class="tb" id="tb"></div>
     <div id="planlist"></div>
+    <div class="addrow2"><select id="pl-h" aria-label="時刻"></select></div>
     <div class="addrow">
       <select id="pl-el"></select>
       <input type="number" id="pl-amt" inputmode="numeric" placeholder="量">
@@ -168,6 +204,8 @@ input[type=checkbox]{width:22px;height:22px}
       <button class="btn sm" id="pl-add">足す</button>
     </div>
   </div>
+  <button class="btn ghost sm" id="tplbtn" data-tpl="check" style="width:100%;margin-bottom:6px">型から入れる</button>
+  <div id="tplpre"></div>
   <h2>実績</h2>
   <div class="card">
     <div id="actlist"></div>
@@ -197,6 +235,7 @@ input[type=checkbox]{width:22px;height:22px}
     <label class="f" for="fx-first">最初の1手</label>
     <input type="text" id="fx-first" placeholder="最初の1手">
     <button class="btn" id="fx-go" style="margin-top:10px">判定</button>
+    <button class="btn ghost" id="fx-go2" style="margin-top:8px">判定して開始</button>
     <div class="msg w" id="fx-msg"></div>
     <div id="fx-res"></div>
   </div>
@@ -208,6 +247,8 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="seg" id="anrange"><button data-andays="7">7日</button><button data-andays="30">30日</button></div>
   <h2>目標</h2>
   <div class="card" id="an-goal"></div>
+  <h2>区分</h2>
+  <div class="card" id="an-cat"></div>
   <h2>要素</h2>
   <div class="card" id="an-tab"></div>
   <h2>ヒートマップ</h2>
@@ -236,6 +277,18 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="card">
     <div id="ellist"></div>
     <button class="btn ghost sm" id="addel" style="margin-top:10px;width:100%">要素を足す</button>
+    <button class="btn ghost sm" id="planels" style="margin-top:8px;width:100%">計画の要素を入れる</button>
+  </div>
+  <h2>週の型</h2>
+  <div class="card">
+    <div id="tpllist"></div>
+    <div class="addrow2"><select id="tp-wd" aria-label="曜日"><option value="1">月</option><option value="2">火</option><option value="3">水</option><option value="4">木</option><option value="5">金</option><option value="6">土</option><option value="0">日</option></select></div>
+    <div class="addrow">
+      <select id="tp-el"></select>
+      <input type="number" id="tp-amt" inputmode="numeric" placeholder="量">
+      <span class="un" id="tp-un"></span>
+      <button class="btn sm" id="tp-add">足す</button>
+    </div>
   </div>
   <h2>他の道具へのリンク</h2>
   <div class="card">
@@ -276,10 +329,10 @@ input[type=checkbox]{width:22px;height:22px}
 </nav>
 <script>
 (function () {
-  var VER = "202612051810";
+  var VER = "202612091623";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true, wipeArm = false, wipeTimer = null;
-  var UNITS = ["分", "問", "枚", "本"];
+  var UNITS = ["分", "問", "枚", "本", "科目"];
   var LOGIC_URL = "https://gitwallaby.github.io/logic_chart/logic_chart.html";
   var TIMES = ["足りない", "ぎりぎり", "足りる"];
   var DEF = [
@@ -313,13 +366,23 @@ input[type=checkbox]{width:22px;height:22px}
     if (!S.links || typeof S.links !== "object") S.links = {};
     ["tanto", "logic", "kian"].forEach(function (k) { if (typeof S.links[k] !== "string") S.links[k] = ""; });
     if (!S.days || typeof S.days !== "object" || Array.isArray(S.days)) S.days = {};
-    S.els.forEach(function (e) { if (!Array.isArray(e.stims)) e.stims = []; if (UNITS.indexOf(e.unit) < 0) e.unit = "分"; e.stale = +e.stale > 0 ? +e.stale : 0; });
+    S.els.forEach(function (e) { if (!Array.isArray(e.stims)) e.stims = []; if (UNITS.indexOf(e.unit) < 0) e.unit = "分"; e.stale = +e.stale > 0 ? +e.stale : 0; e.cat = (e.cat === "desk" || e.cat === "active") ? e.cat : ""; });
+    if (!S.tpl || typeof S.tpl !== "object" || Array.isArray(S.tpl)) S.tpl = {};
+    for (var w = 0; w < 7; w++) { var tl = S.tpl[w]; S.tpl[w] = Array.isArray(tl) ? tl.filter(function (x) { return x && typeof x.el === "string" && +x.amt > 0; }).map(function (x) { return { el: x.el, amt: +x.amt }; }) : []; }
+    var g0 = S.stage && typeof S.stage === "object" ? S.stage : {}, c0 = g0.cond && typeof g0.cond === "object" ? g0.cond : {};
+    function nn(x) { x = parseFloat(x); return isFinite(x) && x >= 0 ? x : 0; }
+    function gg(x) { x = parseFloat(x); return isFinite(x) && x > 0 ? x : 100; }
+    function cs(k, d) { return typeof c0[k] === "string" ? c0[k] : d; }
+    S.stage = { cur: [1, 2, 3].indexOf(+g0.cur) >= 0 ? +g0.cur : 1, s1e: nn(g0.s1e), s1eg: gg(g0.s1eg), s1m: nn(g0.s1m), s1mg: gg(g0.s1mg), cond: { 1: cs(1, "重要度1の編集が終わったら段階2へ"), 2: cs(2, "過去問に出ているカードの編集が終わったら段階3へ"), 3: cs(3, "") } };
+    var t0 = S.timer;
+    if (t0 && typeof t0 === "object" && (t0.kind === "work" || t0.kind === "break") && isFinite(+t0.end) && +t0.end > 0) { t0.end = +t0.end; t0.el = String(t0.el || ""); t0.cat = (t0.cat === "desk" || t0.cat === "active") ? t0.cat : ""; t0.date = validDate(t0.date) ? t0.date : dstr(new Date(t0.end)); t0.counted = !!t0.counted; } else S.timer = null;
     S.goals = S.goals.filter(function (g) { return g && (g.period === "week" || g.period === "month") && +g.amt > 0; });
     if (!S.linkInit) { if (!S.links.logic) S.links.logic = LOGIC_URL; S.linkInit = true; }
     Object.keys(S.days).forEach(function (k) {
       var d = S.days[k];
-      d.mood = +d.mood || 0; d.fat = +d.fat || 0;
+      d.mood = +d.mood || 0; d.fat = +d.fat || 0; d.pomo = +d.pomo > 0 ? Math.floor(+d.pomo) : 0;
       ["plan", "act", "fr"].forEach(function (f) { if (!Array.isArray(d[f])) d[f] = []; });
+      d.plan.forEach(function (p) { if (p.h != null) { var hh = +p.h; if (hh >= 0 && hh <= 23) p.h = Math.floor(hh); else delete p.h; } });
     });
   }
   function load() {
@@ -349,7 +412,7 @@ input[type=checkbox]{width:22px;height:22px}
   function day(create, date) {
     date = date || cur;
     var d = S.days[date];
-    if (!d && create) d = S.days[date] = { mood: 0, fat: 0, plan: [], act: [], fr: [] };
+    if (!d && create) d = S.days[date] = { mood: 0, fat: 0, pomo: 0, plan: [], act: [], fr: [] };
     return d;
   }
   function sumOf(list, el) { var t = 0; list.forEach(function (x) { if (x.el === el) t += +x.amt || 0; }); return t; }
@@ -464,6 +527,8 @@ input[type=checkbox]{width:22px;height:22px}
     $("stalecard").style.display = sh ? "" : "none"; $("stalecard").innerHTML = sh;
     var gr = goalRows(cur);
     $("goalcard").style.display = gr ? "" : "none"; $("goalcard").innerHTML = gr;
+    $("catcard").innerHTML = catCard([cur, cur], weekRange(cur), "この日", "この週");
+    renderStage(); renderTimer(true);
   }
 
   function elOptions(sel, keep) {
@@ -485,8 +550,17 @@ input[type=checkbox]{width:22px;height:22px}
     elOptions($("pl-el"), $("pl-el").value); elOptions($("ac-el"), $("ac-el").value); elOptions($("fx-el"), $("fx-el").value);
     stimOptions(); unitLabels();
     var h = "";
+    var tb = "", hh;
+    for (hh = 5; hh <= 23; hh++) {
+      var cls = "", cc = "";
+      d.plan.forEach(function (p) { if (p.h === hh) { var c1 = catOf(p.el); if (c1 === "desk") cc = "desk"; else if (c1 === "active" && cc !== "desk") cc = "active"; } });
+      if (cc === "desk") cls = (hh === 17 || hh === 18) ? "wn" : "dk"; else if (cc === "active") cls = "ac"; else if (hh === 17 || hh === 18) cls = "rest";
+      tb += '<i class="' + cls + '" title="' + hh + '時">' + (hh % 3 === 0 ? hh : "") + "</i>";
+    }
+    $("tb").innerHTML = tb;
     d.plan.forEach(function (p, i) {
-      h += '<div class="rw"><span>' + esc(elName(p.el)) + " " + fmt(+p.amt) + esc(elUnit(p.el)) + '<br><span class="rs">実績 ' + fmt(sumOf(d.act, p.el)) + " / " + fmt(+p.amt) + esc(elUnit(p.el)) + '</span></span><span class="rg"><button class="btn sm ghost" data-done="' + i + '">できた</button><button class="btn sm ghost bad" data-del="plan:' + i + '">消す</button></span></div>';
+      var warn = p.h != null && (p.h === 17 || p.h === 18) && catOf(p.el) === "desk";
+      h += '<div class="rw' + (warn ? " wn" : "") + '"><span>' + (p.h != null ? p.h + "時 " : "") + esc(elName(p.el)) + " " + fmt(+p.amt) + esc(elUnit(p.el)) + '<br><span class="rs">実績 ' + fmt(sumOf(d.act, p.el)) + " / " + fmt(+p.amt) + esc(elUnit(p.el)) + '</span></span><span class="rg"><button class="btn sm ghost" data-done="' + i + '">できた</button><button class="btn sm ghost bad" data-del="plan:' + i + '">消す</button></span></div>';
     });
     $("planlist").innerHTML = h || '<div class="empty">予定なし</div>';
     h = "";
@@ -530,6 +604,7 @@ input[type=checkbox]{width:22px;height:22px}
     });
     $("an-tab").innerHTML = h;
     $("an-goal").innerHTML = goalRows(t) || '<div class="empty">目標なし</div>';
+    $("an-cat").innerHTML = catCard(weekRange(t), [from, t], "今週", anDays + "日");
     renderHeat();
   }
 
@@ -545,9 +620,11 @@ input[type=checkbox]{width:22px;height:22px}
     var h = "";
     S.els.forEach(function (e, i) {
       h += '<div class="el"><div class="elr"><input type="text" data-elname="' + i + '" value="' + esc(e.name) + '" aria-label="要素名"><select data-elunit="' + i + '" aria-label="単位">' + UNITS.map(function (u) { return '<option' + (u === e.unit ? " selected" : "") + ">" + u + "</option>"; }).join("") + '</select><button class="btn sm ghost bad" data-eldel="' + i + '">消す</button></div>' +
-        '<input type="text" data-elstim="' + i + '" value="' + esc(e.stims.join(",")) + '" placeholder="刺激(カンマ区切り)" style="margin-top:6px" aria-label="刺激"><div class="el3"><input type="number" inputmode="numeric" data-goal="' + i + ':week" value="' + (goalOf(e.id, "week") || "") + '" placeholder="週の目標" aria-label="週の目標"><input type="number" inputmode="numeric" data-goal="' + i + ':month" value="' + (goalOf(e.id, "month") || "") + '" placeholder="月の目標" aria-label="月の目標"><input type="number" inputmode="numeric" data-stale="' + i + '" value="' + (e.stale || "") + '" placeholder="空き日数" aria-label="空き日数"></div></div>';
+        '<div class="el2"><input type="text" data-elstim="' + i + '" value="' + esc(e.stims.join(",")) + '" placeholder="刺激(カンマ区切り)" aria-label="刺激"><select data-elcat="' + i + '" aria-label="区分"><option value=""' + (!e.cat ? " selected" : "") + '>未設定</option><option value="desk"' + (e.cat === "desk" ? " selected" : "") + '>デスク</option><option value="active"' + (e.cat === "active" ? " selected" : "") + '>アクティブ</option></select></div><div class="el3"><input type="number" inputmode="numeric" data-goal="' + i + ':week" value="' + (goalOf(e.id, "week") || "") + '" placeholder="週の目標" aria-label="週の目標"><input type="number" inputmode="numeric" data-goal="' + i + ':month" value="' + (goalOf(e.id, "month") || "") + '" placeholder="月の目標" aria-label="月の目標"><input type="number" inputmode="numeric" data-stale="' + i + '" value="' + (e.stale || "") + '" placeholder="空き日数" aria-label="空き日数"></div></div>';
     });
     $("ellist").innerHTML = h;
+    elOptions($("tp-el"), $("tp-el").value); $("tp-un").textContent = elUnit($("tp-el").value);
+    renderTpl();
     renderLinks();
   }
 
@@ -586,28 +663,46 @@ input[type=checkbox]{width:22px;height:22px}
     S = d; fixS(); saveNow(); render(); say("msg2", "バックアップを読み込みました", false);
   }
 
+  /* 計画の要素(区分つき)と初期の目標・週の型。同じ名前の要素があればそれを使う */
+  var PEL = [["ロジックチャート編集", "枚", ["新規", "見直し"], "desk"], ["起案", "問", ["時間内", "時間外", "見直し"], "desk"], ["短答 年度別", "科目", ["初見", "復習"], "desk"], ["ロジックチャート演習", "枚", ["音声", "カード", "白紙で再現"], "active"], ["短答 肢別", "問", ["初見", "復習", "弱点つぶし"], "active"]];
+  function ensurePlanEls() {
+    var ids = PEL.map(function (x) {
+      var e = null;
+      S.els.forEach(function (y) { if (y.name === x[0]) e = y; });
+      if (!e) { e = { id: newElId(), name: x[0], unit: x[1], stims: x[2].slice(), stale: 0, cat: x[3] }; S.els.push(e); }
+      else if (!e.cat) e.cat = x[3];
+      return e.id;
+    });
+    if (!goalOf(ids[1], "week")) setGoal(ids[1], "week", 6);
+    if (!goalOf(ids[2], "week")) setGoal(ids[2], "week", 2);
+    var empty = true; for (var w = 0; w < 7; w++) if (S.tpl[w].length) empty = false;
+    if (empty) { S.tpl[1] = [{ el: ids[2], amt: 2 }]; [2, 3, 4, 5, 6, 0].forEach(function (k) { S.tpl[k] = [{ el: ids[1], amt: 1 }]; }); }
+    return ids;
+  }
   /* ダミー(見本)。すでに記録のある日は上書きしない */
   function putDummy() {
-    if (!S.els.length) return;
-    function id(n) { return (S.els[n] || S.els[0]).id; }
-    var t = dstr(new Date());
-    var rows = [
-      [-7, 3, 3, [[0, 20], [2, 10]], [[0, 20, "初見"], [2, 6, "読む"]], []],
-      [-3, 4, 2, [[0, 30], [1, 60]], [[0, 30, "復習"], [1, 60, "読む"]], [[1, 2, 4, 2, "条文を開く", ["そのまま始める"]]]],
-      [-2, 2, 4, [[3, 20]], [], []],
-      [-1, 3, 3, [[4, 1]], [[4, 1, "時間内"]], []],
-      [0, 0, 0, [[0, 20], [3, 15]], [[0, 10, "初見"]], [[3, 4, 2, 0, "", ["分割する", "最初の1手を入れる", "最小版にする"]]]]
-    ];
-    rows.forEach(function (r) {
-      var ds = shiftDay(t, r[0]);
-      if (S.days[ds]) return;
-      S.days[ds] = {
-        mood: r[1], fat: r[2],
-        plan: r[3].map(function (x) { return { el: id(x[0]), amt: x[1] }; }),
-        act: r[4].map(function (x) { return { el: id(x[0]), amt: x[1], stim: x[2] }; }),
-        fr: r[5].map(function (x) { return { el: id(x[0]), heavy: x[1], conf: x[2], time: x[3], first: x[4], tips: x[5] }; })
-      };
-    });
+    var ids = ensurePlanEls(), t = dstr(new Date());
+    for (var o = -13; o <= 0; o++) {
+      var ds = shiftDay(t, o);
+      if (S.days[ds]) continue;
+      var v = Math.abs(o), w = wdOf(ds), tl = S.tpl[w] || [];
+      var plan = tl.map(function (x, i) { var q = { el: x.el, amt: x.amt }; if (i === 0) q.h = (o === -2) ? 17 : 9; return q; });
+      plan.push({ el: ids[0], amt: 3, h: 15 });
+      var act = [];
+      if (o < 0) {
+        if (w === 1) act.push({ el: ids[2], amt: v % 3 === 0 ? 1 : 2, stim: v % 2 ? "初見" : "復習" });
+        else if (v % 4 !== 0) act.push({ el: ids[1], amt: 1, stim: v % 2 ? "時間内" : "見直し" });
+        act.push({ el: ids[0], amt: 2 + v % 3, stim: "新規" });
+        act.push({ el: ids[3], amt: 4 + v % 4, stim: "カード" });
+        if (v % 2 === 0) act.push({ el: ids[4], amt: 8 + v % 5, stim: "復習" });
+      } else act.push({ el: ids[0], amt: 2, stim: "新規" });
+      if (o === -5) act = [];
+      var fr = [];
+      if (o === -3) fr.push({ el: ids[1], heavy: 2, conf: 4, time: 2, first: "条文を開く", tips: ["そのまま始める"] });
+      if (o === 0) fr.push({ el: ids[1], heavy: 4, conf: 2, time: 0, first: "", tips: ["分割する", "最初の1手を入れる", "最小版にする"] });
+      S.days[ds] = { mood: o === 0 ? 0 : 2 + v % 4, fat: o === 0 ? 0 : 1 + (v + 1) % 4, pomo: o === -5 ? 0 : o < 0 ? 3 + v % 4 : 2, plan: plan, act: act, fr: fr };
+    }
+    if (!S.stage.s1e && !S.stage.s1m) { S.stage.s1e = 30; S.stage.s1m = 10; }
   }
 
   function goalOf(el, per) { for (var i = 0; i < S.goals.length; i++) if (S.goals[i].el === el && S.goals[i].period === per) return +S.goals[i].amt || 0; return 0; }
@@ -701,14 +796,18 @@ input[type=checkbox]{width:22px;height:22px}
     dates.forEach(function (ds) { var d = S.days[ds]; if (d && d.mood) ms.push(d.mood); if (d && d.fat) fs.push(d.fat); });
     function avg(a) { return a.length ? (a.reduce(function (x, y) { return x + y; }, 0) / a.length).toFixed(1) : "なし"; }
     L.push("モチベの平均: " + avg(ms) + " / 精神的疲労の平均: " + avg(fs));
+    L.push("区分ごと(期間内): " + [["desk", "デスク"], ["active", "アクティブ"], ["", "未設定"]].map(function (c) { return c[1] + " " + sumByUnit(c[0], dates[0], t); }).join(" / ") + " / ポモ " + pomoIn(dates[0], t));
+    var sg = S.stage;
+    L.push("段階: 段階" + sg.cur + " 重要度1の編集 " + fmt(sg.s1e) + "/" + fmt(sg.s1eg) + " 覚えかけ以上 " + fmt(sg.s1m) + "/" + fmt(sg.s1mg));
     L.push("");
     dates.forEach(function (ds) {
       var d = S.days[ds];
-      if (!d || !(d.plan.length || d.act.length || d.mood || d.fat || d.fr.length)) return;
+      if (!d || !(d.plan.length || d.act.length || d.mood || d.fat || d.fr.length || d.pomo)) return;
       var parts = [];
       if (d.plan.length) parts.push("予定: " + d.plan.map(function (p) { return elName(p.el) + " " + fmt(+p.amt) + elUnit(p.el); }).join("、"));
       if (d.act.length) parts.push("実績: " + d.act.map(function (a) { return elName(a.el) + " " + fmt(+a.amt) + elUnit(a.el) + (a.stim ? "(" + a.stim + ")" : ""); }).join("、"));
       if (d.mood || d.fat) parts.push("モチベ " + (d.mood || "-") + " 精神的疲労 " + (d.fat || "-"));
+      if (d.pomo) parts.push("ポモ " + d.pomo);
       if (d.fr.length) parts.push("着手: " + d.fr.map(function (f) { return elName(f.el) + " 重さ" + f.heavy + " 自信" + f.conf + " 時間" + (TIMES[f.time] || "") + (withFirst && f.first ? " 最初の1手「" + f.first + "」" : "") + "→" + (f.tips || []).join("・"); }).join("、"));
       L.push(md(ds) + "(" + WD[wdOf(ds)] + ") " + parts.join(" / "));
     });
@@ -793,7 +892,109 @@ input[type=checkbox]{width:22px;height:22px}
     return { byDate: byDate, dates: dates, ow: ow, unk: Object.keys(unk), bad: bad };
   }
 
+  function catOf(id) { var e = elById(id); return e ? e.cat || "" : ""; }
+  function sumByUnit(cat, from, to) {
+    var o = {};
+    S.els.forEach(function (e) { if ((e.cat || "") !== cat) return; var a = actIn(e.id, from, to); if (a > 0) o[e.unit] = (o[e.unit] || 0) + a; });
+    var ks = Object.keys(o);
+    return ks.length ? ks.map(function (u) { return fmt(o[u]) + u; }).join(" ") : "—";
+  }
+  function pomoIn(from, to) { var t = 0; Object.keys(S.days).forEach(function (k) { if (k >= from && k <= to) t += S.days[k].pomo || 0; }); return t; }
+  function catCard(r1, r2, l1, l2) {
+    var cols = ' style="grid-template-columns:.9fr 1.2fr 1.2fr"';
+    var h = '<div class="gd h"' + cols + "><span></span><span>" + l1 + "</span><span>" + l2 + "</span></div>";
+    [["desk", "デスク"], ["active", "アクティブ"], ["", "未設定"]].forEach(function (c) {
+      if (c[0] === "" && !S.els.some(function (e) { return !e.cat; })) return;
+      h += '<div class="gd"' + cols + "><b>" + c[1] + "</b><span>" + sumByUnit(c[0], r1[0], r1[1]) + "</span><span>" + sumByUnit(c[0], r2[0], r2[1]) + "</span></div>";
+    });
+    return h + '<div class="gd"' + cols + "><b>ポモ</b><span>" + pomoIn(r1[0], r1[1]) + "</span><span>" + pomoIn(r2[0], r2[1]) + "</span></div>";
+  }
+
+  /* 段階カード */
+  var STG = [[1, "段階1 ロジックチャート 重要度1の編集"], [2, "段階2 重要度1以外の編集"], [3, "段階3 毎日の起案と添削"]];
+  function pct(n, g) { return g > 0 ? Math.min(100, Math.round(n / g * 100)) : 0; }
+  function renderStage() {
+    var st = S.stage, h = "";
+    STG.forEach(function (x) {
+      var on = st.cur === x[0];
+      h += '<div class="stg' + (on ? " on" : "") + '"><div class="row"><b>' + x[1] + '</b><button class="btn sm ghost" data-stgcur="' + x[0] + '">' + (on ? "いま" : "選ぶ") + "</button></div>";
+      if (x[0] === 1) {
+        h += '<div class="sn"><span>重要度1の編集</span><input type="number" inputmode="numeric" data-stg="s1e" value="' + fmt(st.s1e) + '" aria-label="編集した枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1eg" value="' + fmt(st.s1eg) + '" aria-label="編集の目標"></div><div class="pgb" id="sb-e"><i style="width:' + pct(st.s1e, st.s1eg) + '%"></i></div>' +
+          '<div class="sn"><span>覚えかけ以上</span><input type="number" inputmode="numeric" data-stg="s1m" value="' + fmt(st.s1m) + '" aria-label="覚えかけ以上の枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1mg" value="' + fmt(st.s1mg) + '" aria-label="覚えかけ以上の目標"></div><div class="pgb" id="sb-m"><i style="width:' + pct(st.s1m, st.s1mg) + '%"></i></div>' +
+          '<div class="next" id="smix" style="display:' + (st.s1m >= st.s1mg ? "" : "none") + '">短答の肢別を混ぜる</div>';
+      }
+      h += '<input type="text" data-stgcond="' + x[0] + '" value="' + esc(st.cond[x[0]]) + '" placeholder="次へ進む条件" style="margin-top:8px" aria-label="次へ進む条件"></div>';
+    });
+    $("stagecard").innerHTML = h;
+  }
+  function updateStageBars() {
+    var st = S.stage, be = $("sb-e"), bm = $("sb-m");
+    if (be) { be.firstChild.style.width = pct(st.s1e, st.s1eg) + "%"; be.firstChild.className = st.s1e >= st.s1eg ? "ok" : ""; }
+    if (bm) { bm.firstChild.style.width = pct(st.s1m, st.s1mg) + "%"; bm.firstChild.className = st.s1m >= st.s1mg ? "ok" : ""; }
+    if ($("smix")) $("smix").style.display = st.s1m >= st.s1mg ? "" : "none";
+  }
+
+  /* 週の型 */
+  var WDN = ["日", "月", "火", "水", "木", "金", "土"];
+  function renderTpl() {
+    var h = "";
+    [1, 2, 3, 4, 5, 6, 0].forEach(function (w) {
+      S.tpl[w].forEach(function (x, i) {
+        h += '<div class="rw"><span><b>' + WDN[w] + "</b> " + esc(elName(x.el)) + " " + fmt(+x.amt) + esc(elUnit(x.el)) + '</span><span class="rg"><button class="btn sm ghost bad" data-tpldel="' + w + ":" + i + '">消す</button></span></div>';
+      });
+    });
+    $("tpllist").innerHTML = h || '<div class="empty">型なし</div>';
+  }
+
+  /* 25分タイマー(終わる時刻を保存し、今の時刻との差で出す) */
+  var TM_MIN = 25, BR_MIN = 5, tmCat = "desk", tmKey = "", tmDoneFor = 0;
+  function fmtClock(ms) { var x = Math.max(0, Math.ceil(ms / 1000)); return p2(Math.floor(x / 60)) + ":" + p2(x % 60); }
+  function startTimer(kind, elId, cat) {
+    S.timer = { kind: kind, end: Date.now() + (kind === "work" ? TM_MIN : BR_MIN) * 60000, el: elId || "", cat: cat || "", date: dstr(new Date()), counted: false };
+    saveNow(); say("tm-msg", "", false); renderTimer(true);
+  }
+  function notifyDone() {
+    try { if (navigator.vibrate) navigator.vibrate([300, 120, 300]); } catch (e) {}
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) { var c = new AC(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = 0.2; o.start(); o.stop(c.currentTime + 0.5); }
+    } catch (e) {}
+  }
+  function renderTimer(force) {
+    var t = S.timer, now = Date.now(), run = !!t && now < t.end, done = !!t && t.kind === "work" && now >= t.end;
+    $("tm-idle").style.display = t ? "none" : "";
+    $("tm-run").style.display = run ? "" : "none";
+    $("tm-done").style.display = done ? "" : "none";
+    if (!t) {
+      var list = S.els.filter(function (e) { return !e.cat || e.cat === tmCat; });
+      var key = tmCat + "|" + list.map(function (e) { return e.id + e.name; }).join(",");
+      if (force || key !== tmKey) {
+        tmKey = key; var keep = $("tm-el").value;
+        $("tm-el").innerHTML = list.length ? list.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.name) + "</option>"; }).join("") : '<option value="">要素なし</option>';
+        if (keep && list.some(function (e) { return e.id === keep; })) $("tm-el").value = keep;
+      }
+      Array.prototype.forEach.call($("tm-cat").children, function (bt) { bt.className = bt.getAttribute("data-tcat") === tmCat ? "on" : ""; });
+    }
+    if (run) { $("tm-lbl").textContent = t.kind === "work" ? elName(t.el) + (t.cat ? "(" + (t.cat === "desk" ? "デスク" : "アクティブ") + ")" : "") : "休み"; $("tm-clock").textContent = fmtClock(t.end - now); }
+    if (done) {
+      $("tm-dl").textContent = elName(t.el) + " 1ポモ(25分)"; $("tm-un").textContent = elUnit(t.el);
+      if (tmDoneFor !== t.end) { tmDoneFor = t.end; $("tm-amt").value = elUnit(t.el) === "分" ? "25" : ""; }
+    }
+    var td = dstr(new Date()), wr = weekRange(td);
+    $("tm-pomo").textContent = "ポモ 今日 " + pomoIn(td, td) + " / 今週 " + pomoIn(wr[0], wr[1]);
+  }
+  function tickTimer() {
+    var t = S.timer, ch = false;
+    if (t && Date.now() >= t.end) {
+      if (t.kind === "break") { S.timer = null; saveNow(); notifyDone(); say("tm-msg", "休み終わり", false); ch = true; }
+      else if (!t.counted) { t.counted = true; var dd = day(true, t.date); dd.pomo = (dd.pomo || 0) + 1; saveNow(); notifyDone(); say("tm-msg", "25分たちました", false); ch = true; }
+    }
+    renderTimer();
+    if (ch) render(true);
+  }
+
   /* 画面の部品を作る */
+  $("pl-h").innerHTML = '<option value="">時刻</option>' + (function () { var o = ""; for (var q = 5; q <= 23; q++) o += '<option value="' + q + '">' + q + "時</option>"; return o; })();
   $("moodseg").innerHTML = segHtml("mood", 5);
   $("fatseg").innerHTML = segHtml("fat", 5);
   $("fx-heavy").innerHTML = segHtml("heavy", 5);
@@ -848,6 +1049,28 @@ input[type=checkbox]{width:22px;height:22px}
       }
       return;
     }
+    if ((a = b.getAttribute("data-tcat"))) { tmCat = a; renderTimer(true); return; }
+    if ((a = b.getAttribute("data-stgcur"))) { S.stage.cur = +a; saveNow(); renderStage(); return; }
+    if ((a = b.getAttribute("data-tpldel"))) { var tq = a.split(":"); if (S.tpl[tq[0]]) { S.tpl[tq[0]].splice(+tq[1], 1); saveNow(); renderTpl(); } return; }
+    if ((a = b.getAttribute("data-tpl"))) {
+      if (a === "cancel") { $("tplpre").innerHTML = ""; return; }
+      var wk = weekDates(cur), tn = 0, tow = 0, tdays = [];
+      wk.forEach(function (ds) {
+        var L = (S.tpl[wdOf(ds)] || []).filter(function (x) { return elById(x.el); });
+        if (!L.length) return;
+        tn++; tdays.push([ds, L]);
+        var d0 = S.days[ds]; if (d0 && d0.plan.length) tow++;
+      });
+      if (a === "check") {
+        $("tplpre").innerHTML = tn ? '<div class="card"><div class="gd" style="grid-template-columns:1fr auto"><span>入れる</span><b>' + tn + ' 日</b></div><div class="gd" style="grid-template-columns:1fr auto"><span>上書き</span><b>' + tow + ' 日</b></div><div class="btns"><button class="btn sm" data-tpl="apply">適用</button><button class="btn sm ghost" data-tpl="cancel">やめる</button></div></div>' : '<div class="msg w">週の型が空です</div>';
+        return;
+      }
+      if (a === "apply") {
+        tdays.forEach(function (x) { day(true, x[0]).plan = x[1].map(function (y) { return { el: y.el, amt: +y.amt }; }); });
+        saveNow(); $("tplpre").innerHTML = ""; render(true);
+      }
+      return;
+    }
     if ((a = b.getAttribute("data-heavy"))) { fx.heavy = +a; renderStart(); return; }
     if ((a = b.getAttribute("data-conf"))) { fx.conf = +a; renderStart(); return; }
     if ((a = b.getAttribute("data-time"))) { fx.time = +a; renderStart(); return; }
@@ -865,6 +1088,7 @@ input[type=checkbox]{width:22px;height:22px}
       var used = Object.keys(S.days).some(function (k) { var d = S.days[k]; return d.plan.concat(d.act, d.fr).some(function (x) { return x.el === el.id; }); });
       if (used && !window.confirm("この要素の予定・実績・チェックも消えます。")) return;
       S.els.splice(ei, 1);
+      for (var tw = 0; tw < 7; tw++) S.tpl[tw] = S.tpl[tw].filter(function (x) { return x.el !== el.id; });
       Object.keys(S.days).forEach(function (k) { var d = S.days[k]; ["plan", "act", "fr"].forEach(function (f) { d[f] = d[f].filter(function (x) { return x.el !== el.id; }); }); });
       saveNow(); render(); return;
     }
@@ -880,12 +1104,31 @@ input[type=checkbox]{width:22px;height:22px}
       case "pl-add":
         var pe = $("pl-el").value, pa = num($("pl-amt").value);
         if (!pe || !pa) return;
-        day(true).plan.push({ el: pe, amt: pa }); $("pl-amt").value = ""; saveNow(); render(true); break;
+        var pq = { el: pe, amt: pa }; if ($("pl-h").value !== "") pq.h = +$("pl-h").value;
+        day(true).plan.push(pq); $("pl-amt").value = ""; $("pl-h").value = ""; saveNow(); render(true); break;
       case "ac-add":
         var ae = $("ac-el").value, aa = num($("ac-amt").value);
         if (!ae || !aa) return;
         day(true).act.push({ el: ae, amt: aa, stim: $("ac-st").value }); $("ac-amt").value = ""; saveNow(); render(true); break;
-      case "fx-go":
+      case "tm-start":
+        if (S.timer) return;
+        if (!$("tm-el").value) { say("tm-msg", "要素がありません", true); return; }
+        startTimer("work", $("tm-el").value, tmCat); break;
+      case "tm-brk": if (!S.timer) startTimer("break", "", ""); break;
+      case "tm-stop": S.timer = null; saveNow(); say("tm-msg", "", false); renderTimer(true); break;
+      case "tm-skip": S.timer = null; saveNow(); say("tm-msg", "", false); render(true); break;
+      case "tm-add":
+        var tt = S.timer, tam = num($("tm-amt").value);
+        if (!tt || tt.kind !== "work") return;
+        if (!tam) { say("tm-msg", "量を入れてください", true); return; }
+        if (elById(tt.el)) day(true, tt.date).act.push({ el: tt.el, amt: tam, stim: "" });
+        S.timer = null; saveNow(); say("tm-msg", "", false); render(true); break;
+      case "planels": ensurePlanEls(); saveNow(); render(); say("msg2", "計画の要素を入れました", false); break;
+      case "tp-add":
+        var te = $("tp-el").value, ta = num($("tp-amt").value), tw2 = +$("tp-wd").value;
+        if (!te || !ta) return;
+        S.tpl[tw2].push({ el: te, amt: ta }); $("tp-amt").value = ""; saveNow(); renderTpl(); break;
+      case "fx-go": case "fx-go2":
         var fe = $("fx-el").value;
         if (!fe || !fx.heavy || !fx.conf || fx.time < 0) { say("fx-msg", "重さ・自信・時間を選んでください", true); return; }
         var fr = { el: fe, heavy: fx.heavy, conf: fx.conf, time: fx.time, first: $("fx-first").value.trim() };
@@ -894,20 +1137,25 @@ input[type=checkbox]{width:22px;height:22px}
         $("fx-res").innerHTML = fr.tips.map(function (x) { return '<span class="tip">' + esc(x) + "</span>"; }).join("");
         say("fx-msg", "", false);
         fx = { heavy: 0, conf: 0, time: -1 }; $("fx-first").value = "";
+        if (b.id === "fx-go2") {
+          if (S.timer) say("fx-msg", "タイマー動作中です", true);
+          else { var fce = elById(fe); startTimer("work", fe, fce && fce.cat ? fce.cat : tmCat); }
+        }
         render(true); break;
       case "aicopy": copyAI(); break;
       case "addel":
-        S.els.push({ id: newElId(), name: "新しい要素", unit: "分", stims: [] }); saveNow(); render(); break;
+        S.els.push({ id: newElId(), name: "新しい要素", unit: "分", stims: [], stale: 0, cat: "" }); saveNow(); render(); break;
       case "bkup": download("benkyo_backup_" + stamp() + ".json", JSON.stringify(S), "application/json"); say("msg2", "バックアップを保存しました", false); break;
       case "dummy": putDummy(); saveNow(); render(); say("msg2", "ダミーを入れました", false); break;
       case "wipe":
         if (!wipeArm) { wipeArm = true; b.textContent = "もう一度押すと全部消えます"; wipeTimer = setTimeout(function () { wipeArm = false; b.textContent = "全部消す"; }, 4000); }
-        else { clearTimeout(wipeTimer); wipeArm = false; b.textContent = "全部消す"; S = seed(); saveNow(); render(); say("msg2", "全部消しました", false); }
+        else { clearTimeout(wipeTimer); wipeArm = false; b.textContent = "全部消す"; S = seed(); fixS(); saveNow(); render(); say("msg2", "全部消しました", false); }
         break;
     }
   });
   $("pl-el").addEventListener("change", unitLabels);
   $("ac-el").addEventListener("change", function () { stimOptions(); unitLabels(); });
+  $("tp-el").addEventListener("change", function () { $("tp-un").textContent = elUnit($("tp-el").value); });
   $("date").addEventListener("change", function () { if (validDate(this.value)) gotoDay(this.value); });
   $("impfile").addEventListener("change", function () {
     var f = this.files && this.files[0], inp = this;
@@ -935,6 +1183,9 @@ input[type=checkbox]{width:22px;height:22px}
     if ((a = t.getAttribute("data-elunit")) != null && S.els[+a]) { S.els[+a].unit = t.value; saveNow(); render(true); return; }
     if ((a = t.getAttribute("data-elstim")) != null && S.els[+a]) { S.els[+a].stims = t.value.split(/[,、]/).map(function (x) { return x.trim(); }).filter(Boolean); saveNow(); render(true); return; }
     if (t.id === "hm-el") { renderHeat(); return; }
+    if ((a = t.getAttribute("data-elcat")) != null && S.els[+a]) { S.els[+a].cat = t.value; saveNow(); render(true); return; }
+    if ((a = t.getAttribute("data-stg")) != null && S.stage.hasOwnProperty(a)) { var sv = parseFloat(t.value); sv = isFinite(sv) && sv >= 0 ? sv : 0; if (/g$/.test(a) && sv <= 0) sv = 100; S.stage[a] = sv; t.value = fmt(sv); saveNow(); updateStageBars(); return; }
+    if ((a = t.getAttribute("data-stgcond")) != null && S.stage.cond.hasOwnProperty(a)) { S.stage.cond[a] = t.value; saveNow(); return; }
     if (t.getAttribute("data-csvf") != null) { if ($("csvpre")) $("csvpre").innerHTML = ""; return; }
     if ((a = t.getAttribute("data-goal")) != null) { var gp = a.split(":"), ge = S.els[+gp[0]]; if (ge) { setGoal(ge.id, gp[1], num(t.value)); saveNow(); render(true); } return; }
     if ((a = t.getAttribute("data-stale")) != null && S.els[+a]) { S.els[+a].stale = num(t.value); saveNow(); render(true); return; }
@@ -945,6 +1196,9 @@ input[type=checkbox]{width:22px;height:22px}
   if (!storeOK) $("banner").style.display = "";
   showTab("home");
   render();
+  tickTimer();
+  setInterval(tickTimer, 1000);
+  document.addEventListener("visibilitychange", tickTimer);
 })();
 </script>
 </body>

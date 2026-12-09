@@ -1,7 +1,7 @@
 {
   "name": "benkyo",
   "short_name": "benkyo",
-  "description": "予備試験の計画・実績・コンディション管理(版 202612051810)",
+  "description": "予備試験の計画・実績・コンディション管理(版 202612091623)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
