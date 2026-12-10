@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>benkyo 版 202612100850</title>
+<title>benkyo 版 202612101716</title>
 <style>
 :root{--bg:#11131f;--card:#1a1d2e;--card2:#242840;--line:#323859;--txt:#e9ecf8;--sub:#9aa3c7;--acc:#8e9cf8;--acc2:#3b82f6;--ok:#4cc9a0;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -138,7 +138,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>benkyo<span class="ver">版 202612100850</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>benkyo<span class="ver">版 202612101716</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="banner" id="banner" style="display:none">この端末では保存できません(開いている間だけ有効)</div>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
@@ -249,6 +249,8 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="card" id="an-goal"></div>
   <h2>区分</h2>
   <div class="card" id="an-cat"></div>
+  <h2>疲労と達成</h2>
+  <div class="card" id="an-fat"></div>
   <h2>要素</h2>
   <div class="card" id="an-tab"></div>
   <h2>ヒートマップ</h2>
@@ -314,6 +316,9 @@ input[type=checkbox]{width:22px;height:22px}
       <input type="file" id="imp-k" class="hid" accept=".csv,.txt,text/csv" multiple>
       <div id="imp-kp"></div>
       <div class="msg" id="imp-km"></div></div>
+    <div class="el"><div class="row"><b>B の日ごとの記録</b><label class="btn sm ghost" for="imp-b" style="cursor:pointer">選ぶ</label></div>
+      <input type="file" id="imp-b" class="hid" accept=".json,application/json">
+      <div class="msg" id="imp-bm"></div></div>
   </div>
   <h2>バックアップ</h2>
   <div class="card">
@@ -345,7 +350,7 @@ input[type=checkbox]{width:22px;height:22px}
 </nav>
 <script>
 (function () {
-  var VER = "202612100850";
+  var VER = "202612101716";
   var KEY = "benkyo_data_v1";
   var S = null, memStore = null, storeOK = true, wipeArm = false, wipeTimer = null;
   var UNITS = ["分", "問", "枚", "本", "科目"];
@@ -392,6 +397,13 @@ input[type=checkbox]{width:22px;height:22px}
     S.stage = { cur: [1, 2, 3].indexOf(+g0.cur) >= 0 ? +g0.cur : 1, s1e: nn(g0.s1e), s1eg: gg(g0.s1eg), s1m: nn(g0.s1m), s1mg: gg(g0.s1mg), cond: { 1: cs(1, "重要度1の編集が終わったら段階2へ"), 2: cs(2, "過去問に出ているカードの編集が終わったら段階3へ"), 3: cs(3, "") } };
     var im0 = S.imp && typeof S.imp === "object" ? S.imp : {}, ik = im0.kian && typeof im0.kian === "object" ? im0.kian : {};
     S.imp = { logic: im0.logic && typeof im0.logic === "object" ? im0.logic : null, tanto: im0.tanto && typeof im0.tanto === "object" ? im0.tanto : null, kian: { at: typeof ik.at === "string" ? ik.at : "", files: ik.files && typeof ik.files === "object" && !Array.isArray(ik.files) ? ik.files : {} } };
+    var bi0 = S.bimp && typeof S.bimp === "object" ? S.bimp : {}, bd = {};
+    if (bi0.days && typeof bi0.days === "object" && !Array.isArray(bi0.days)) Object.keys(bi0.days).forEach(function (k) {
+      var x = bi0.days[k]; if (!validDate(k) || !x || typeof x !== "object") return;
+      var m = Math.round(+x.m), pp = Math.round(+x.p);
+      bd[k] = { m: m >= 1 && m <= 5 ? m : 0, p: pp >= 1 && pp <= 5 ? pp : 0 };
+    });
+    S.bimp = { at: typeof bi0.at === "string" ? bi0.at : "", days: bd };
     var t0 = S.timer;
     if (t0 && typeof t0 === "object" && (t0.kind === "work" || t0.kind === "break") && isFinite(+t0.end) && +t0.end > 0) { t0.end = +t0.end; t0.el = String(t0.el || ""); t0.cat = (t0.cat === "desk" || t0.cat === "active") ? t0.cat : ""; t0.date = validDate(t0.date) ? t0.date : dstr(new Date(t0.end)); t0.counted = !!t0.counted; } else S.timer = null;
     S.goals = S.goals.filter(function (g) { return g && (g.period === "week" || g.period === "month") && +g.amt > 0; });
@@ -501,9 +513,15 @@ input[type=checkbox]{width:22px;height:22px}
   function nextMove() {
     var d = S.days[cur], t = dstr(new Date());
     if (cur > t) return d && d.plan.length ? "予定は入っています" : "予定を入れる";
-    if (!d || (!d.mood && !d.fat)) return "モチベと精神的疲労を入れる";
+    var bf = bSrc().map[cur];
+    var d0 = d; if (!d) d = { plan: [], act: [], fr: [], mood: 0, fat: 0 };
+    if (!(bf && (bf.m || bf.p)) && (!d0 || (!d.mood && !d.fat))) return "モチベと精神的疲労を入れる";
+    if (highRun(cur)) return "疲労が高い日が続いています。予定を軽くする?";
     if (cur === t && d.plan.length && !d.fr.length) return "着手前のチェックをする";
-    if (cur === t) { var r = remainText(d); if (r.length) return "残り: " + r.slice(0, 2).join("、") + (r.length > 2 ? " ほか" : ""); }
+    if (cur === t) {
+      var r = remainText(d); if (r.length) return "残り: " + r.slice(0, 2).join("、") + (r.length > 2 ? " ほか" : "");
+      var wl = weekLeft(cur); if (wl.length) return "今週の目標まで: " + wl.slice(0, 2).join("、") + (wl.length > 2 ? " ほか" : "");
+    }
     return "そろっています";
   }
   function renderWeek() {
@@ -527,9 +545,9 @@ input[type=checkbox]{width:22px;height:22px}
   function renderHome() {
     var d = S.days[cur], t = dstr(new Date());
     $("hday").textContent = md(cur) + "(" + WD[wdOf(cur)] + ")" + (cur === t ? " 今日" : "");
-    var np = d ? d.plan.length : 0, na = d ? d.act.length : 0, nf = d ? d.fr.length : 0;
+    var np = d ? d.plan.length : 0, na = d ? d.act.length : 0, nf = d ? d.fr.length : 0, hb = bSrc().map[cur];
     $("hc-plan").innerHTML = '<span class="ct">予定と実績</span><b>予定 ' + np + '件</b><span class="cs">実績 ' + na + "件</span>";
-    $("hc-state").innerHTML = '<span class="ct">状態</span><b>モチベ ' + (d && d.mood ? d.mood : "-") + '</b><span class="cs">疲労 ' + (d && d.fat ? d.fat : "-") + "</span>";
+    $("hc-state").innerHTML = '<span class="ct">状態</span><b>モチベ ' + (d && d.mood ? d.mood : "-") + '</b><span class="cs">' + (hb && (hb.m || hb.p) ? "B 精神" + (hb.m || "-") + " 肉体" + (hb.p || "-") : "疲労 " + (d && d.fat ? d.fat : "-")) + "</span>";
     var lastTip = nf ? (d.fr[nf - 1].tips || [])[0] || "" : "";
     $("hc-start").innerHTML = '<span class="ct">着手</span><b>' + nf + '回</b><span class="cs">' + esc(lastTip) + "</span>";
     $("statepanel").style.display = stateOpen ? "" : "none";
@@ -623,6 +641,9 @@ input[type=checkbox]{width:22px;height:22px}
     $("an-tab").innerHTML = h;
     $("an-goal").innerHTML = goalRows(t) || '<div class="empty">目標なし</div>';
     $("an-cat").innerHTML = catCard(weekRange(t), [from, t], "今週", anDays + "日");
+    var iw = impWeekLine(t);
+    if (iw) $("an-goal").innerHTML += '<div class="sub" style="margin-top:6px">' + esc(iw) + "</div>";
+    renderFat();
     renderHeat();
   }
 
@@ -929,6 +950,93 @@ input[type=checkbox]{width:22px;height:22px}
     return h + '<div class="gd"' + cols + "><b>ポモ</b><span>" + pomoIn(r1[0], r1[1]) + "</span><span>" + pomoIn(r2[0], r2[1]) + "</span></div>";
   }
 
+  /* B の疲労(案1=端末内を読む / 案2=書き出しファイルを取り込む)。B のデータは書き換えない */
+  var B_KEY = "body_make_daily_v1";
+  function bLive() {
+    var raw = null;
+    try { raw = localStorage.getItem(B_KEY); } catch (e) { return { err: "端末内の B を読めません" }; }
+    if (!raw) return null;
+    var o; try { o = JSON.parse(raw); } catch (e) { return { err: "B の記録の形が読めません" }; }
+    if (!o || o.format !== B_KEY || !Array.isArray(o.days)) return { err: "B の記録の形が違います" };
+    return { days: o.days };
+  }
+  function bTake(days) {
+    var map = {};
+    days.forEach(function (x) {
+      if (!x || !validDate(x.date)) return;
+      var m = Math.round(+x.mental), pp = Math.round(+x.physical);
+      m = m >= 1 && m <= 5 ? m : 0; pp = pp >= 1 && pp <= 5 ? pp : 0;
+      if (m || pp) map[x.date] = { m: m, p: pp };
+    });
+    return map;
+  }
+  /* 端末内の B を優先し、無い日は取り込んだ記録で補う */
+  function bSrc() {
+    var lv = bLive(), map = {}, src = "", err = "";
+    Object.keys(S.bimp.days).forEach(function (k) { map[k] = S.bimp.days[k]; });
+    var nf = Object.keys(map).length;
+    if (nf) src = "file";
+    if (lv && lv.days) { var lm = bTake(lv.days), nl = Object.keys(lm).length; if (nl) { Object.keys(lm).forEach(function (k) { map[k] = lm[k]; }); src = "live"; nf = nl; } }
+    else if (lv && lv.err) err = lv.err;
+    return { map: map, src: src, n: src === "live" ? nf : Object.keys(map).length, err: src ? "" : err };
+  }
+  function fatLevel(ds, bm) {
+    var b = bm[ds];
+    if (b && (b.m || b.p)) return { lv: Math.max(b.m, b.p), by: "B" };
+    var d = S.days[ds];
+    if (d && d.fat) return { lv: d.fat, by: "Y" };
+    return null;
+  }
+  function dayRate(d) {
+    var pl = {}, ac = {}, n = 0, sum = 0;
+    d.plan.forEach(function (x) { pl[x.el] = (pl[x.el] || 0) + (+x.amt || 0); });
+    d.act.forEach(function (x) { ac[x.el] = (ac[x.el] || 0) + (+x.amt || 0); });
+    Object.keys(pl).forEach(function (k) { if (pl[k] > 0) { n++; sum += Math.min(1, (ac[k] || 0) / pl[k]); } });
+    return n ? sum / n : null;
+  }
+  function renderFat() {
+    var t = dstr(new Date()), from = shiftDay(t, -(anDays - 1)), bm = bSrc().map, hi = [], lo = [], nb = 0, ny = 0, k;
+    Object.keys(S.days).sort().forEach(function (ds) {
+      if (ds < from || ds > t) return;
+      var f = fatLevel(ds, bm); if (!f) return;
+      if (f.by === "B") nb++; else ny++;
+      var r = dayRate(S.days[ds]); if (r == null) return;
+      (f.lv >= 4 ? hi : lo).push(r);
+    });
+    function avg(a) { if (!a.length) return null; var x = 0; a.forEach(function (v) { x += v; }); return x / a.length; }
+    var ah = avg(hi), al = avg(lo), cols = ' style="grid-template-columns:1.2fr 1fr 1fr"';
+    function pc(v) { return v == null ? "—" : Math.round(v * 100) + "%"; }
+    var h = '<div class="gd h"' + cols + "><span></span><span>日数</span><span>達成率</span></div>" +
+      '<div class="gd"' + cols + "><b>疲労が高い日</b><span>" + hi.length + "</span><span>" + pc(ah) + "</span></div>" +
+      '<div class="gd"' + cols + "><b>疲労が低い日</b><span>" + lo.length + "</span><span>" + pc(al) + "</span></div>";
+    if (ah != null && al != null) { var df = Math.round((ah - al) * 100); h += '<div class="gd"' + cols + "><b>差</b><span></span><span>" + (df > 0 ? "+" : df < 0 ? "−" : "±") + Math.abs(df) + "pt</span></div>"; }
+    h += '<div class="sub" style="margin-top:6px">B ' + nb + "日・Y " + ny + "日</div>";
+    $("an-fat").innerHTML = h;
+  }
+  function highRun(ds) {
+    var bm = bSrc().map, n = 0, i, k;
+    for (i = 0; i < 3; i++) { var f = fatLevel(shiftDay(ds, -i), bm); if (f && f.lv >= 4) n++; }
+    return n >= 2;
+  }
+  function weekLeft(date) {
+    var out = [], r = weekRange(date);
+    S.els.forEach(function (e) {
+      var g = goalOf(e.id, "week"); if (!g) return;
+      var a = actIn(e.id, r[0], r[1]);
+      if (a < g) out.push(e.name + " あと" + fmt(g - a) + e.unit);
+    });
+    return out;
+  }
+  function impWeekLine(date) {
+    var r = weekRange(date), o = {};
+    Object.keys(S.days).forEach(function (k) {
+      if (k < r[0] || k > r[1]) return;
+      S.days[k].act.forEach(function (x) { if (x.src) o[x.el] = (o[x.el] || 0) + (+x.amt || 0); });
+    });
+    var ks = Object.keys(o).filter(function (k) { return elById(k); });
+    return ks.length ? "うち取り込み: " + ks.map(function (k) { return elName(k) + " " + fmt(o[k]) + elUnit(k); }).join("・") : "";
+  }
+
   /* 他の道具からの取り込み(ロジックチャートの件数・短答の記録・起案チェック) */
   var impSt = { t: null, k: null };
   function impStamp(ts) { return ts && ts.length >= 12 ? (+ts.slice(4, 6)) + "/" + (+ts.slice(6, 8)) + " " + ts.slice(8, 10) + ":" + ts.slice(10, 12) : ""; }
@@ -941,17 +1049,21 @@ input[type=checkbox]{width:22px;height:22px}
   function readText(f, cb) { var r = new FileReader(); r.onload = function () { cb(String(r.result)); }; r.readAsText(f); }
   function hasNum(x) { return /\d/.test(String(x == null ? "" : x)); }
   function impLogic(text) {
-    var rows = parseCSV(text), got = {};
+    var rows = parseCSV(text), got = {}, di = -1, dt = "";
+    if (rows.length) rows[0].forEach(function (c, i) { if (di < 0 && /日付/.test(String(c))) di = i; });
     rows.forEach(function (r) {
-      var lb = String(r[0] || ""); if (!hasNum(r[1])) return;
+      var lb = String(r[0] || "").replace(/\s/g, ""); if (!hasNum(r[1])) return;
+      var g = /^重要度1/.test(lb) ? 1 : /^重要度2/.test(lb) ? 2 : 0; if (!g) return;
       var n = parseNum(r[1]);
-      if (/編集済/.test(lb)) got.e = n; else if (/覚えかけ/.test(lb)) got.m = n; else if (/合計/.test(lb)) got.t = n;
+      if (/編集済/.test(lb)) got["e" + g] = n; else if (/覚えかけ/.test(lb)) got["m" + g] = n; else if (/合計/.test(lb)) got["t" + g] = n;
+      if (di >= 0 && !dt) dt = parseDate(r[di]);
     });
-    if (got.e == null && got.m == null) return { err: "件数の行が見つかりません" };
+    if (got.e1 == null && got.m1 == null) return { err: "件数の行が見つかりません" };
     var old = { s1e: S.stage.s1e, s1m: S.stage.s1m };
-    if (got.e != null) S.stage.s1e = got.e;
-    if (got.m != null) S.stage.s1m = got.m;
-    S.imp.logic = { at: stamp(), prev: old, e: got.e == null ? null : got.e, m: got.m == null ? null : got.m, t: got.t == null ? null : got.t };
+    if (got.e1 != null) S.stage.s1e = got.e1;
+    if (got.m1 != null) S.stage.s1m = got.m1;
+    function v(x) { return x == null ? null : x; }
+    S.imp.logic = { at: stamp(), prev: old, e: v(got.e1), m: v(got.m1), t: v(got.t1), e2: v(got.e2), m2: v(got.m2), t2: v(got.t2), d: dt };
     return { ok: true };
   }
   function tDate(s) {
@@ -1023,7 +1135,9 @@ input[type=checkbox]{width:22px;height:22px}
   function impRow(a, b) { return '<div class="gd" style="grid-template-columns:1fr auto"><span>' + a + "</span><b>" + b + "</b></div>"; }
   function renderImp() {
     var g = S.imp.logic, t = S.imp.tanto, k = S.imp.kian;
-    say("imp-lm", g ? impStamp(g.at) + " 編集 " + (g.e == null ? "—" : fmt(g.e)) + " 覚えかけ以上 " + (g.m == null ? "—" : fmt(g.m)) + (g.t == null ? "" : " 合計 " + fmt(g.t)) : "", false);
+    say("imp-lm", g ? impStamp(g.at) + " 編集 " + (g.e == null ? "—" : fmt(g.e)) + " 覚えかけ以上 " + (g.m == null ? "—" : fmt(g.m)) + (g.t == null ? "" : " 合計 " + fmt(g.t)) + (g.t2 == null && g.e2 == null && g.m2 == null ? "" : " / 2・3: 編集 " + (g.e2 == null ? "—" : fmt(g.e2)) + " 覚えかけ以上 " + (g.m2 == null ? "—" : fmt(g.m2)) + (g.t2 == null ? "" : " 合計 " + fmt(g.t2))) + (g.d ? " (件数の日 " + md(g.d) + ")" : "") : "", false);
+    var bs = bSrc();
+    say("imp-bm", bs.src === "live" ? "端末内の B を読んでいます " + bs.n + "日" : bs.src === "file" ? "取り込んだ記録 " + impStamp(S.bimp.at) + " " + bs.n + "日" : bs.err ? bs.err + "。B の『他のアプリ用に保存』のファイルを選んでください" : "B の記録がありません。B の『他のアプリ用に保存』のファイルを選んでください", bs.src ? false : true);
     if (!impSt.t) say("imp-tm", t ? impStamp(t.at) + " " + t.mode + " " + t.days + "日 " + fmt(t.tot) : "", false);
     if (!impSt.k) say("imp-km", k.at ? impStamp(k.at) + " " + Object.keys(k.files).length + "本" : "", false);
   }
@@ -1054,7 +1168,7 @@ input[type=checkbox]{width:22px;height:22px}
       if (x[0] === 1) {
         h += '<div class="sn"><span>重要度1の編集</span><input type="number" inputmode="numeric" data-stg="s1e" value="' + fmt(st.s1e) + '" aria-label="編集した枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1eg" value="' + fmt(st.s1eg) + '" aria-label="編集の目標"></div><div class="pgb" id="sb-e"><i style="width:' + pct(st.s1e, st.s1eg) + '%"></i></div>' +
           '<div class="sn"><span>覚えかけ以上</span><input type="number" inputmode="numeric" data-stg="s1m" value="' + fmt(st.s1m) + '" aria-label="覚えかけ以上の枚数"><span>/</span><input type="number" inputmode="numeric" data-stg="s1mg" value="' + fmt(st.s1mg) + '" aria-label="覚えかけ以上の目標"></div><div class="pgb" id="sb-m"><i style="width:' + pct(st.s1m, st.s1mg) + '%"></i></div>' +
-          (S.imp.logic ? '<div class="sub">取り込み ' + impStamp(S.imp.logic.at) + "</div>" : "") +
+          (S.imp.logic ? '<div class="sub">取り込み ' + impStamp(S.imp.logic.at) + (S.imp.logic.d ? "(件数の日 " + md(S.imp.logic.d) + ")" : "") + "</div>" : "") +
           '<div class="next" id="smix" style="display:' + (st.s1m >= st.s1mg ? "" : "none") + '">短答の肢別を混ぜる</div>';
       }
       h += '<input type="text" data-stgcond="' + x[0] + '" value="' + esc(st.cond[x[0]]) + '" placeholder="次へ進む条件" style="margin-top:8px" aria-label="次へ進む条件"></div>';
@@ -1327,6 +1441,18 @@ input[type=checkbox]{width:22px;height:22px}
     readText(f, function (txt) { try { inp.value = ""; } catch (e) {} impSt.t = txt; impTantoPre(); });
   });
   $("imp-td").addEventListener("change", impTantoPre);
+  $("imp-b").addEventListener("change", function () {
+    var f = this.files && this.files[0], inp = this;
+    if (!f) return;
+    readText(f, function (txt) {
+      try { inp.value = ""; } catch (e) {}
+      var o; try { o = JSON.parse(txt.replace(/^\ufeff/, "")); } catch (e) { o = null; }
+      if (!o || o.format !== B_KEY || !Array.isArray(o.days)) { say("imp-bm", "B の日ごとの記録のファイルではありません", true); return; }
+      var map = bTake(o.days);
+      if (!Object.keys(map).length) { say("imp-bm", "精神的・肉体的疲労の記録がありません", true); return; }
+      S.bimp = { at: stamp(), days: map }; saveNow(); render(true); renderImp();
+    });
+  });
   $("imp-k").addEventListener("change", function () {
     var fs = Array.prototype.slice.call(this.files || []), inp = this;
     if (!fs.length) return;

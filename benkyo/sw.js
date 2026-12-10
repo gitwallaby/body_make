@@ -1,5 +1,5 @@
-// benkyo 版 202612100850 : 画面を一度開くと、電波がなくても開けるようにする(ダミー画面のみ)。body_make(親フォルダ)とは別の保管庫の名前を使う
-var CACHE = "benkyo-202612100850";
+// benkyo 版 202612101716 : 画面を一度開くと、電波がなくても開けるようにする(ダミー画面のみ)。body_make(親フォルダ)とは別の保管庫の名前を使う
+var CACHE = "benkyo-202612101716";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
