@@ -1,5 +1,5 @@
-// body_make 版 202612100751 : 画面を一度開くと、電波がなくても開けるようにする(ダミー画面のみ)
-var CACHE = "body_make-202612100751";
+// body_make 版 202612101217 : 画面を一度開くと、電波がなくても開けるようにする(ダミー画面のみ)
+var CACHE = "body_make-202612101217";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
