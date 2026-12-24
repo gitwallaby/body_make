@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>body_make 動く試作 版 202612241813</title>
+<title>body_make 動く試作 版 202612241821</title>
 <style>
 :root{color-scheme:dark;--bg:#0f1419;--card:#18202a;--card2:#1f2a37;--line:#2b3748;--txt:#e8eef5;--sub:#92a3b8;--acc:#4cc9a0;--acc2:#3b82f6;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -175,7 +175,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612241813</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612241821</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
   <input type="date" id="date">
@@ -210,6 +210,11 @@ input[type=checkbox]{width:22px;height:22px}
     </div>
   </div>
   <div class="next" id="nextmove"></div>
+  <div class="card" id="calbox" style="display:none;margin-top:10px">
+    <div class="btns" style="margin:0"><button class="btn ghost sm" id="calread">予定を読む</button><button class="btn ghost sm" id="calput">計画を書き出す</button></div>
+    <div id="callist"></div>
+    <div class="msg" id="calmsg"></div>
+  </div>
   <button class="btn ghost" data-tab="mind" id="mindgo" style="margin-top:10px">呼吸・瞑想</button>
 </section>
 
@@ -333,6 +338,13 @@ input[type=checkbox]{width:22px;height:22px}
 </section>
 
 <section class="view" id="view-set">
+  <h2>Google</h2>
+  <div class="card">
+    <button class="btn" id="dsync">ドライブと同期</button>
+    <div class="msg" id="dsmsg"></div>
+    <div id="gidbox"><label class="f" for="gid">クライアント ID</label><input type="text" id="gid" autocomplete="off"></div>
+    <label class="chkl" style="margin-top:8px"><input type="checkbox" id="calon">ホームにカレンダーを出す</label>
+  </div>
   <h2>通知</h2>
   <div class="card">
     <div id="ntf"></div>
@@ -534,9 +546,264 @@ window.FlowUI = (function () {
   return { fix: fix, mount: mount };
 })();
 </script>
+<!-- part:GAuth v202612241813 needs:(なし) -->
+<script>
+/* GAuth: Google の許可(トークン)を取る部品。ブラウザでは Google のログイン小窓(Google Identity Services)、
+   アプリ(Android)では端末の許可画面(プラグイン AcAuth / BmAuth)を使う。秘密の値はページに書かない(クライアント ID は秘密ではない)。
+   GAuth.ok() = 使えるか / GAuth.native() = アプリの中か / GAuth.clientId() / GAuth.ownId() / GAuth.setClientId(文字)
+   GAuth.token(権限の配列) = Promise<トークン>。配列の1つ目は必須、2つ目以降は断られてもよい。ブラウザではボタンを押した流れの中で呼ぶ
+   GAuth.cached(権限の配列) = 期限内のトークン(無ければ "") / GAuth.granted(権限) / GAuth.api(トークン, URL, fetch の指定) = Promise<Response>
+   クライアント ID は、この端末で入れた値 → 同じ住所のロジックチャートの設定(rp_set の gcid) の順で使う */
+window.GAuth = (function () {
+  var ID_KEY = "gauth_client_id", TOK_KEY = "gauth_tokens", gisP = null, got = {};
+  function native() { try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; } }
+  function plugin() { var p = (window.Capacitor && Capacitor.Plugins) || {}; return p.AcAuth || p.BmAuth || null; }
+  function ownId() { try { return localStorage.getItem(ID_KEY) || ""; } catch (e) { return ""; } }
+  function sharedId() { try { var o = JSON.parse(localStorage.getItem("rp_set") || "null"); return (o && typeof o.gcid === "string" && o.gcid) || ""; } catch (e) { return ""; } }
+  function clientId() { return ownId() || sharedId(); }
+  function setClientId(v) { try { if (v) localStorage.setItem(ID_KEY, v); else localStorage.removeItem(ID_KEY); } catch (e) {} clear(); if (v) preload(); }
+  function ok() { return native() ? !!plugin() : !!clientId(); }
+  function all() { try { return JSON.parse(sessionStorage.getItem(TOK_KEY) || "{}") || {}; } catch (e) { return {}; } }
+  function store(o) { try { sessionStorage.setItem(TOK_KEY, JSON.stringify(o)); } catch (e) {} }
+  function clear() { got = {}; store({}); }
+  function entry(scopes) { var x = got[scopes.join(" ")] || all()[scopes.join(" ")]; return x && Date.now() < x.e - 60000 ? x : null; }
+  function cached(scopes) { var x = entry(scopes); return x ? x.t : ""; }
+  function granted(scope) { var m = all(); return Object.keys(m).concat(Object.keys(got)).some(function (k) { var x = got[k] || m[k]; return x && x.g.indexOf(scope) >= 0; }); }
+  function keep(scopes, tok, sec, g) { var x = { t: tok, e: Date.now() + (+sec || 3000) * 1000, g: g }, m = all(); got[scopes.join(" ")] = x; m[scopes.join(" ")] = x; store(m); return tok; }
+  function load() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    if (!gisP) gisP = new Promise(function (res, rej) {
+      var x = document.createElement("script"); x.src = "https://accounts.google.com/gsi/client"; x.async = true;
+      x.onload = function () { res(); }; x.onerror = function () { gisP = null; x.remove(); rej(new Error("Google のログイン部品を読み込めません(ネット接続か、ブラウザの保護機能を確認)")); };
+      document.head.appendChild(x);
+    });
+    return gisP;
+  }
+  function preload() { if (!native() && clientId()) load().catch(function () {}); }
+  function token(scopes) {
+    var c = cached(scopes); if (c) return Promise.resolve(c);
+    if (native()) {
+      var p = plugin(); if (!p) return Promise.reject(new Error("このアプリには Google の許可の部品がありません"));
+      return p.authorize({ scopes: scopes }).then(function (r) { return keep(scopes, r.accessToken, 3000, scopes.slice()); });
+    }
+    if (!clientId()) return Promise.reject(new Error("クライアント ID がありません"));
+    return new Promise(function (res, rej) {
+      function ask() {
+        try {
+          google.accounts.oauth2.initTokenClient({
+            client_id: clientId(), scope: scopes.join(" "), include_granted_scopes: false,
+            callback: function (r) {
+              if (r.error) { var er = new Error(r.error === "access_denied" ? "許可されませんでした" : (r.error_description || r.error)); er.code = r.error; rej(er); return; }
+              var g = scopes.filter(function (s) { try { return google.accounts.oauth2.hasGrantedAllScopes(r, s); } catch (e) { return true; } });
+              if (g.indexOf(scopes[0]) < 0) { var e2 = new Error("必要な許可のチェックが外れています"); e2.code = "access_denied"; rej(e2); return; }
+              res(keep(scopes, r.access_token, r.expires_in, g));
+            },
+            error_callback: function (e) { rej(new Error("ログインの小窓が開かないか、閉じられました(" + ((e && e.type) || "") + ")")); }
+          }).requestAccessToken({ prompt: "" });
+        } catch (e) { rej(e); }
+      }
+      if (window.google && google.accounts && google.accounts.oauth2) ask(); else load().then(ask, rej);
+    });
+  }
+  function api(tok, url, opt) {
+    return fetch(url, Object.assign({}, opt, { headers: Object.assign({ Authorization: "Bearer " + tok }, (opt && opt.headers) || {}) })).then(function (r) {
+      if (r.ok) return r;
+      return r.text().catch(function () { return ""; }).then(function (t) {
+        if (r.status === 401) clear();
+        var m = ""; try { m = JSON.parse(t).error.message || ""; } catch (e) { m = t; }
+        var er = new Error("Google の応答エラー " + r.status + " " + String(m).slice(0, 160)); er.status = r.status; throw er;
+      });
+    });
+  }
+  return { ok: ok, native: native, clientId: clientId, ownId: ownId, sharedId: sharedId, setClientId: setClientId, token: token, cached: cached, granted: granted, api: api, preload: preload, clear: clear };
+})();
+</script>
+<!-- /part:GAuth -->
+<!-- part:DriveSync v202612241813 needs:GAuth -->
+<script>
+/* DriveSync: 記録を Google ドライブの固定名ファイルと混ぜ合わせる部品(アプリを選ばない)。
+   記録の形は { days: {日付: {欄: 値}}, そのほかの欄… , mt: {d: {"日付|欄": 直した時刻}, s: {欄: 直した時刻}} }。
+   DriveSync.stamps(state) = mt を用意する / DriveSync.snap(state, 欄の名前の配列) = 比べる用の控え
+   DriveSync.track(state, 欄, 控え) = 控えから変わった所に今の時刻を付けて、新しい控えを返す(保存のたびに呼ぶ)
+   DriveSync.merge(手元, 相手, 欄) = 直した時刻が新しい方を欄ごとに取り込む(戻り値=取り込んだ数)
+   DriveSync.sync({folder, file, backup, app, data(), apply(相手の記録)→数, extra:[ファイル名…]}) = Promise<{merged, others, wrote, extra, readOk}>
+   書くのは、このアプリ自身が作ったファイルだけ。上書きの前に、直前の中身を backup の名前で残す */
+window.DriveSync = (function () {
+  var OWN = "https://www.googleapis.com/auth/drive.file", READ = "https://www.googleapis.com/auth/drive.readonly";
+  var API = "https://www.googleapis.com/drive/v3/files", UP = "https://www.googleapis.com/upload/drive/v3/files", FOLDER = "application/vnd.google-apps.folder";
+  var OFF_KEY = "drivesync_read_off";
+  function copy(x) { return x === undefined ? x : JSON.parse(JSON.stringify(x)); }
+  function str(x) { return JSON.stringify(x === undefined ? null : x); }
+  function blank(x) { return x == null || x === 0 || x === "" || (Array.isArray(x) && !x.length); }
+  function stamps(s) { if (!s.mt || typeof s.mt !== "object") s.mt = {}; if (!s.mt.d || typeof s.mt.d !== "object") s.mt.d = {}; if (!s.mt.s || typeof s.mt.s !== "object") s.mt.s = {}; return s.mt; }
+  function snap(state, names) {
+    var o = { d: {}, s: {} };
+    Object.keys(state.days || {}).forEach(function (date) { var day = state.days[date]; Object.keys(day).forEach(function (f) { if (!blank(day[f])) o.d[date + "|" + f] = str(day[f]); }); });
+    names.forEach(function (n) { o.s[n] = str(state[n]); });
+    return o;
+  }
+  function track(state, names, prev) {
+    var now = snap(state, names), mt = stamps(state), t = Date.now();
+    if (prev) {
+      Object.keys(now.d).forEach(function (k) { if (now.d[k] !== prev.d[k]) mt.d[k] = t; });
+      Object.keys(prev.d).forEach(function (k) { if (!(k in now.d)) mt.d[k] = t; });
+      names.forEach(function (n) { if (now.s[n] !== prev.s[n]) mt.s[n] = t; });
+    }
+    return now;
+  }
+  function merge(local, remote, names) {
+    var n = 0, lm = stamps(local), rm = { d: (remote.mt && remote.mt.d) || {}, s: (remote.mt && remote.mt.s) || {} }, rd = remote.days || {};
+    Object.keys(rd).forEach(function (date) {
+      var b = rd[date]; if (!b || typeof b !== "object") return;
+      var a = local.days[date] || (local.days[date] = {});
+      var fs = Object.keys(b); Object.keys(a).forEach(function (f) { if (fs.indexOf(f) < 0) fs.push(f); });
+      fs.forEach(function (f) {
+        var k = date + "|" + f, lt = lm.d[k] || 0, rt = rm.d[k] || 0;
+        if (str(a[f]) === str(b[f])) { if (rt > lt) lm.d[k] = rt; return; }
+        if (b[f] === undefined) return;
+        if (rt > lt || (rt === lt && blank(a[f]) && !blank(b[f])) || a[f] === undefined) { if (!(blank(a[f]) && blank(b[f]))) n++; a[f] = copy(b[f]); if (rt) lm.d[k] = rt; }
+      });
+    });
+    names.forEach(function (name) {
+      if (remote[name] === undefined) return;
+      var lt = lm.s[name] || 0, rt = rm.s[name] || 0;
+      if (str(local[name]) === str(remote[name])) { if (rt > lt) lm.s[name] = rt; return; }
+      if (rt > lt) { local[name] = copy(remote[name]); lm.s[name] = rt; n++; }
+    });
+    return n;
+  }
+  function readOff() { try { return localStorage.getItem(OFF_KEY) === "1"; } catch (e) { return false; } }
+  /* 書く許可(このアプリのファイル)と、読む許可(ほかの端末・道具が作ったファイル)。読む許可は断られてもよい */
+  function tokens() {
+    if (GAuth.native()) {
+      return GAuth.token([OWN]).then(function (w) {
+        if (readOff()) return { w: w, r: "" };
+        return GAuth.token([READ]).then(function (r) { return { w: w, r: r }; }, function () { return { w: w, r: "" }; });
+      });
+    }
+    var want = readOff() ? [OWN] : [OWN, READ];
+    return GAuth.token(want).then(function (t) { return { w: t, r: want.length > 1 && GAuth.granted(READ) ? t : "" }; }, function (e) {
+      if (e.code === "access_denied" && !readOff()) { try { localStorage.setItem(OFF_KEY, "1"); } catch (x) {} e.message = "許可されませんでした。もう一度押すと、読む許可なしで同期します"; }
+      throw e;
+    });
+  }
+  function q(s) { return "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'"; }
+  function list(tok, query) {
+    return GAuth.api(tok, API + "?spaces=drive&pageSize=30&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime,isAppAuthorized)&q=" + encodeURIComponent(query + " and trashed=false")).then(function (r) { return r.json(); }).then(function (j) { return j.files || []; });
+  }
+  function mine(fs) { return fs.filter(function (f) { return f.isAppAuthorized !== false; })[0] || null; }
+  function read(tok, id) { return GAuth.api(tok, API + "/" + id + "?alt=media").then(function (r) { return r.json(); }); }
+  function create(tok, name, parent, body) {
+    var bd = "driveSyncBoundary" + Date.now(), meta = JSON.stringify({ name: name, parents: [parent], mimeType: "application/json" });
+    return GAuth.api(tok, UP + "?uploadType=multipart&fields=id", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd },
+      body: "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + body + "\r\n--" + bd + "--" });
+  }
+  function write(tok, id, body) { return GAuth.api(tok, UP + "/" + id + "?uploadType=media", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: body }); }
+  function putNamed(tok, folder, name, body) {
+    return list(tok, "name=" + q(name) + " and " + q(folder) + " in parents").then(function (fs) { var f = mine(fs); return f ? write(tok, f.id, body) : create(tok, name, folder, body); });
+  }
+  function folderId(tok, name) {
+    return list(tok, "name=" + q(name) + " and mimeType=" + q(FOLDER)).then(function (fs) {
+      var f = mine(fs); if (f) return f.id;
+      return GAuth.api(tok, API + "?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name, mimeType: FOLDER }) }).then(function (r) { return r.json(); }).then(function (j) { return j.id; });
+    });
+  }
+  /* 同じ名前のファイルをドライブ全体から全部読む(読めないもの・形が違うものは飛ばす) */
+  function readAll(tok, name, skipId) {
+    return list(tok, "name=" + q(name)).then(function (fs) {
+      return Promise.all(fs.filter(function (f) { return f.id !== skipId; }).map(function (f) { return read(tok, f.id).catch(function () { return null; }); }));
+    }).then(function (a) { return a.filter(Boolean); });
+  }
+  function sync(o) {
+    return tokens().then(function (t) {
+      var res = { merged: 0, others: 0, wrote: false, extra: {}, readOk: !!t.r }, fid = "", ownFile = null, old = null;
+      return folderId(t.w, o.folder).then(function (id) { fid = id; return list(t.w, "name=" + q(o.file) + " and " + q(fid) + " in parents"); })
+        .then(function (fs) { ownFile = mine(fs); return ownFile ? read(t.w, ownFile.id) : null; })
+        .then(function (remote) {
+          if (remote) { if (remote.app !== o.app) throw new Error("「" + o.file + "」の中身が、このアプリのものではありません"); old = remote; res.merged += o.apply(remote); }
+          return t.r ? readAll(t.r, o.file, ownFile && ownFile.id) : [];
+        })
+        .then(function (others) {
+          others.forEach(function (x) { if (x && x.app === o.app) { res.others++; res.merged += o.apply(x); } });
+          var next = o.data(), a = copy(next), b = copy(old); if (a) delete a.made; if (b) delete b.made;
+          if (old && str(a) === str(b)) return null;
+          res.wrote = true;
+          var body = JSON.stringify(next);
+          if (!ownFile) return create(t.w, o.file, fid, body);
+          return putNamed(t.w, fid, o.backup, JSON.stringify(old)).then(function () { return write(t.w, ownFile.id, body); });
+        })
+        .then(function () {
+          return Promise.all((o.extra || []).map(function (name) {
+            return readAll(t.r || t.w, name).then(function (a) {
+              a.sort(function (x, y) { return (Date.parse(y.updated) || 0) - (Date.parse(x.updated) || 0); });
+              if (a[0]) res.extra[name] = a[0];
+            }).catch(function () {});
+          }));
+        })
+        .then(function () { return res; });
+    });
+  }
+  return { sync: sync, stamps: stamps, snap: snap, track: track, merge: merge };
+})();
+</script>
+<!-- /part:DriveSync -->
+<!-- part:GCal v202612241813 needs:GAuth -->
+<script>
+/* GCal: Google カレンダーの読み取りと書き出しの部品(アプリを選ばない)。
+   GCal.events("YYYY-MM-DD") = Promise<[{time:"HH:MM"(終日は ""), title}]>(メインのカレンダー。読むだけ)
+   GCal.putDay({calId, name, date, app, items:[{title, hour(時刻なしは null), minutes}]}) = Promise<{calId, n}>
+     name のカレンダー(このアプリが作るもの)にその日の分を入れる。同じ日に前に入れた分は消してから入れ直す。ほかの予定には触らない
+   GCal.ready(書くか) = ボタンを押さずに許可が使えるか(アプリの中、または期限内の許可がある) */
+window.GCal = (function () {
+  var READ = "https://www.googleapis.com/auth/calendar.events.readonly", WRITE = "https://www.googleapis.com/auth/calendar.app.created";
+  var API = "https://www.googleapis.com/calendar/v3/calendars";
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function at(date, hour, min) { var a = date.split("-"); return new Date(+a[0], +a[1] - 1, +a[2], hour || 0, min || 0); }
+  function ymd(d) { return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+  function range(date) { return "timeMin=" + encodeURIComponent(at(date, 0).toISOString()) + "&timeMax=" + encodeURIComponent(at(date, 24).toISOString()) + "&singleEvents=true&maxResults=100"; }
+  function ev(calId) { return API + "/" + encodeURIComponent(calId) + "/events"; }
+  function off(e) { if (e && e.status === 403) e.message = "カレンダーが使えません(Google Cloud でカレンダーの API がオンか、許可したかを確認): " + e.message; throw e; }
+  function events(date) {
+    return GAuth.token([READ]).then(function (t) { return GAuth.api(t, ev("primary") + "?" + range(date) + "&orderBy=startTime"); })
+      .then(function (r) { return r.json(); }, off)
+      .then(function (j) {
+        return (j.items || []).filter(function (x) { return x.status !== "cancelled" && x.start; }).map(function (x) {
+          var time = ""; if (x.start.dateTime) { var d = new Date(x.start.dateTime); time = ymd(d) === date ? p2(d.getHours()) + ":" + p2(d.getMinutes()) : ""; }
+          return { time: time, title: x.summary || "(無題)" };
+        });
+      });
+  }
+  function body(date, it, app) {
+    var o = { summary: it.title, extendedProperties: { private: { app: app } } };
+    if (it.hour == null) { o.start = { date: date }; o.end = { date: ymd(at(date, 24)) }; o.transparency = "transparent"; }
+    else { var s = at(date, it.hour), e = new Date(s.getTime() + (it.minutes > 0 ? it.minutes : 60) * 60000); o.start = { dateTime: s.toISOString() }; o.end = { dateTime: e.toISOString() }; }
+    return o;
+  }
+  function send(t, url, method, obj) { return GAuth.api(t, url, { method: method, headers: { "Content-Type": "application/json" }, body: obj ? JSON.stringify(obj) : undefined }); }
+  function putDay(o) {
+    var t = "", calId = o.calId || "";
+    function make() { return send(t, API, "POST", { summary: o.name }).then(function (r) { return r.json(); }).then(function (j) { calId = j.id; }); }
+    return GAuth.token([WRITE]).then(function (tok) {
+      t = tok;
+      if (!calId) return make();
+      return GAuth.api(t, API + "/" + encodeURIComponent(calId)).catch(function (e) { if (e.status === 404 || e.status === 410) return make(); throw e; });
+    }).then(function () {
+      return GAuth.api(t, ev(calId) + "?" + range(o.date) + "&privateExtendedProperty=" + encodeURIComponent("app=" + o.app)).then(function (r) { return r.json(); });
+    }).then(function (j) {
+      var old = (j.items || []).filter(function (x) { var s = x.start || {}; return (s.date || ymd(new Date(s.dateTime))) === o.date; });
+      return old.reduce(function (p, x) { return p.then(function () { return send(t, ev(calId) + "/" + encodeURIComponent(x.id), "DELETE"); }); }, Promise.resolve());
+    }).then(function () {
+      return o.items.reduce(function (p, it) { return p.then(function () { return send(t, ev(calId), "POST", body(o.date, it, o.app)); }); }, Promise.resolve());
+    }).then(function () { return { calId: calId, n: o.items.length }; }, off);
+  }
+  function ready(write) { return GAuth.native() ? GAuth.ok() : !!GAuth.cached([write ? WRITE : READ]); }
+  return { events: events, putDay: putDay, ready: ready };
+})();
+</script>
+<!-- /part:GCal -->
 <script>
 (function () {
-  var VER = "202612241813";
+  var VER = "202612241821";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -560,6 +827,7 @@ window.FlowUI = (function () {
     return memStore || { ledger: [], sessions: {} };
   }
   function saveNow() {
+    if (syncSnap) syncSnap = DriveSync.track(syncView(), SYNC_NAMES, syncSnap);
     try {
       localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true;
       try { localStorage.setItem(DKEY, JSON.stringify(dailyExport())); } catch (e2) {}
@@ -685,11 +953,8 @@ window.FlowUI = (function () {
   var run = null, runTimer = null, audio = null, wake = null, MEDNID = 900;
   function mindMin(s) { var t = 0; ((s && s.mind) || []).forEach(function (x) { t += nz(x.min); }); return Math.round(t * 10) / 10; }
   function mindCfg() {
-    var c = S.mindset || (S.mindset = {});
-    if (!Array.isArray(c.br) || c.br.length !== 3) c.br = [4, 4, 4];
-    if (!nz(c.brmin)) c.brmin = 3;
-    if (!nz(c.med)) c.med = 10;
-    return c;
+    var m = S.mindset || {};
+    return { br: (Array.isArray(m.br) && m.br.length === 3 ? m.br : [4, 4, 4]).slice(), brmin: m.brmin === undefined ? 3 : m.brmin, med: m.med === undefined ? 10 : m.med };
   }
   function mmss(sec) { sec = Math.max(0, Math.ceil(sec)); return p2(Math.floor(sec / 60)) + ":" + p2(sec % 60); }
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
@@ -793,17 +1058,17 @@ window.FlowUI = (function () {
   $("view-mind").addEventListener("click", function (ev) {
     var t = ev.target.closest ? ev.target.closest("button") : null; if (!t) return;
     var c = mindCfg(), a = t.getAttribute("data-brp"), b = t.getAttribute("data-medp"), d = t.getAttribute("data-mnd");
-    if (a != null) c.br = BRPRE[+a].slice();
-    else if (b != null) c.med = +b;
+    if (a != null) S.mindset.br = BRPRE[+a].slice();
+    else if (b != null) S.mindset.med = +b;
     else if (d != null) { var s = S.sessions[dstr(new Date())]; if (!s || !s.mind || !window.confirm("この記録を消します。")) return; s.mind.splice(+d, 1); }
     else return;
     saveNow(); renderMind(); renderAnal();
   });
   $("view-mind").addEventListener("input", function (ev) {
     var t = ev.target, c = mindCfg(), k = t.getAttribute("data-br");
-    if (k != null) c.br[+k] = t.value === "" ? "" : +t.value;
-    else if (t.id === "brmin") c.brmin = t.value === "" ? "" : +t.value;
-    else if (t.id === "medmin") { c.med = t.value === "" ? "" : +t.value; if (!run) $("medt").textContent = mmss(nz(c.med) * 60); }
+    if (k != null) { c.br[+k] = t.value === "" ? "" : +t.value; S.mindset.br = c.br; }
+    else if (t.id === "brmin") S.mindset.brmin = t.value === "" ? "" : +t.value;
+    else if (t.id === "medmin") { S.mindset.med = t.value === "" ? "" : +t.value; if (!run) $("medt").textContent = mmss(nz(S.mindset.med) * 60); }
     else return;
     saveSoon();
   });
@@ -878,6 +1143,106 @@ window.FlowUI = (function () {
     ntfChanged();
   });
 
+  /* ---- Google ドライブとの同期(A の部品 DriveSync)。日ごとの記録は欄ごと、それ以外はまとまりごとに、新しく直した方が残る ---- */
+  var SYNC_NAMES = ["ledger", "menus", "week", "plan", "profile", "goal", "foods", "sets", "flows", "rec", "notify", "mindset", "gcalId"];
+  var syncSnap = null, syncBusy = false;
+  function syncView() {
+    var v = { days: S.sessions, mt: DriveSync.stamps(S) };
+    SYNC_NAMES.forEach(function (n) { v[n] = S[n]; });
+    return v;
+  }
+  /* 時刻の付いていない中身には、いちばん古い時刻(1)を付ける。空の端末で同期したときに取り込めるようにするため */
+  function syncInit() {
+    var mt = DriveSync.stamps(S), v = syncView(), now = DriveSync.snap(v, SYNC_NAMES);
+    Object.keys(now.d).forEach(function (k) { if (!mt.d[k]) mt.d[k] = 1; });
+    SYNC_NAMES.forEach(function (n) { var x = now.s[n]; if (!mt.s[n] && x !== "null" && x !== "[]" && x !== "{}" && x !== '""') mt.s[n] = 1; });
+    syncSnap = now;
+  }
+  function syncApply(remote) {
+    var v = syncView(), n = DriveSync.merge(v, remote, SYNC_NAMES);
+    if (!n) return 0;
+    SYNC_NAMES.forEach(function (k) { if (v[k] !== undefined) S[k] = v[k]; });
+    fixS();
+    Object.keys(S.sessions).forEach(function (d) { var s = S.sessions[d]; if (!s.food) s.food = []; if (!s.entries) s.entries = []; });
+    return n;
+  }
+  function syncData() {
+    var v = syncView(), o = { app: "body_make", ver: VER, made: Date.now(), days: v.days, mt: v.mt };
+    SYNC_NAMES.forEach(function (n) { o[n] = v[n]; });
+    return o;
+  }
+  function hasDummy() { return S.ledger.some(function (l) { return /^ダミー/.test(l.name || ""); }); }
+  function driveSync() {
+    if (syncBusy) return;
+    if (!GAuth.ok()) { say("dsmsg", "クライアント ID を入れてください", true); return; }
+    if (hasDummy() && !window.confirm("見本(ダミー)の記録も一緒に同期します。")) return;
+    saveNow(); syncBusy = true; say("dsmsg", "同期しています…", false);
+    DriveSync.sync({ folder: "body_make_sync", file: "body_make_data.json", backup: "body_make_data_前回.json", app: "body_make", data: syncData, apply: syncApply })
+      .then(function (r) {
+        syncSnap = DriveSync.snap(syncView(), SYNC_NAMES);
+        if (r.merged) { nutUpgrade(); saveNow(); render(); syncNotify(false); }
+        say("dsmsg", "同期しました" + (r.merged ? "(取り込み " + r.merged + " 件)" : ""), false);
+      })
+      .catch(function (e) { say("dsmsg", "同期できませんでした: " + ((e && e.message) || e), true); })
+      .then(function () { syncBusy = false; });
+  }
+
+  /* ---- Google カレンダー(A の部品 GCal)。読むのはメインのカレンダー、書くのはこのアプリが作る body_make のカレンダーだけ ---- */
+  var CKEY = "body_make_cal_v1", calRead = { date: "", list: null }, calBusy = false;
+  function calOn() { try { return localStorage.getItem(CKEY) === "1"; } catch (e) { return false; } }
+  function renderGoogle() {
+    var native = GAuth.native();
+    $("gidbox").style.display = native || GAuth.sharedId() ? "none" : "";
+    if (document.activeElement !== $("gid")) $("gid").value = GAuth.ownId();
+    $("calon").checked = calOn();
+  }
+  function renderCalBox() {
+    var show = calOn() && GAuth.ok();
+    $("calbox").style.display = show ? "" : "none";
+    if (!show) return;
+    var h = "";
+    if (calRead.date === cur && calRead.list) {
+      calRead.list.forEach(function (x) { h += '<div class="tg"><span>' + esc(x.time || "終日") + "</span><b>" + esc(x.title) + "</b></div>"; });
+      if (!calRead.list.length) h = '<div class="tg"><span>予定なし</span></div>';
+    }
+    $("callist").innerHTML = h;
+  }
+  /* 選んでいる日の計画を、終日の予定にする */
+  function calItems() {
+    var out = [], m = planMenu(cur), its = planItems(cur), b = planBox(cur);
+    if (its.length) out.push({ title: "トレ: " + (m && m.name ? m.name : its.join("、")), hour: null });
+    var fp = (b.fp || []).filter(function (x) { return x && x.t; });
+    if (fp.length) out.push({ title: "食事: " + fp.map(function (x) { return x.t; }).join("、"), hour: null });
+    var pt = String(b.pt || "").replace(/\s+/g, " ").replace(/^ | $/g, "");
+    if (pt) out.push({ title: "計画: " + pt, hour: null });
+    return out;
+  }
+  function calRun(p) {
+    if (calBusy) return;
+    calBusy = true; say("calmsg", "", false);
+    p().catch(function (e) { say("calmsg", (e && e.message) || "カレンダーを使えませんでした", true); }).then(function () { calBusy = false; });
+  }
+  $("calread").addEventListener("click", function () {
+    var d = cur;
+    calRun(function () { return GCal.events(d).then(function (l) { calRead = { date: d, list: l }; renderCalBox(); }); });
+  });
+  $("calput").addEventListener("click", function () {
+    var d = cur, items = calItems();
+    calRun(function () {
+      return GCal.putDay({ calId: S.gcalId || "", name: "body_make", date: d, app: "body_make", items: items }).then(function (r) {
+        S.gcalId = r.calId; saveNow();
+        say("calmsg", r.n ? md(d) + " の計画 " + r.n + " 件を書き出しました" : md(d) + " の計画はありません(前に書き出した分は消しました)", false);
+      });
+    });
+  });
+  $("dsync").addEventListener("click", driveSync);
+  $("gid").addEventListener("change", function () { GAuth.setClientId(this.value.replace(/\s/g, "")); });
+  $("calon").addEventListener("change", function () {
+    try { if (this.checked) localStorage.setItem(CKEY, "1"); else localStorage.removeItem(CKEY); } catch (e) {}
+    GAuth.preload();
+  });
+  GAuth.preload();
+
   S = load();
   nutLoad();
   function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.flows = FlowUI.fix(S.flows); S.rec = fixRec(S.rec); S.notify = fixNotify(S.notify); S.mindset = S.mindset && typeof S.mindset === "object" ? S.mindset : {}; }
@@ -895,6 +1260,7 @@ window.FlowUI = (function () {
   }
   fixS();
   nutUpgrade();
+  syncInit();
   var cur = dstr(new Date());
   var viewY = +cur.slice(0, 4), viewM = +cur.slice(5, 7);
   var tab = "home", calMode = "month", viewAnchor = cur, fatOpen = false;
@@ -1194,7 +1560,7 @@ window.FlowUI = (function () {
     try { d = JSON.parse(String(text).replace(/^\ufeff/, "")); } catch (e) { d = null; }
     if (!d || !Array.isArray(d.ledger) || !d.sessions || typeof d.sessions !== "object" || Array.isArray(d.sessions)) { say("msg2", "このファイルは読み込めません", true); return; }
     if (!window.confirm("今のデータを、このバックアップで置き換えます。")) { say("msg2", "取りやめました", false); return; }
-    S = d; fixS(); nutUpgrade(); saveNow(); render(); syncNotify(false); say("msg2", "バックアップを読み込みました", false);
+    syncSnap = null; S = d; fixS(); nutUpgrade(); syncInit(); saveNow(); render(); syncNotify(false); say("msg2", "バックアップを読み込みました", false);
   }
 
   /* ダミー(見本)。過去2回ぶんは今日の 7日前・3日前 */
@@ -1516,7 +1882,7 @@ window.FlowUI = (function () {
       var self = this; wipeTimer = setTimeout(function () { wipeArm = false; self.textContent = "全部消す"; }, 4000);
     } else {
       clearTimeout(wipeTimer); wipeArm = false; this.textContent = "全部消す";
-      S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [], flows: [], rec: [], notify: [], mindset: {} }; saveNow(); render(); say("setmsg", "全部消しました", false);
+      syncSnap = null; S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [], flows: [], rec: [], notify: [], mindset: {} }; syncInit(); saveNow(); render(); say("setmsg", "全部消しました", false);
     }
   });
   $("copy").addEventListener("click", function () {
@@ -1766,7 +2132,8 @@ window.FlowUI = (function () {
     Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (bt) { bt.className = bt.getAttribute("data-tab") === (t === "flow" ? "train" : t === "mind" ? "home" : t) ? "on" : ""; });
     if (t === "flow" && FL) FL.render();
     if (t === "mind") renderMind();
-    if (t === "set") renderNotify();
+    if (t === "set") { renderNotify(); renderGoogle(); }
+    if (t === "home") renderCalBox();
     $("daybar").style.display = (t === "train" || t === "food") ? "" : "none";
     $("fab").style.display = (t === "home" || t === "train" || t === "food") ? "" : "none";
     $("fabmenu").style.display = "none";
@@ -2014,6 +2381,7 @@ window.FlowUI = (function () {
     renderMet();
     $("fatpanel").style.display = fatOpen ? "" : "none";
     renderWeek();
+    renderCalBox();
   }
   function renderSetInfo() {
     var T = targets();
