@@ -10,16 +10,15 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>body_make 動く試作 版 202612161829</title>
+<title>body_make 動く試作 版 202612241813</title>
 <style>
-:root{--bg:#0f1419;--card:#18202a;--card2:#1f2a37;--line:#2b3748;--txt:#e8eef5;--sub:#92a3b8;--acc:#4cc9a0;--acc2:#3b82f6;--warn:#f5a524;--bad:#ef5b5b}
+:root{color-scheme:dark;--bg:#0f1419;--card:#18202a;--card2:#1f2a37;--line:#2b3748;--txt:#e8eef5;--sub:#92a3b8;--acc:#4cc9a0;--acc2:#3b82f6;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#000;color:var(--txt);font-family:-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif}
 #app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:40px}
-header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px 8px;border-bottom:1px solid var(--line)}
 header.top h1{font-size:18px;margin:0;display:flex;align-items:center;justify-content:space-between}
 header.top .ver{font-size:10px;color:var(--sub);font-weight:400}
-.banner{background:#12302a;color:#bfeede;font-size:11px;padding:5px 16px;line-height:1.4}
 main{padding:14px 16px}
 h2{font-size:15px;margin:20px 0 8px}
 h2:first-child{margin-top:0}
@@ -27,7 +26,7 @@ h2:first-child{margin-top:0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sub{color:var(--sub);font-size:12px;line-height:1.5}
 label.f{display:block;font-size:12px;color:var(--sub);margin:8px 0 3px}
-input[type=text],input[type=search],input[type=date],input[type=number],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 8px;font:inherit;font-size:15px}
+input[type=text],input[type=search],input[type=date],input[type=time],input[type=number],textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 8px;font:inherit;font-size:15px}
 textarea{resize:vertical;min-height:60px;font-size:12px}
 button{font:inherit;color:inherit;cursor:pointer}
 .btn{background:var(--acc);color:#052018;border:0;border-radius:12px;padding:12px 14px;font-weight:700;font-size:14px;width:100%}
@@ -153,12 +152,30 @@ input[type=checkbox]{width:22px;height:22px}
 .dummy{border-style:dashed;opacity:.7}
 .gb{height:10px;border-radius:5px;background:var(--bg);margin:2px 0 8px;overflow:hidden}
 .gb i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--sub) 0 4px,transparent 4px 8px)}
+.qrow{display:grid;grid-template-columns:48px 1fr 48px;gap:6px;margin-top:6px}
+.qrow button{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--txt);font-size:18px}
+.qrow input{text-align:center}
+.mg{border-top:1px solid var(--line);padding:8px 0 2px}
+.mg:first-child{border-top:0;padding-top:0}
+.mg .dots{color:var(--acc);letter-spacing:1px}
+.orb{position:relative;height:200px;display:flex;align-items:center;justify-content:center;margin:8px 0}
+.orb i{position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(76,201,160,.22);border:2px solid var(--acc);transform:scale(.45);transition-property:transform;transition-timing-function:ease-in-out}
+.orb b{position:relative;font-size:28px}
+.bigt{font-size:44px;font-weight:700;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.ntf{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.ntf:first-child{border-top:0;padding-top:0;margin-top:0}
+.ntf .top3{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}
+.ntf .top3 select{grid-column:1/-1}
+.ml label{display:block;font-size:10px;color:var(--sub);margin:0 0 2px 2px}
+.ml input{min-width:0}
+.wds{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+.wds button{background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--sub);padding:6px 0;font-size:12px}
+.wds button.on{background:var(--acc2);border-color:var(--acc2);color:#fff}
 </style>
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612161829</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
-<div class="banner">保存はこの端末の中だけ。こまめにバックアップを。</div>
+<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612241813</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="daybar" id="daybar" style="display:none">
   <button class="btn ghost sm" id="dprev">‹</button>
   <input type="date" id="date">
@@ -193,6 +210,7 @@ input[type=checkbox]{width:22px;height:22px}
     </div>
   </div>
   <div class="next" id="nextmove"></div>
+  <button class="btn ghost" data-tab="mind" id="mindgo" style="margin-top:10px">呼吸・瞑想</button>
 </section>
 
 <section class="view" id="view-train">
@@ -235,6 +253,7 @@ input[type=checkbox]{width:22px;height:22px}
 
 <section class="view" id="view-food">
   <div class="card" id="foodtop"></div>
+  <div class="card" id="mealscore" style="display:none"></div>
   <div class="card">
     <div class="fl2" id="setrow" style="display:none;margin:0 0 10px"><select id="setsel"></select><button class="btn ghost sm" id="useset" style="padding:9px 12px">セットを入れる</button></div>
     <div class="nsr" id="nsm" style="display:none"><input type="search" id="nsq_m" placeholder="成分表から探す"><div id="nsr_m"></div></div>
@@ -271,6 +290,8 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="card" id="an-vol"></div>
   <h2>疲労</h2>
   <div class="card" id="an-fat"></div>
+  <h2>呼吸・瞑想</h2>
+  <div class="card" id="an-mind"></div>
   <h2>成長予測(参考・ダミー)</h2>
   <div class="card dummy" id="an-grow"></div>
   <h2>CSV を取り込む</h2>
@@ -282,12 +303,42 @@ input[type=checkbox]{width:22px;height:22px}
   </div>
 </section>
 
+<section class="view" id="view-mind">
+  <button class="btn ghost sm" data-tab="home" style="margin-bottom:10px">‹ ホーム</button>
+  <h2>呼吸</h2>
+  <div class="card">
+    <div class="seg" id="brpre"></div>
+    <div class="grid3" style="grid-template-columns:repeat(4,1fr)">
+      <div><label class="f" for="br0">吸う 秒</label><input type="number" inputmode="numeric" id="br0" data-br="0"></div>
+      <div><label class="f" for="br1">止める 秒</label><input type="number" inputmode="numeric" id="br1" data-br="1"></div>
+      <div><label class="f" for="br2">吐く 秒</label><input type="number" inputmode="numeric" id="br2" data-br="2"></div>
+      <div><label class="f" for="brmin">長さ 分</label><input type="number" inputmode="numeric" id="brmin"></div>
+    </div>
+    <div class="orb"><i id="orb"></i><b id="orbtxt"></b></div>
+    <button class="btn" id="brgo">始める</button>
+  </div>
+  <h2>瞑想</h2>
+  <div class="card">
+    <div class="seg" id="medpre"></div>
+    <label class="f" for="medmin">長さ 分</label><input type="number" inputmode="numeric" id="medmin">
+    <div class="bigt" id="medt"></div>
+    <button class="btn" id="medgo">始める</button>
+  </div>
+  <div class="card" id="mindlog" style="display:none"></div>
+</section>
+
 <section class="view" id="view-flow">
   <button class="btn ghost sm" data-tab="train" style="margin-bottom:10px">‹ トレ</button>
   <div id="flowbox"></div>
 </section>
 
 <section class="view" id="view-set">
+  <h2>通知</h2>
+  <div class="card">
+    <div id="ntf"></div>
+    <button class="btn ghost sm" id="ntfadd" style="width:100%;margin-top:8px">通知を足す</button>
+    <div class="msg" id="ntfmsg"></div>
+  </div>
   <h2>プロフィール</h2>
   <div class="card">
     <div class="grid3">
@@ -485,7 +536,7 @@ window.FlowUI = (function () {
 </script>
 <script>
 (function () {
-  var VER = "202612161829";
+  var VER = "202612241813";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -520,9 +571,316 @@ window.FlowUI = (function () {
   }
   function saveSoon() { if (saveTimer) clearTimeout(saveTimer); saveTimer = setTimeout(function () { saveNow(); refreshPreview(); renderCal(); renderHome(); renderFood(); renderSetInfo(); renderAnal(); }, 400); }
 
+  /* ---- アプリ版(Android)かどうかと、アプリだけの部品 ---- */
+  function isNative() { var C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); }
+  function plugin(n) { var C = window.Capacitor; return isNative() && C.Plugins ? C.Plugins[n] : null; }
+  function nativeSave(name, text) {
+    var FS = plugin("Filesystem"), SH = plugin("Share");
+    if (!FS || !SH) { say("msg2", "書き出せませんでした", true); return; }
+    FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" })
+      .then(function (r) { return SH.share({ title: name, files: [r.uri] }); })
+      .catch(function (e) { if (!/cancel/i.test(String((e && e.message) || e))) say("msg2", "書き出せませんでした", true); });
+  }
+
+  /* ---- 腹持ちと血糖値の概算: 食べた時刻が近いもの(60分以内)をまとめて数字にする ----
+     腹持ち 100点 = たんぱく質 30g で 30点 + 脂質 20g で 20点 + 食物繊維 4g で 20点 + 固形物 300g で 30点(それぞれ上限まで)。
+     液体・粉のものは、たんぱく質・脂質・食物繊維を半分に数え、固形物に入れない。
+     血糖 = GL(GI × 食物繊維を除く炭水化物 g ÷ 100)の合計。10以下=低め、11〜19=中くらい、20以上=高め。
+     GI は台帳の 低=45・中=62・高=80(食品データに gi の列があれば数字)。分からないものがあれば「不明」(ごく少ない炭水化物なら「低め」)。 */
+  var SAT = { win: 60, p: 30, fa: 20, fib: 4, w: 300, wp: 30, wfa: 20, wfib: 20, ww: 30, liq: 0.5 };
+  var LIQ_RE = /(ジュース|飲料|ドリンク|牛乳|豆乳|ミルク|スムージー|シェイク|コーヒー|紅茶|せん茶|緑茶|麦茶|ほうじ茶|ウーロン茶|ビール|ワイン|清酒|焼酎|ウイスキー|みそ汁|味噌汁|スープ)/;
+  var SOLID_RE = /(ゼリー|寒天|チョコ|ケーキ|クッキー|アイス|キャラメル|パン|グミ|シュガー|クリームスープ.*粉末|カレー)/;
+  var PWD_RE = /(プロテイン|粉末状|粉乳|ホエイ)/;
+  var GIREP = { "低": 45, "中": 62, "高": 80 };
+  function nowHm() { var d = new Date(); return p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+  function stampTm(m) { if (cur === dstr(new Date()) && !m.tm) m.tm = nowHm(); return m; }
+  function num0(v) { return v === "" || v == null || isNaN(+v) ? null : Math.max(0, +v); }
+  function formOf(f, name) {
+    if (f && f.form) return f.form;
+    var n = String(name || "").replace(/＜[^＞]*＞|<[^>]*>|（[^）]*）|\([^)]*\)/g, "");
+    if (PWD_RE.test(n)) return "粉";
+    return LIQ_RE.test(n) && !SOLID_RE.test(n) ? "液体" : "固形";
+  }
+  function unitG(f) {
+    if (!f) return null;
+    if (nz(f.ug)) return nz(f.ug);
+    var u = String(f.u || ""); if (u.normalize) u = u.normalize("NFKC");
+    var m = /([0-9]+(?:\.[0-9]+)?)\s*(g|グラム|ml)/i.exec(u);
+    return m ? +m[1] : null;
+  }
+  function giOf(f) { if (!f) return null; if (GIREP[f.gi]) return GIREP[f.gi]; return f.src && nz(f.src.gi) ? nz(f.src.gi) : null; }
+  function mealNut(m) {
+    var f = foodFind(m.t), q = nz(m.q) || 1;
+    function pick(own, key) { var v = num0(own); if (v != null) return v; v = f ? num0(f[key]) : null; return v == null ? null : v * q; }
+    var g = unitG(f);
+    return { p: pick(m.g, "p"), fa: pick(m.fa, "fa"), cb: pick(m.cb, "cb"), fib: pick(m.fb, "fib"), w: (g == null ? 100 : g) * q, form: formOf(f, m.t), gi: giOf(f) };
+  }
+  function scoreMeals(items) {
+    var P = 0, F = 0, B = 0, W = 0, gl = 0, ua = 0, unk = false, miss = 0;
+    items.forEach(function (m) {
+      var n = mealNut(m), k = n.form === "固形" ? 1 : SAT.liq;
+      if (n.p == null && n.fa == null && n.cb == null) miss++;
+      P += (n.p || 0) * k; F += (n.fa || 0) * k; B += (n.fib || 0) * k;
+      if (n.form === "固形") W += n.w;
+      if (n.cb == null) unk = true;
+      else {
+        var av = Math.max(0, n.cb - (n.fib || 0));
+        if (av > 1) { if (n.gi == null) ua += av; else gl += n.gi * av / 100; }
+      }
+    });
+    var score = Math.round(SAT.wp * Math.min(1, P / SAT.p) + SAT.wfa * Math.min(1, F / SAT.fa) + SAT.wfib * Math.min(1, B / SAT.fib) + SAT.ww * Math.min(1, W / SAT.w));
+    var level = score >= 80 ? 5 : score >= 60 ? 4 : score >= 40 ? 3 : score >= 20 ? 2 : 1;
+    /* GI の分からない炭水化物は、GI が最大の 100 でも GL はその g 数まで。それを足しても 10 以下なら「低め」と言える */
+    var g = Math.round(gl), top = Math.round(gl + ua), sugar;
+    if (g >= 20) sugar = "血糖 高め(GL " + g + (unk || ua ? "以上" : "") + ")";
+    else if (!unk && !ua) sugar = "血糖 " + (g > 10 ? "中くらい" : "低め") + "(GL " + g + ")";
+    else if (!unk && top <= 10) sugar = "血糖 低め(GL " + top + "以下)";
+    else sugar = "血糖 不明";
+    return { score: score, level: level, sugar: sugar, miss: miss };
+  }
+  function mealGroups(list) {
+    var a = [];
+    (list || []).forEach(function (m) {
+      if (!m || !/^\d{1,2}:\d{2}/.test(m.tm || "")) return;
+      if (!String(m.t || "").replace(/\s/g, "") && !(nz(m.k) || nz(m.g) || nz(m.fa) || nz(m.cb))) return;
+      var x = m.tm.split(":"); a.push({ at: +x[0] * 60 + +x[1], m: m });
+    });
+    a.sort(function (x, y) { return x.at - y.at; });
+    var out = [], g = null;
+    a.forEach(function (x) { if (!g || x.at - g.at > SAT.win) { g = { at: x.at, tm: x.m.tm, items: [] }; out.push(g); } g.items.push(x.m); });
+    return out.map(function (gr) { var r = scoreMeals(gr.items); r.tm = gr.tm; r.names = gr.items.map(function (m) { return m.t; }).filter(Boolean); return r; });
+  }
+  function renderMealScore() {
+    var s = S.sessions[cur], h = "";
+    mealGroups(s && s.food).forEach(function (g) {
+      h += '<div class="mg"><div class="tg"><span>' + esc(g.tm) + '〜 腹持ち</span><b><span class="dots">' + "●●●●●".slice(0, g.level) + "○○○○○".slice(0, 5 - g.level) + "</span> " + g.score + "点</b></div>" +
+        '<div class="tg"><span></span><b>' + esc(g.sugar) + (g.miss ? "・数字なし " + g.miss + "品" : "") + "</b></div>" +
+        (g.names.length ? '<div class="fi">' + esc(g.names.join("、")) + "</div>" : "") + "</div>";
+    });
+    $("mealscore").innerHTML = h; $("mealscore").style.display = h ? "" : "none";
+  }
+  function nutUpgrade() {
+    if (!NUT) return;
+    var by = {}; NUT.items.forEach(function (r) { by[r[0]] = r; });
+    S.foods.forEach(function (f) { if (f.src && f.src.fib === undefined && by[f.src.no]) { f.src.fib = by[f.src.no][7]; nutCalc(f); } });
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-qm]") : null; if (!b) return;
+    var a = b.getAttribute("data-qm").split(","), i = +a[0], m = sess(true).food[i]; if (!m) return;
+    var q = nz(m.q) || 1, d = +a[1];
+    q = d < 0 ? Math.max(0.5, Math.ceil(q * 2 - 1) / 2) : Math.floor(q * 2 + 1) / 2;
+    m.q = q;
+    var e = document.querySelector('[data-fq="' + i + '"]'); if (e) e.value = q;
+    applyUnit(m, i, true); saveSoon();
+  });
+  document.addEventListener("input", function (ev) {
+    var t = ev.target; if (!t || !t.getAttribute) return;
+    var i = t.getAttribute("data-ftm"), j = t.getAttribute("data-ffb");
+    if (i != null) { var m = sess(true).food[+i]; if (m) { m.tm = t.value; saveSoon(); } }
+    else if (j != null) { var m2 = sess(true).food[+j]; if (m2) { m2.fb = t.value; saveSoon(); } }
+  });
+
+  /* ---- 呼吸ガイドと瞑想タイマー。やった分数は、その日の記録 mind[{tm,kind,min}] に残す ---- */
+  var BRPRE = [[4, 4, 4], [4, 7, 8], [4, 0, 6], [5, 0, 5]], MEDPRE = [3, 5, 10, 15, 20];
+  var run = null, runTimer = null, audio = null, wake = null, MEDNID = 900;
+  function mindMin(s) { var t = 0; ((s && s.mind) || []).forEach(function (x) { t += nz(x.min); }); return Math.round(t * 10) / 10; }
+  function mindCfg() {
+    var c = S.mindset || (S.mindset = {});
+    if (!Array.isArray(c.br) || c.br.length !== 3) c.br = [4, 4, 4];
+    if (!nz(c.brmin)) c.brmin = 3;
+    if (!nz(c.med)) c.med = 10;
+    return c;
+  }
+  function mmss(sec) { sec = Math.max(0, Math.ceil(sec)); return p2(Math.floor(sec / 60)) + ":" + p2(sec % 60); }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  function soundReady() { try { if (!audio) { var A = window.AudioContext || window.webkitAudioContext; if (A) audio = new A(); } if (audio && audio.state === "suspended") audio.resume(); } catch (e) {} }
+  function chime() {
+    if (!audio) return;
+    try {
+      [0, 0.7, 1.4].forEach(function (d) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+        o.frequency.value = 660; o.connect(g); g.connect(audio.destination);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+        o.start(t); o.stop(t + 0.62);
+      });
+    } catch (e) {}
+  }
+  function keepAwake(on) {
+    try {
+      if (on && navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { wake = l; }).catch(function () {});
+      else if (!on && wake) { wake.release(); wake = null; }
+    } catch (e) {}
+  }
+  function endNotice(sec) {
+    var LN = plugin("LocalNotifications"); if (!LN) return;
+    if (!sec) { LN.cancel({ notifications: [{ id: MEDNID }] }).catch(function () {}); return; }
+    LN.requestPermissions().then(function () {
+      if (!run || run.kind !== "瞑想") return;
+      return LN.schedule({ notifications: [{ id: MEDNID, title: "body_make", body: "瞑想の終わりです", schedule: { at: new Date(run.start + sec * 1000), allowWhileIdle: true } }] });
+    }).catch(function () {});
+  }
+  function startRun(kind) {
+    var c = mindCfg(), total, br = null;
+    if (kind === "呼吸") {
+      br = c.br.map(function (x) { return Math.max(0, Math.min(30, Math.round(+x || 0))); });
+      var cyc = br[0] + br[1] + br[2];
+      if (!br[0] || !br[2]) return;
+      total = Math.ceil(Math.min(60, nz(c.brmin)) * 60 / cyc) * cyc;
+    } else total = Math.round(Math.min(180, nz(c.med)) * 60);
+    soundReady();
+    run = { kind: kind, start: Date.now(), total: total, br: br, phase: -1, day: dstr(new Date()), tm: nowHm() };
+    keepAwake(true);
+    if (kind === "瞑想") endNotice(total);
+    runTimer = setInterval(tickRun, 200);
+    tickRun(); renderMind();
+  }
+  function stopRun(finished) {
+    if (!run) return;
+    var r = run, sec = Math.min(r.total, (Date.now() - r.start) / 1000);
+    run = null; clearInterval(runTimer); runTimer = null; keepAwake(false);
+    if (r.kind === "瞑想" && !finished) endNotice(0);
+    if (finished) { buzz([400, 150, 400, 150, 400]); chime(); }
+    if (finished || sec >= 20) {
+      var s = S.sessions[r.day] || (S.sessions[r.day] = { menu: "", fatigue: 0, sleep: "", rhr: "", hrv: "", entries: [], food: [] });
+      (s.mind || (s.mind = [])).push({ tm: r.tm, kind: r.kind, min: Math.max(0.1, Math.round(sec / 6) / 10) });
+      saveNow();
+    }
+    renderMind(); renderHome(); renderAnal();
+  }
+  function tickRun() {
+    if (!run) return;
+    var el = (Date.now() - run.start) / 1000;
+    if (el >= run.total) { stopRun(true); return; }
+    if (run.kind === "瞑想") { $("medt").textContent = mmss(run.total - el); return; }
+    var br = run.br, cyc = br[0] + br[1] + br[2], pos = el % cyc, ph = pos < br[0] ? 0 : pos < br[0] + br[1] ? 1 : 2;
+    var left = ph === 0 ? br[0] - pos : ph === 1 ? br[0] + br[1] - pos : cyc - pos;
+    if (ph !== run.phase) {
+      run.phase = ph;
+      buzz(ph === 0 ? [120] : ph === 1 ? [40, 80, 40] : [320]);
+      var orb = $("orb");
+      if (ph !== 1) { orb.style.transitionDuration = br[ph] + "s"; orb.style.transform = "scale(" + (ph === 0 ? 1 : 0.45) + ")"; }
+    }
+    $("orbtxt").textContent = ["吸う", "止める", "吐く"][ph] + " " + Math.ceil(left);
+  }
+  function renderMind() {
+    var c = mindCfg(), br = run && run.kind === "呼吸", med = run && run.kind === "瞑想";
+    $("brpre").innerHTML = BRPRE.map(function (p, k) { return '<button data-brp="' + k + '"' + (p.join() === c.br.map(Number).join() ? ' class="on"' : "") + ">" + p.join("-") + "</button>"; }).join("");
+    $("medpre").innerHTML = MEDPRE.map(function (n) { return '<button data-medp="' + n + '"' + (+c.med === n ? ' class="on"' : "") + ">" + n + "分</button>"; }).join("");
+    [0, 1, 2].forEach(function (k) { if (document.activeElement !== $("br" + k)) $("br" + k).value = c.br[k]; });
+    if (document.activeElement !== $("brmin")) $("brmin").value = c.brmin;
+    if (document.activeElement !== $("medmin")) $("medmin").value = c.med;
+    $("brgo").textContent = br ? "やめる" : "始める"; $("brgo").disabled = !!med;
+    $("medgo").textContent = med ? "やめる" : "始める"; $("medgo").disabled = !!br;
+    if (!br) { $("orbtxt").textContent = ""; $("orb").style.transitionDuration = ".3s"; $("orb").style.transform = "scale(.45)"; }
+    if (!med) $("medt").textContent = mmss(nz(c.med) * 60);
+    var day = dstr(new Date()), list = (S.sessions[day] && S.sessions[day].mind) || [], h = "";
+    list.forEach(function (x, i) { h += '<div class="tg"><span>' + esc(x.tm) + " " + esc(x.kind) + '</span><b>' + x.min + ' 分 <button class="btn ghost sm" data-mnd="' + i + '" style="margin-left:8px">消す</button></b></div>'; });
+    $("mindlog").innerHTML = h ? '<div class="tg"><span>今日の合計</span><b>' + mindMin(S.sessions[day]) + " 分</b></div>" + h : "";
+    $("mindlog").style.display = h ? "" : "none";
+    mindBtn();
+  }
+  function mindBtn() { var m = mindMin(S.sessions[cur]); $("mindgo").textContent = "呼吸・瞑想" + (m ? "(" + m + " 分)" : ""); }
+  function renderAnalMind(ds) {
+    var W = 300, H = 56, n = ds.length, bw = W / n, total = 0, days = 0, mx = 0;
+    var v = ds.map(function (d) { var m = mindMin(S.sessions[d]); total += m; if (m) days++; if (m > mx) mx = m; return m; });
+    var h = '<svg viewBox="0 0 300 56" class="ch">';
+    v.forEach(function (m, k) { if (!m) return; var bh = Math.max(3, 52 * m / mx); h += '<rect class="c-ok" x="' + (k * bw + 1).toFixed(1) + '" y="' + (H - bh).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2"/>'; });
+    $("an-mind").innerHTML = '<div class="tg"><span>合計 / やった日</span><b>' + Math.round(total * 10) / 10 + " 分 / " + days + " 日</b></div>" + h + "</svg>";
+    mindBtn();
+  }
+  $("brgo").addEventListener("click", function () { if (run) stopRun(false); else startRun("呼吸"); });
+  $("medgo").addEventListener("click", function () { if (run) stopRun(false); else startRun("瞑想"); });
+  $("view-mind").addEventListener("click", function (ev) {
+    var t = ev.target.closest ? ev.target.closest("button") : null; if (!t) return;
+    var c = mindCfg(), a = t.getAttribute("data-brp"), b = t.getAttribute("data-medp"), d = t.getAttribute("data-mnd");
+    if (a != null) c.br = BRPRE[+a].slice();
+    else if (b != null) c.med = +b;
+    else if (d != null) { var s = S.sessions[dstr(new Date())]; if (!s || !s.mind || !window.confirm("この記録を消します。")) return; s.mind.splice(+d, 1); }
+    else return;
+    saveNow(); renderMind(); renderAnal();
+  });
+  $("view-mind").addEventListener("input", function (ev) {
+    var t = ev.target, c = mindCfg(), k = t.getAttribute("data-br");
+    if (k != null) c.br[+k] = t.value === "" ? "" : +t.value;
+    else if (t.id === "brmin") c.brmin = t.value === "" ? "" : +t.value;
+    else if (t.id === "medmin") { c.med = t.value === "" ? "" : +t.value; if (!run) $("medt").textContent = mmss(nz(c.med) * 60); }
+    else return;
+    saveSoon();
+  });
+
+  /* ---- 通知: 決めた時刻に知らせる。S.notify[{id,kind,time:"HH:MM",days:[0〜6],on}]。届くのはアプリ版(Android) ---- */
+  var NKINDS = ["食事", "トレーニング", "マインドフルネス"], NBASE = 1000, ntfTimer = null;
+  function fixNotify(a) {
+    var seen = {};
+    return (Array.isArray(a) ? a : []).filter(function (x) { return x && typeof x === "object"; }).map(function (x, i) {
+      var id = parseInt(x.id, 10) || i + 1; while (seen[id]) id++; seen[id] = 1;
+      return { id: id, kind: NKINDS.indexOf(x.kind) >= 0 ? x.kind : NKINDS[0], time: /^\d{2}:\d{2}$/.test(x.time || "") ? x.time : "12:00",
+        days: (Array.isArray(x.days) ? x.days : [0, 1, 2, 3, 4, 5, 6]).map(Number).filter(function (w, k, all) { return w >= 0 && w <= 6 && all.indexOf(w) === k; }).sort(), on: x.on !== false };
+    });
+  }
+  function renderNotify() {
+    var h = "";
+    (S.notify || []).forEach(function (n, i) {
+      h += '<div class="ntf"><div class="top3"><select data-nk="' + i + '" aria-label="知らせる内容">' + NKINDS.map(function (k) { return "<option" + (n.kind === k ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select>" +
+        '<input type="time" data-nt="' + i + '" value="' + esc(n.time) + '" aria-label="時刻">' +
+        '<button class="pbtn' + (n.on ? " on" : "") + '" data-non="' + i + '">' + (n.on ? "入" : "切") + "</button>" +
+        '<button class="btn ghost sm" data-ndel="' + i + '">消す</button></div><div class="wds">' +
+        WD.map(function (w, k) { return '<button data-nd="' + i + "," + k + '"' + (n.days.indexOf(k) >= 0 ? ' class="on"' : "") + ">" + w + "</button>"; }).join("") + "</div></div>";
+    });
+    $("ntf").innerHTML = h;
+  }
+  function notifyList() {
+    var list = [];
+    (S.notify || []).forEach(function (n) {
+      if (!n.on || !n.days.length) return;
+      var hm = n.time.split(":"), every = n.days.length === 7;
+      (every ? [7] : n.days).forEach(function (w) {
+        var on = { hour: +hm[0], minute: +hm[1] }; if (!every) on.weekday = w + 1;
+        list.push({ id: NBASE + n.id * 10 + w, title: "body_make", body: n.kind + "の時間です", schedule: { on: on, allowWhileIdle: true } });
+      });
+    });
+    return list;
+  }
+  function syncNotify(ask) {
+    var LN = plugin("LocalNotifications");
+    if (!LN) { if (ask) say("ntfmsg", "保存しました。通知が届くのはアプリ版です", false); return; }
+    LN.getPending().then(function (r) {
+      var old = ((r && r.notifications) || []).filter(function (x) { return x.id >= NBASE; }).map(function (x) { return { id: x.id }; });
+      return old.length ? LN.cancel({ notifications: old }) : null;
+    }).then(function () {
+      var list = notifyList();
+      if (!list.length) { if (ask) say("ntfmsg", "", false); return; }
+      return (ask ? LN.requestPermissions() : LN.checkPermissions()).then(function (p) {
+        if (!p || p.display !== "granted") { if (ask) say("ntfmsg", "通知が許可されていません(スマホの設定で許可してください)", true); return; }
+        return LN.schedule({ notifications: list }).then(function () { if (ask) say("ntfmsg", "通知を設定しました", false); });
+      });
+    }).catch(function () { say("ntfmsg", "通知を設定できませんでした", true); });
+  }
+  function ntfChanged() { saveNow(); if (ntfTimer) clearTimeout(ntfTimer); ntfTimer = setTimeout(function () { syncNotify(true); }, 700); }
+  $("ntfadd").addEventListener("click", function () {
+    var id = 1; (S.notify || []).forEach(function (n) { if (n.id >= id) id = n.id + 1; });
+    S.notify.push({ id: id, kind: NKINDS[0], time: "12:00", days: [0, 1, 2, 3, 4, 5, 6], on: true }); renderNotify(); ntfChanged();
+  });
+  $("ntf").addEventListener("click", function (ev) {
+    var t = ev.target.closest ? ev.target.closest("button") : null; if (!t) return;
+    var on = t.getAttribute("data-non"), del = t.getAttribute("data-ndel"), wd = t.getAttribute("data-nd");
+    if (on != null) S.notify[+on].on = !S.notify[+on].on;
+    else if (del != null) { if (!window.confirm("この通知を消します。")) return; S.notify.splice(+del, 1); }
+    else if (wd != null) { var a = wd.split(","), n = S.notify[+a[0]], w = +a[1], k = n.days.indexOf(w); if (k >= 0) n.days.splice(k, 1); else n.days.push(w); n.days.sort(); }
+    else return;
+    renderNotify(); ntfChanged();
+  });
+  $("ntf").addEventListener("input", function (ev) {
+    var t = ev.target, k = t.getAttribute("data-nk"), tm = t.getAttribute("data-nt");
+    if (k != null) S.notify[+k].kind = t.value;
+    else if (tm != null) { if (!t.value) return; S.notify[+tm].time = t.value; }
+    else return;
+    ntfChanged();
+  });
+
   S = load();
   nutLoad();
-  function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.flows = FlowUI.fix(S.flows); S.rec = fixRec(S.rec); }
+  function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.flows = FlowUI.fix(S.flows); S.rec = fixRec(S.rec); S.notify = fixNotify(S.notify); S.mindset = S.mindset && typeof S.mindset === "object" ? S.mindset : {}; }
   var DRE = /^\d{4}-\d{2}-\d{2}$/;
   function fixRec(list) {
     if (!Array.isArray(list)) return [];
@@ -536,6 +894,7 @@ window.FlowUI = (function () {
     });
   }
   fixS();
+  nutUpgrade();
   var cur = dstr(new Date());
   var viewY = +cur.slice(0, 4), viewM = +cur.slice(5, 7);
   var tab = "home", calMode = "month", viewAnchor = cur, fatOpen = false;
@@ -726,8 +1085,9 @@ window.FlowUI = (function () {
         '<button class="pbtn' + (m.p ? " on" : "") + '" data-fp="' + i + '">たんぱく質</button>' +
         '<button class="btn ghost sm" data-fdel="' + i + '" style="padding:9px 8px">消す</button></div>' +
         '<div class="fi" data-fi="' + i + '">' + esc(foodInfo(foodFind(m.t))) + "</div>" +
-        '<div class="kg3"><input type="number" inputmode="numeric" data-fk="' + i + '" value="' + esc(m.k) + '" placeholder="kcal"><input type="number" inputmode="decimal" data-fg="' + i + '" value="' + esc(m.g) + '" placeholder="たんぱく質 g"><input type="number" inputmode="decimal" step="any" data-fq="' + i + '" value="' + esc(m.q) + '" placeholder="量"></div>' +
-        '<div class="kg"><input type="number" inputmode="decimal" step="any" data-fa="' + i + '" value="' + esc(m.fa) + '" placeholder="脂質 g"><input type="number" inputmode="decimal" step="any" data-cb="' + i + '" value="' + esc(m.cb) + '" placeholder="炭水化物 g"></div><div class="seg">';
+        '<div class="qrow"><button data-qm="' + i + ',-1" aria-label="量を減らす">−</button><input type="number" inputmode="decimal" step="any" data-fq="' + i + '" value="' + esc(m.q) + '" placeholder="量 ×1"><button data-qm="' + i + ',1" aria-label="量を増やす">＋</button></div>' +
+        '<div class="kg3 ml"><div><label>kcal</label><input type="number" inputmode="numeric" data-fk="' + i + '" value="' + esc(m.k) + '"></div><div><label>たんぱく質 g</label><input type="number" inputmode="decimal" data-fg="' + i + '" value="' + esc(m.g) + '"></div><div><label>脂質 g</label><input type="number" inputmode="decimal" step="any" data-fa="' + i + '" value="' + esc(m.fa) + '"></div></div>' +
+        '<div class="kg3 ml"><div><label>炭水化物 g</label><input type="number" inputmode="decimal" step="any" data-cb="' + i + '" value="' + esc(m.cb) + '"></div><div><label>食物繊維 g</label><input type="number" inputmode="decimal" step="any" data-ffb="' + i + '" value="' + esc(m.fb) + '"></div><div><label>食べた時刻</label><input type="time" data-ftm="' + i + '" value="' + esc(m.tm) + '"></div></div><div class="seg">';
       ["少なめ", "ふつう", "食べ過ぎ"].forEach(function (lb, k) { mhh += '<button data-fo="' + i + "," + (k + 1) + '"' + (m.o === k + 1 ? ' class="on"' : "") + ">" + lb + "</button>"; });
       mhh += "</div></div>";
     });
@@ -820,6 +1180,7 @@ window.FlowUI = (function () {
   function refreshPreview() { $("preview").value = toTSV(rowsFor(dateList())); }
 
   function download(name, text, mime) {
+    if (isNative()) { nativeSave(name, mime ? text : "\ufeff" + text); return; }
     var blob = new Blob([mime ? text : "\ufeff" + text], { type: mime || "text/csv;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = name;
@@ -833,7 +1194,7 @@ window.FlowUI = (function () {
     try { d = JSON.parse(String(text).replace(/^\ufeff/, "")); } catch (e) { d = null; }
     if (!d || !Array.isArray(d.ledger) || !d.sessions || typeof d.sessions !== "object" || Array.isArray(d.sessions)) { say("msg2", "このファイルは読み込めません", true); return; }
     if (!window.confirm("今のデータを、このバックアップで置き換えます。")) { say("msg2", "取りやめました", false); return; }
-    S = d; fixS(); saveNow(); render(); say("msg2", "バックアップを読み込みました", false);
+    S = d; fixS(); nutUpgrade(); saveNow(); render(); syncNotify(false); say("msg2", "バックアップを読み込みました", false);
   }
 
   /* ダミー(見本)。過去2回ぶんは今日の 7日前・3日前 */
@@ -945,7 +1306,7 @@ window.FlowUI = (function () {
         var ff = t.getAttribute("data-ff"); fo[ff] = ff === "sat" ? (t.value === "" ? "" : +t.value) : t.value;
         if (ff === "ug") {
           nutCalc(fo);
-          ["u", "k", "p", "fa", "cb"].forEach(function (x) { var e = document.querySelector('[data-fd="' + t.getAttribute("data-fd") + '"][data-ff="' + x + '"]'); if (e) e.value = fo[x]; });
+          ["u", "k", "p", "fa", "cb", "fib"].forEach(function (x) { var e = document.querySelector('[data-fd="' + t.getAttribute("data-fd") + '"][data-ff="' + x + '"]'); if (e) e.value = fo[x]; });
         }
         if (ff === "name") { var dl = $("foodlist"); dl.innerHTML = S.foods.map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join(""); }
         saveSoon();
@@ -1128,11 +1489,11 @@ window.FlowUI = (function () {
     var v = $("setsel").value, st = v === "" ? null : S.sets[+v];
     if (!st) return;
     var s = sess(true);
-    (st.items || []).forEach(function (it) { if (it && it.f) s.food.push(mealFrom(it.f, nz(it.q) || 1)); });
+    (st.items || []).forEach(function (it) { if (it && it.f) s.food.push(stampTm(mealFrom(it.f, nz(it.q) || 1))); });
     saveNow(); render();
   });
   $("addfood").addEventListener("click", function () { S.foods.push({ name: "", sat: "", p: "", gi: "", u: "", k: "", fa: "", cb: "" }); saveNow(); render(); var d = document.querySelector("#view-food details:last-of-type"); if (d) d.open = true; });
-  $("addmeal").addEventListener("click", function () { sess(true).food.push({ t: "", p: false, o: 2 }); saveNow(); render(); });
+  $("addmeal").addEventListener("click", function () { sess(true).food.push(stampTm({ t: "", p: false, o: 2 })); saveNow(); render(); });
   $("bkup").addEventListener("click", function () { download("body_make_backup_" + stamp() + ".json", JSON.stringify(S), "application/json"); say("msg2", "バックアップを保存しました", false); });
   $("impfile").addEventListener("change", function () {
     var f = this.files && this.files[0], inp = this;
@@ -1155,7 +1516,7 @@ window.FlowUI = (function () {
       var self = this; wipeTimer = setTimeout(function () { wipeArm = false; self.textContent = "全部消す"; }, 4000);
     } else {
       clearTimeout(wipeTimer); wipeArm = false; this.textContent = "全部消す";
-      S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [], flows: [], rec: [] }; saveNow(); render(); say("setmsg", "全部消しました", false);
+      S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [], flows: [], rec: [], notify: [], mindset: {} }; saveNow(); render(); say("setmsg", "全部消しました", false);
     }
   });
   $("copy").addEventListener("click", function () {
@@ -1214,9 +1575,10 @@ window.FlowUI = (function () {
         sleep_h: numOrNull(s.sleep), rest_hr: numOrNull(s.rhr), hrv: numOrNull(s.hrv), vo2max: numOrNull(s.vo2),
         train_planned: planItems(d).length, train_done: done, train_volume_kg: Math.round(dayVol(s)),
         meals: fo.length, kcal: fo.length ? Math.round(k) : null, protein_g: fo.length ? Math.round(g * 10) / 10 : null,
-        fat_g: fa > 0 ? Math.round(fa * 10) / 10 : null, carb_g: cb > 0 ? Math.round(cb * 10) / 10 : null, plan_repeat: planSrc(d) === "rec"
+        fat_g: fa > 0 ? Math.round(fa * 10) / 10 : null, carb_g: cb > 0 ? Math.round(cb * 10) / 10 : null, plan_repeat: planSrc(d) === "rec",
+        mind_min: mindMin(s) || null
       };
-      if (o.mental || o.physical || o.sleep_h || o.rest_hr || o.hrv || o.vo2max || o.train_planned || o.train_done || o.meals) days.push(o);
+      if (o.mental || o.physical || o.sleep_h || o.rest_hr || o.hrv || o.vo2max || o.train_planned || o.train_done || o.meals || o.mind_min) days.push(o);
     });
     return { format: "body_make_daily_v1", app_ver: VER, exported_at: new Date().toISOString(), days: days };
   }
@@ -1388,8 +1750,8 @@ window.FlowUI = (function () {
     if (a === "go-food") {
       closeSheet(); s = sess(true);
       var added = 0;
-      (planBox(cur).fp || []).forEach(function (x) { if (x && x.t && !s.food.some(function (m) { return m.t === x.t; })) { s.food.push(mealFrom(x.t, nz(x.q) || 1)); added++; } });
-      if (!added) s.food.push({ t: "", p: false, o: 2 });
+      (planBox(cur).fp || []).forEach(function (x) { if (x && x.t && !s.food.some(function (m) { return m.t === x.t; })) { s.food.push(stampTm(mealFrom(x.t, nz(x.q) || 1))); added++; } });
+      if (!added) s.food.push(stampTm({ t: "", p: false, o: 2 }));
       saveNow(); showTab("food"); render();
       return;
     }
@@ -1400,9 +1762,11 @@ window.FlowUI = (function () {
   /* ---- 画面 ---- */
   function showTab(t) {
     tab = t;
-    ["home", "train", "food", "anal", "set", "flow"].forEach(function (v) { $("view-" + v).className = "view" + (v === t ? " on" : ""); });
-    Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (bt) { bt.className = bt.getAttribute("data-tab") === (t === "flow" ? "train" : t) ? "on" : ""; });
+    ["home", "train", "food", "anal", "set", "flow", "mind"].forEach(function (v) { $("view-" + v).className = "view" + (v === t ? " on" : ""); });
+    Array.prototype.forEach.call(document.querySelectorAll("nav.bot button"), function (bt) { bt.className = bt.getAttribute("data-tab") === (t === "flow" ? "train" : t === "mind" ? "home" : t) ? "on" : ""; });
     if (t === "flow" && FL) FL.render();
+    if (t === "mind") renderMind();
+    if (t === "set") renderNotify();
     $("daybar").style.display = (t === "train" || t === "food") ? "" : "none";
     $("fab").style.display = (t === "home" || t === "train" || t === "food") ? "" : "none";
     $("fabmenu").style.display = "none";
@@ -1425,7 +1789,7 @@ window.FlowUI = (function () {
     var d; try { d = JSON.parse(String(text).replace(/^\ufeff/, "")); } catch (e) { d = null; }
     if (!nutValid(d)) { say("msg3", "このファイルは読み込めません", true); return false; }
     try { localStorage.setItem(NKEY, JSON.stringify(d)); } catch (e) { say("msg3", "端末に保存できませんでした(容量)", true); return false; }
-    nutSet(d); renderNut(); say("msg3", "取り込みました(" + d.items.length + "品)", false); return true;
+    nutSet(d); nutUpgrade(); saveNow(); renderNut(); say("msg3", "取り込みました(" + d.items.length + "品)", false); return true;
   }
   function renderNut() {
     $("nutsrc").textContent = NUT ? "出典: " + (NUT.source || "") + "から引用" + (NUT.source_updated ? "(" + NUT.source_updated + " 更新の表)" : "") + "・" + NUT.items.length + "品・" + (NUT.per || "可食部100g") + "あたり" : "";
@@ -1454,7 +1818,7 @@ window.FlowUI = (function () {
     f.auto = f.auto || {};
     if (isBlank(f.u) || f.u === f.auto.u) f.u = nu;
     f.auto.u = nu;
-    ["k", "p", "fa", "cb"].forEach(function (x) {
+    ["k", "p", "fa", "cb", "fib"].forEach(function (x) {
       var v = s[x] == null || s[x] === "" ? "" : r1(+s[x] * g / 100);
       if (isBlank(f[x]) || String(f[x]) === String(f.auto[x])) f[x] = v;
       f.auto[x] = v;
@@ -1465,7 +1829,8 @@ window.FlowUI = (function () {
     for (var j = 0; j < S.foods.length; j++) if (S.foods[j].src && S.foods[j].src.no === it[0]) { f = S.foods[j]; break; }
     if (!f) f = foodFind(it[1]);
     if (!f) { f = { name: it[1], sat: "", p: "", gi: "", u: "", k: "", fa: "", cb: "" }; S.foods.push(f); }
-    f.src = { no: it[0], k: it[3], p: it[4], fa: it[5], cb: it[6] };
+    f.src = { no: it[0], k: it[3], p: it[4], fa: it[5], cb: it[6], fib: it[7] };
+    var gic = (NUT.cols || []).indexOf("gi"); if (gic >= 0) f.src.gi = it[gic];
     nutCalc(f);
     return f;
   }
@@ -1474,7 +1839,7 @@ window.FlowUI = (function () {
     var f = nutLed(idx);
     if (w === "m") {
       var s = sess(true);
-      if (!s.food.some(function (m) { return m.t === f.name; })) s.food.push(mealFrom(f.name));
+      if (!s.food.some(function (m) { return m.t === f.name; })) s.food.push(stampTm(mealFrom(f.name)));
     }
     $("nsq_" + w).value = ""; $("nsr_" + w).innerHTML = "";
     saveNow(); render();
@@ -1517,6 +1882,7 @@ window.FlowUI = (function () {
         '<input type="number" inputmode="decimal" data-fd="' + i + '" data-ff="p" value="' + esc(f.p) + '" placeholder="たんぱく質 g">' +
         '<select data-fd="' + i + '" data-ff="gi"><option value="">血糖</option>' + GIL.map(function (k) { return '<option value="' + k + '"' + (f.gi === k ? " selected" : "") + ">" + k + "</option>"; }).join("") + "</select></div>" +
         '<div class="f5"><input type="text" data-fd="' + i + '" data-ff="u" value="' + esc(f.u) + '" placeholder="単位"><input type="number" inputmode="decimal" data-fd="' + i + '" data-ff="k" value="' + esc(f.k) + '" placeholder="kcal"><input type="number" inputmode="decimal" data-fd="' + i + '" data-ff="fa" value="' + esc(f.fa) + '" placeholder="脂質"><input type="number" inputmode="decimal" data-fd="' + i + '" data-ff="cb" value="' + esc(f.cb) + '" placeholder="炭水"></div>' +
+        '<div class="kg"><input type="number" inputmode="decimal" step="any" data-fd="' + i + '" data-ff="fib" value="' + esc(f.fib) + '" placeholder="食物繊維 g"><select data-fd="' + i + '" data-ff="form" aria-label="形"><option value="">形: 自動(' + formOf(null, f.name) + ')</option>' + ["固形", "液体", "粉"].map(function (k) { return '<option value="' + k + '"' + (f.form === k ? " selected" : "") + ">形: " + k + "</option>"; }).join("") + "</select></div>" +
         (f.src ? '<div class="fl2"><input type="number" inputmode="decimal" step="any" data-fd="' + i + '" data-ff="ug" value="' + esc(f.ug) + '" placeholder="1単位 g"><span class="fi" style="margin:0">100g ' + nv(f.src.k) + " kcal・P " + nv(f.src.p) + " g</span></div>" : "") + "</div>";
     });
     $("foods").innerHTML = h; $("foodlist").innerHTML = dl;
@@ -1561,6 +1927,8 @@ window.FlowUI = (function () {
     var qa = document.querySelector('[data-fa="' + i + '"]'), qc = document.querySelector('[data-cb="' + i + '"]');
     if (f.fa !== "" && f.fa != null && !isNaN(+f.fa) && (force || isBlank(m.fa))) { m.fa = Math.round(+f.fa * q * 10) / 10; if (qa) qa.value = m.fa; }
     if (f.cb !== "" && f.cb != null && !isNaN(+f.cb) && (force || isBlank(m.cb))) { m.cb = Math.round(+f.cb * q * 10) / 10; if (qc) qc.value = m.cb; }
+    var qb = document.querySelector('[data-ffb="' + i + '"]');
+    if (f.fib !== "" && f.fib != null && !isNaN(+f.fib) && (force || isBlank(m.fb))) { m.fb = Math.round(+f.fib * q * 10) / 10; if (qb) qb.value = m.fb; }
     if (nz(f.k) && (force || isBlank(m.k))) { m.k = Math.round(nz(f.k) * q * 10) / 10; if (qk) qk.value = m.k; }
     if (f.p !== "" && f.p != null && !isNaN(+f.p) && (force || isBlank(m.g))) {
       m.g = Math.round(+f.p * q * 10) / 10; if (qg) qg.value = m.g;
@@ -1575,6 +1943,7 @@ window.FlowUI = (function () {
     if (f && f.p !== "" && f.p != null && !isNaN(+f.p)) { m.g = Math.round(+f.p * (q || 1) * 10) / 10; if (m.g >= 10) m.p = true; }
     if (f && f.fa !== "" && f.fa != null && !isNaN(+f.fa)) m.fa = Math.round(+f.fa * (q || 1) * 10) / 10;
     if (f && f.cb !== "" && f.cb != null && !isNaN(+f.cb)) m.cb = Math.round(+f.cb * (q || 1) * 10) / 10;
+    if (f && f.fib !== "" && f.fib != null && !isNaN(+f.fib)) m.fb = Math.round(+f.fib * (q || 1) * 10) / 10;
     return m;
   }
   var FOOD_DUMMY = [
@@ -1601,6 +1970,7 @@ window.FlowUI = (function () {
     var FD = foodDayTxt(foodDay(cur));
     if (FD.length) h += '<div class="tg"><span>目安</span><b>' + FD.join(" / ") + "</b></div>";
     $("foodtop").innerHTML = h;
+    renderMealScore();
   }
   function nextMove() {
     var s = S.sessions[cur], T = targets(), E = eaten(cur), t = dstr(new Date()), m = planMenu(cur);
@@ -1760,6 +2130,7 @@ window.FlowUI = (function () {
       return '<div class="tg"><span>' + title + " 平均</span><b>" + (fn ? (fs / fn).toFixed(1) : "—") + "</b></div>" + fh;
     }
     $("an-fat").innerHTML = fatBars("精神的疲労", "fm") + fatBars("肉体的疲労", "fatigue");
+    renderAnalMind(ds);
     /* 成長予測は参考・ダミー(実測ではない。計算の根拠は作らない) */
     $("an-grow").innerHTML = ["筋肥大", "筋持久力", "瞬発力"].map(function (nm, k) { return '<div class="tg"><span>' + nm + "</span><b>ダミー</b></div>" + '<div class="gb"><i style="width:' + [40, 55, 30][k] + '%"></i></div>'; }).join("");
   }
@@ -1796,7 +2167,7 @@ window.FlowUI = (function () {
       if (fo.length) {
         var E = eaten(d);
         parts.push("食事: " + fo.map(function (m) { return (m.t || "食事") + (nz(m.k) ? " " + m.k + "kcal" : "") + (nz(m.g) ? " たんぱく質" + m.g + "g" : "") + (nz(m.fa) ? " 脂質" + m.fa + "g" : "") + (nz(m.cb) ? " 炭水化物" + m.cb + "g" : "") + (m.o ? "(" + ["少なめ", "ふつう", "食べ過ぎ"][m.o - 1] + ")" : "") + (useFd && foodFind(m.t) ? "[目安: " + foodInfo(foodFind(m.t)) + "]" : ""); }).join("、") + "(合計 " + fmt(E.k) + " kcal・たんぱく質 " + fmt(E.g) + " g" + (E.f ? "・脂質 " + fmt(E.f) + " g" : "") + (E.c ? "・炭水化物 " + fmt(E.c) + " g" : "") + ")");
-        if (useFd) { var FD = foodDayTxt(foodDay(d)); if (FD.length) parts.push("食事の目安: " + FD.join("、")); }
+        if (useFd) { var FD = foodDayTxt(foodDay(d)); if (FD.length) parts.push("食事の目安: " + FD.join("、")); var MG = mealGroups(fo); if (MG.length) parts.push("食事のまとまり: " + MG.map(function (g) { return g.tm + " 腹持ち" + g.score + "点・" + g.sugar; }).join("、")); }
       }
       var tpl = (pb.tp || []).filter(function (x) { return x && x.ex; }), fpl = (pb.fp || []).filter(function (x) { return x && x.t; });
       if (tpl.length) parts.push("トレ計画: " + tpl.map(function (x) { return x.ex + (nz(x.n) ? " " + x.n + "セット" : "") + (x.r ? " " + x.r : "") + (nz(x.w) ? " " + x.w + "kg" : ""); }).join("、"));
@@ -1809,6 +2180,7 @@ window.FlowUI = (function () {
       if (nz(s.rhr)) st.push("安静時心拍 " + s.rhr);
       if (nz(s.hrv)) st.push("HRV " + s.hrv);
       if (nz(s.vo2)) st.push("VO2Max " + s.vo2);
+      if (mindMin(s)) st.push("呼吸・瞑想 " + mindMin(s) + " 分");
       if (st.length) parts.push("状態: " + st.join("、"));
       if (parts.length) lines.push(md(d) + "(" + WD[wdOf(d)] + ") " + parts.join(" / "));
     });
@@ -1930,7 +2302,7 @@ window.FlowUI = (function () {
     r.readAsText(f);
   });
 
-  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
+  if (!isNative() && "serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
   if (!storeOK) { var m = $("savemsg"); m.className = "msg w"; m.textContent = "この端末では保存できません(開いている間だけ有効)"; }
   FL = FlowUI.mount($("flowbox"), { get: function () { return S.flows; }, set: function (v) { S.flows = v; }, save: saveNow });
   renderNut();

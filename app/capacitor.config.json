@@ -1,0 +1,9 @@
+{
+  "appId": "com.gitwallaby.bodymake",
+  "appName": "body_make",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "iconColor": "#4cc9a0" }
+  }
+}

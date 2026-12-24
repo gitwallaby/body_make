@@ -1,0 +1,8 @@
+# body_make の Android アプリ
+
+公開ページ(リポジトリ直下の index.html)をそのまま同梱した Capacitor のアプリです。パッケージ名は com.gitwallaby.bodymake。
+
+- 作り方: GitHub の Actions「APKを作る」。main に index.html か app/ の変更が入ると自動で動き、手動でも実行できます。できた APK は Releases に付きます。
+- 署名: GitHub の Secrets の BM_KEYSTORE_B64 と BM_KEYSTORE_PASSWORD(別名 bodymake)。無ければ仮の鍵で作ります。鍵やパスワードはこのリポジトリに置きません。
+- www/ はビルドのときに作ります(置かない)。
+- アプリだけで動くもの: 通知(@capacitor/local-notifications)、書き出しの共有(@capacitor/filesystem と share)。

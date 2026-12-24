@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">body_make</string>
+    <string name="title_activity_main">body_make</string>
+    <string name="package_name">com.gitwallaby.bodymake</string>
+    <string name="custom_url_scheme">com.gitwallaby.bodymake</string>
+</resources>
