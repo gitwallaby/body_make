@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>body_make 動く試作 版 202612241821</title>
+<title>body_make 動く試作 版 202612242037</title>
 <style>
 :root{color-scheme:dark;--bg:#0f1419;--card:#18202a;--card2:#1f2a37;--line:#2b3748;--txt:#e8eef5;--sub:#92a3b8;--acc:#4cc9a0;--acc2:#3b82f6;--warn:#f5a524;--bad:#ef5b5b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -150,10 +150,11 @@ input[type=checkbox]{width:22px;height:22px}
 .mg{border-top:1px solid var(--line);padding:8px 0 2px}
 .mg:first-child{border-top:0;padding-top:0}
 .mg .dots{color:var(--acc);letter-spacing:1px}
-.orb{position:relative;height:200px;display:flex;align-items:center;justify-content:center;margin:8px 0}
-.orb i{position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(76,201,160,.22);border:2px solid var(--acc);transform:scale(.45);transition-property:transform;transition-timing-function:ease-in-out}
-.orb b{position:relative;font-size:28px}
-.bigt{font-size:44px;font-weight:700;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+.orb{position:relative;height:310px;display:flex;align-items:center;justify-content:center}
+.orb::before{content:"";position:absolute;width:294px;height:294px;border-radius:50%;border:1px solid var(--line)}
+.orb i{position:absolute;width:290px;height:290px;border-radius:50%;background:radial-gradient(circle,rgba(76,201,160,.16),rgba(76,201,160,.38));border:2px solid var(--acc);box-shadow:0 0 34px rgba(76,201,160,.35);transform:scale(.4);transition-property:transform;transition-timing-function:ease-in-out}
+.orb b{position:relative;font-size:32px;font-variant-numeric:tabular-nums}
+.orbn{text-align:center;font-size:13px;color:var(--sub);min-height:20px;margin-bottom:8px;font-variant-numeric:tabular-nums}
 .ntf{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
 .ntf:first-child{border-top:0;padding-top:0;margin-top:0}
 .ntf .top3{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center}
@@ -167,7 +168,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612241821</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">動く試作 版 202612242037</span></span><button class="gear" data-tab="set" aria-label="設定">⚙</button></h1></header>
 <div class="daybar u-hide" id="daybar">
   <button class="btn sub sm" id="dprev">‹</button>
   <input type="date" id="date">
@@ -207,7 +208,7 @@ input[type=checkbox]{width:22px;height:22px}
     <div id="callist"></div>
     <div class="msg" id="calmsg"></div>
   </div>
-  <button class="btn sub u-mt10" data-tab="mind" id="mindgo">呼吸・瞑想</button>
+  <button class="btn sub u-mt10" data-tab="mind" id="mindgo">呼吸</button>
 </section>
 
 <section class="view" id="view-train">
@@ -287,7 +288,7 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="card" id="an-vol"></div>
   <h2>疲労</h2>
   <div class="card" id="an-fat"></div>
-  <h2>呼吸・瞑想</h2>
+  <h2>呼吸</h2>
   <div class="card" id="an-mind"></div>
   <h2>成長予測(参考・ダミー)</h2>
   <div class="card dummy" id="an-grow"></div>
@@ -302,24 +303,24 @@ input[type=checkbox]{width:22px;height:22px}
 
 <section class="view" id="view-mind">
   <button class="btn sub sm u-mb10" data-tab="home">‹ ホーム</button>
-  <h2>呼吸</h2>
   <div class="card">
+    <div class="orb"><i id="orb"></i><b id="orbtxt"></b></div>
+    <div class="orbn" id="brcount"></div>
+    <button class="btn" id="brgo">始める</button>
+    <label class="f">音</label>
+    <div class="seg snd" id="brsound"></div>
+  </div>
+  <div class="card" id="brset">
     <div class="seg" id="brpre"></div>
-    <div class="grid3 g-4">
+    <div class="grid3 g-5">
       <div><label class="f" for="br0">吸う 秒</label><input type="number" inputmode="numeric" id="br0" data-br="0"></div>
       <div><label class="f" for="br1">止める 秒</label><input type="number" inputmode="numeric" id="br1" data-br="1"></div>
       <div><label class="f" for="br2">吐く 秒</label><input type="number" inputmode="numeric" id="br2" data-br="2"></div>
-      <div><label class="f" for="brmin">長さ 分</label><input type="number" inputmode="numeric" id="brmin"></div>
+      <div><label class="f" for="br3">止める 秒</label><input type="number" inputmode="numeric" id="br3" data-br="3"></div>
+      <div><label class="f" for="brsets">セット</label><input type="number" inputmode="numeric" id="brsets"></div>
     </div>
-    <div class="orb"><i id="orb"></i><b id="orbtxt"></b></div>
-    <button class="btn" id="brgo">始める</button>
-  </div>
-  <h2>瞑想</h2>
-  <div class="card">
-    <div class="seg" id="medpre"></div>
-    <label class="f" for="medmin">長さ 分</label><input type="number" inputmode="numeric" id="medmin">
-    <div class="bigt" id="medt"></div>
-    <button class="btn" id="medgo">始める</button>
+    <div id="brmy"></div>
+    <div class="fl2 u-mt10"><input type="text" id="brname" placeholder="プリセット名" aria-label="プリセット名"><button class="btn sm sub p912" id="brsave">保存</button></div>
   </div>
   <div class="card u-hide" id="mindlog"></div>
 </section>
@@ -973,7 +974,9 @@ window.GCal = (function () {
 .u-ml8{margin-left:8px!important}
 .u-right{text-align:right!important}
 .g-2{grid-template-columns:1fr 1fr!important}
-.g-4{grid-template-columns:repeat(4,1fr)!important}
+.g-5{grid-template-columns:repeat(5,1fr)!important;gap:5px!important}
+.seg.snd button{flex:auto;font-size:12px;padding:9px 4px}
+.wrapb .pset{display:flex;gap:2px}
 .g-12{grid-template-columns:1fr 2fr!important}
 .w90{width:90px!important}
 .mh48{min-height:48px!important}.mh56{min-height:56px!important}.mh70{min-height:70px!important}
@@ -981,7 +984,7 @@ window.GCal = (function () {
 </style>
 <script>
 (function () {
-  var VER = "202612241821";
+  var VER = "202612242037";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -1131,14 +1134,29 @@ window.GCal = (function () {
     else if (j != null) { var m2 = sess(true).food[+j]; if (m2) { m2.fb = t.value; saveSoon(); } }
   });
 
-  /* ---- 呼吸ガイドと瞑想タイマー。やった分数は、その日の記録 mind[{tm,kind,min}] に残す ---- */
-  var BRPRE = [[4, 4, 4], [4, 7, 8], [4, 0, 6], [5, 0, 5]], MEDPRE = [3, 5, 10, 15, 20];
-  var run = null, runTimer = null, audio = null, wake = null, MEDNID = 900;
+  /* ---- 呼吸ガイド。やった分数とセット数は、その日の記録 mind[{tm,kind,min,sets}] に残す(古い記録は sets なし・kind が「瞑想」のものもそのまま読む) ----
+     設定 S.mindset: br=[吸う,止める,吐く] 秒・hold2=吐いたあと止める秒・sets=セット数・sound=流す音・presets=[{name,br,hold2,sets}]。
+     古い設定(brmin=分)しかないときは、その長さに合うセット数にする */
+  var BRPRE = [[4, 4, 4], [4, 7, 8], [4, 0, 6], [5, 0, 5]];
+  var SOUNDS = [["none", "なし"], ["pink", "ピンクノイズ"], ["brown", "ブラウンノイズ"], ["wave", "波の音"]], VOL = { pink: 0.35, brown: 0.45, wave: 0.6 };
+  var run = null, runTimer = null, audio = null, wake = null, noise = null, noiseBuf = {};
   function mindMin(s) { var t = 0; ((s && s.mind) || []).forEach(function (x) { t += nz(x.min); }); return Math.round(t * 10) / 10; }
+  function mindSets(s) { var t = 0; ((s && s.mind) || []).forEach(function (x) { t += nz(x.sets); }); return t; }
+  function mindName(s) { return ((s && s.mind) || []).some(function (x) { return x.kind === "瞑想"; }) ? "呼吸・瞑想" : "呼吸"; }
+  function brSec(x) { return Math.max(0, Math.min(30, Math.round(+x || 0))); }
   function mindCfg() {
     var m = S.mindset || {};
-    return { br: (Array.isArray(m.br) && m.br.length === 3 ? m.br : [4, 4, 4]).slice(), brmin: m.brmin === undefined ? 3 : m.brmin, med: m.med === undefined ? 10 : m.med };
+    var br = (Array.isArray(m.br) && m.br.length === 3 ? m.br : [4, 4, 4]).slice(), hold2 = m.hold2 === undefined ? 0 : m.hold2;
+    var cyc = brSec(br[0]) + brSec(br[1]) + brSec(br[2]) + brSec(hold2);
+    var sets = m.sets !== undefined ? m.sets : Math.max(1, Math.ceil((m.brmin === undefined ? 3 : nz(m.brmin)) * 60 / (cyc || 12)));
+    return { br: br, hold2: hold2, sets: sets, cyc: cyc,
+      sound: SOUNDS.some(function (x) { return x[0] === m.sound; }) ? m.sound : "none",
+      presets: (Array.isArray(m.presets) ? m.presets : []).filter(function (p) { return p && p.name && Array.isArray(p.br) && p.br.length === 3; }) };
   }
+  /* 秒数を変える前に、いま見えているセット数を決定値にする(秒数につられてセット数が変わらないように) */
+  function keepSets() { if (S.mindset.sets === undefined) S.mindset.sets = mindCfg().sets; }
+  function brSame(a, c) { return a.br.map(Number).join() === c.br.map(Number).join() && nz(a.hold2) === nz(c.hold2); }
+  function brLabel(br, hold2) { return br.join("-") + (nz(hold2) ? "-" + hold2 : ""); }
   function mmss(sec) { sec = Math.max(0, Math.ceil(sec)); return p2(Math.floor(sec / 60)) + ":" + p2(sec % 60); }
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   function soundReady() { try { if (!audio) { var A = window.AudioContext || window.webkitAudioContext; if (A) audio = new A(); } if (audio && audio.state === "suspended") audio.resume(); } catch (e) {} }
@@ -1153,44 +1171,75 @@ window.GCal = (function () {
       });
     } catch (e) {}
   }
+  /* 1/f ゆらぎ系の音は、音のファイルを使わずここで作る。ピンク=周波数に反比例する雑音、ブラウン=もっと低い音寄り。
+     8秒ぶんを作って繰り返す(終わりの0.5秒を始まりに重ねて、つなぎ目の音切れをなくす) */
+  function noiseData(kind, n, f) {
+    var a = new Float32Array(n + f), i, w, last = 0, b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (i = 0; i < n + f; i++) {
+      w = Math.random() * 2 - 1;
+      if (kind === "brown") { last = (last + 0.02 * w) / 1.02; a[i] = last * 3.5; }
+      else {
+        b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852;
+        b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898;
+        a[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926;
+      }
+    }
+    for (i = 0; i < f; i++) a[i] = a[i] * Math.sqrt(i / f) + a[n + i] * Math.sqrt(1 - i / f);
+    return a.subarray(0, n);
+  }
+  function noiseStart(kind) {
+    noiseStop();
+    if (kind === "none" || !audio) return;
+    try {
+      var sr = Math.round(audio.sampleRate), key = kind === "brown" ? "brown" : "pink";
+      if (!noiseBuf[key]) { var buf = audio.createBuffer(1, sr * 8, sr); buf.getChannelData(0).set(noiseData(key, sr * 8, Math.round(sr / 2))); noiseBuf[key] = buf; }
+      var src = audio.createBufferSource(), g = audio.createGain(), t = audio.currentTime, lfo = null, from = src;
+      src.buffer = noiseBuf[key]; src.loop = true;
+      if (kind === "wave") {   // 波の音: こもらせたピンクノイズの大きさを、10秒ほどでゆっくり上げ下げする
+        var lp = audio.createBiquadFilter(), sw = audio.createGain(), depth = audio.createGain();
+        lp.type = "lowpass"; lp.frequency.value = 900; sw.gain.value = 0.55; depth.gain.value = 0.45;
+        lfo = audio.createOscillator(); lfo.frequency.value = 0.1; lfo.connect(depth); depth.connect(sw.gain);
+        src.connect(lp); lp.connect(sw); from = sw; lfo.start();
+      }
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(VOL[kind], t + 1.5);
+      from.connect(g); g.connect(audio.destination); src.start();
+      noise = { src: src, g: g, lfo: lfo };
+    } catch (e) {}
+  }
+  function noiseStop() {
+    if (!noise) return;
+    var x = noise; noise = null;
+    try {
+      var t = audio.currentTime;
+      x.g.gain.cancelScheduledValues(t); x.g.gain.setValueAtTime(x.g.gain.value, t); x.g.gain.linearRampToValueAtTime(0.0001, t + 0.8);
+      x.src.stop(t + 0.85); if (x.lfo) x.lfo.stop(t + 0.85);
+    } catch (e) {}
+  }
   function keepAwake(on) {
     try {
       if (on && navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { wake = l; }).catch(function () {});
       else if (!on && wake) { wake.release(); wake = null; }
     } catch (e) {}
   }
-  function endNotice(sec) {
-    var LN = plugin("LocalNotifications"); if (!LN) return;
-    if (!sec) { LN.cancel({ notifications: [{ id: MEDNID }] }).catch(function () {}); return; }
-    LN.requestPermissions().then(function () {
-      if (!run || run.kind !== "瞑想") return;
-      return LN.schedule({ notifications: [{ id: MEDNID, title: "body_make", body: "瞑想の終わりです", schedule: { at: new Date(run.start + sec * 1000), allowWhileIdle: true } }] });
-    }).catch(function () {});
-  }
-  function startRun(kind) {
-    var c = mindCfg(), total, br = null;
-    if (kind === "呼吸") {
-      br = c.br.map(function (x) { return Math.max(0, Math.min(30, Math.round(+x || 0))); });
-      var cyc = br[0] + br[1] + br[2];
-      if (!br[0] || !br[2]) return;
-      total = Math.ceil(Math.min(60, nz(c.brmin)) * 60 / cyc) * cyc;
-    } else total = Math.round(Math.min(180, nz(c.med)) * 60);
+  function startRun() {
+    var c = mindCfg(), dur = c.br.concat(c.hold2).map(brSec), cyc = c.cyc;
+    if (!dur[0] || !dur[2]) return;
+    var sets = Math.max(1, Math.min(Math.floor(3600 / cyc), Math.round(nz(c.sets)) || 1));   // 長くても60分
     soundReady();
-    run = { kind: kind, start: Date.now(), total: total, br: br, phase: -1, day: dstr(new Date()), tm: nowHm() };
+    run = { start: Date.now(), total: sets * cyc, dur: dur, cyc: cyc, sets: sets, phase: -1, day: dstr(new Date()), tm: nowHm() };
     keepAwake(true);
-    if (kind === "瞑想") endNotice(total);
-    runTimer = setInterval(tickRun, 200);
-    tickRun(); renderMind();
+    noiseStart(c.sound);
+    runTimer = setInterval(tickRun, 100);
+    renderMind(); tickRun();
   }
   function stopRun(finished) {
     if (!run) return;
     var r = run, sec = Math.min(r.total, (Date.now() - r.start) / 1000);
-    run = null; clearInterval(runTimer); runTimer = null; keepAwake(false);
-    if (r.kind === "瞑想" && !finished) endNotice(0);
+    run = null; clearInterval(runTimer); runTimer = null; keepAwake(false); noiseStop();
     if (finished) { buzz([400, 150, 400, 150, 400]); chime(); }
     if (finished || sec >= 20) {
       var s = S.sessions[r.day] || (S.sessions[r.day] = newDay());
-      (s.mind || (s.mind = [])).push({ tm: r.tm, kind: r.kind, min: Math.max(0.1, Math.round(sec / 6) / 10) });
+      (s.mind || (s.mind = [])).push({ tm: r.tm, kind: "呼吸", min: Math.max(0.1, Math.round(sec / 6) / 10), sets: finished ? r.sets : Math.floor(sec / r.cyc) });
       saveNow();
     }
     renderMind(); renderHome(); renderAnal();
@@ -1199,60 +1248,75 @@ window.GCal = (function () {
     if (!run) return;
     var el = (Date.now() - run.start) / 1000;
     if (el >= run.total) { stopRun(true); return; }
-    if (run.kind === "瞑想") { $("medt").textContent = mmss(run.total - el); return; }
-    var br = run.br, cyc = br[0] + br[1] + br[2], pos = el % cyc, ph = pos < br[0] ? 0 : pos < br[0] + br[1] ? 1 : 2;
-    var left = ph === 0 ? br[0] - pos : ph === 1 ? br[0] + br[1] - pos : cyc - pos;
+    var pos = el % run.cyc, ph = 0, end = run.dur[0];
+    while (pos >= end) end += run.dur[++ph];
     if (ph !== run.phase) {
       run.phase = ph;
-      buzz(ph === 0 ? [120] : ph === 1 ? [40, 80, 40] : [320]);
-      var orb = $("orb");
-      if (ph !== 1) { orb.style.transitionDuration = br[ph] + "s"; orb.style.transform = "scale(" + (ph === 0 ? 1 : 0.45) + ")"; }
+      buzz(ph === 0 ? [120] : ph === 2 ? [320] : [40, 80, 40]);
+      if (ph === 0 || ph === 2) { var orb = $("orb"); orb.style.transitionDuration = run.dur[ph] + "s"; orb.style.transform = "scale(" + (ph === 0 ? 1 : 0.4) + ")"; }
     }
-    $("orbtxt").textContent = ["吸う", "止める", "吐く"][ph] + " " + Math.ceil(left);
+    $("orbtxt").textContent = ["吸う", "止める", "吐く", "止める"][ph] + " " + Math.ceil(end - pos);
+    $("brcount").textContent = (Math.floor(el / run.cyc) + 1) + " / " + run.sets + " セット";
   }
   function renderMind() {
-    var c = mindCfg(), br = run && run.kind === "呼吸", med = run && run.kind === "瞑想";
-    $("brpre").innerHTML = BRPRE.map(function (p, k) { return rb(p.join("-"), 'data-brp="' + k + '"', onc(p.join() === c.br.map(Number).join())); }).join("");
-    $("medpre").innerHTML = MEDPRE.map(function (n) { return rb(n + "分", 'data-medp="' + n + '"', onc(+c.med === n)); }).join("");
-    [0, 1, 2].forEach(function (k) { if (document.activeElement !== $("br" + k)) $("br" + k).value = c.br[k]; });
-    if (document.activeElement !== $("brmin")) $("brmin").value = c.brmin;
-    if (document.activeElement !== $("medmin")) $("medmin").value = c.med;
-    $("brgo").textContent = br ? "やめる" : "始める"; $("brgo").disabled = !!med;
-    $("medgo").textContent = med ? "やめる" : "始める"; $("medgo").disabled = !!br;
-    if (!br) { $("orbtxt").textContent = ""; $("orb").style.transitionDuration = ".3s"; $("orb").style.transform = "scale(.45)"; }
-    if (!med) $("medt").textContent = mmss(nz(c.med) * 60);
+    var c = mindCfg(), vals = c.br.concat(c.hold2);
+    Seg.mount("brsound", "snd", SOUNDS); Seg.set("brsound", "snd", c.sound);
+    $("brpre").innerHTML = BRPRE.map(function (p, k) { return rb(p.join("-"), 'data-brp="' + k + '"', onc(brSame({ br: p, hold2: 0 }, c))); }).join("");
+    $("brmy").innerHTML = c.presets.length ? '<div class="wrapb u-mt10">' + c.presets.map(function (p, k) {
+      var lab = brLabel(p.br, p.hold2) + "×" + p.sets;
+      return '<span class="pset">' + rb(esc(p.name) + (p.name === lab ? "" : " " + esc(lab)), 'data-psel="' + k + '"', onc(brSame(p, c) && nz(p.sets) === nz(c.sets), "pbtn")) +
+        Btn.html("×", { kind: "warn", size: "sm", armLabel: "消す", attr: 'data-pdel="' + k + '" aria-label="プリセットを消す"' }) + "</span>";
+    }).join("") + "</div>" : "";
+    [0, 1, 2, 3].forEach(function (k) { if (document.activeElement !== $("br" + k)) $("br" + k).value = vals[k]; });
+    if (document.activeElement !== $("brsets")) $("brsets").value = c.sets;
+    $("brgo").textContent = run ? "やめる" : "始める";
+    show($("brset"), !run);
+    if (!run) {
+      $("orbtxt").textContent = ""; $("orb").style.transitionDuration = ".3s"; $("orb").style.transform = "scale(.4)";
+      $("brcount").textContent = c.cyc && nz(c.sets) ? c.sets + " セット・" + mmss(Math.min(3600, c.cyc * c.sets)) : "";
+    }
     var day = dstr(new Date()), list = (S.sessions[day] && S.sessions[day].mind) || [], h = "";
-    list.forEach(function (x, i) { h += '<div class="tg"><span>' + esc(x.tm) + " " + esc(x.kind) + '</span><b>' + x.min + ' 分 ' + sb("消す", 'data-mnd="' + i + '"', "u-ml8") + '</b></div>'; });
-    $("mindlog").innerHTML = h ? '<div class="tg"><span>今日の合計</span><b>' + mindMin(S.sessions[day]) + " 分</b></div>" + h : "";
+    list.forEach(function (x, i) { h += '<div class="tg"><span>' + esc(x.tm) + " " + esc(x.kind) + '</span><b>' + x.min + " 分" + (x.sets ? "・" + esc(x.sets) + " セット" : "") + " " + sb("消す", 'data-mnd="' + i + '"', "u-ml8") + '</b></div>'; });
+    var ts = mindSets(S.sessions[day]);
+    $("mindlog").innerHTML = h ? '<div class="tg"><span>今日の合計</span><b>' + mindMin(S.sessions[day]) + " 分" + (ts ? "・" + ts + " セット" : "") + "</b></div>" + h : "";
     show($("mindlog"), !!h);
     mindBtn();
   }
-  function mindBtn() { var m = mindMin(S.sessions[cur]); $("mindgo").textContent = "呼吸・瞑想" + (m ? "(" + m + " 分)" : ""); }
+  function mindBtn() { var s = S.sessions[cur], m = mindMin(s); $("mindgo").textContent = mindName(s) + (m ? "(" + m + " 分)" : ""); }
   function renderAnalMind(ds) {
-    var W = 300, H = 56, n = ds.length, bw = W / n, total = 0, days = 0, mx = 0;
-    var v = ds.map(function (d) { var m = mindMin(S.sessions[d]); total += m; if (m) days++; if (m > mx) mx = m; return m; });
+    var W = 300, H = 56, n = ds.length, bw = W / n, total = 0, days = 0, mx = 0, sets = 0;
+    var v = ds.map(function (d) { var m = mindMin(S.sessions[d]); total += m; sets += mindSets(S.sessions[d]); if (m) days++; if (m > mx) mx = m; return m; });
     var h = '<svg viewBox="0 0 300 56" class="ch">';
     v.forEach(function (m, k) { if (!m) return; var bh = Math.max(3, 52 * m / mx); h += '<rect class="c-ok" x="' + (k * bw + 1).toFixed(1) + '" y="' + (H - bh).toFixed(1) + '" width="' + Math.max(1, bw - 2).toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="2"/>'; });
-    $("an-mind").innerHTML = '<div class="tg"><span>合計 / やった日</span><b>' + Math.round(total * 10) / 10 + " 分 / " + days + " 日</b></div>" + h + "</svg>";
+    $("an-mind").innerHTML = '<div class="tg"><span>合計 / やった日</span><b>' + Math.round(total * 10) / 10 + " 分 / " + days + " 日" + (sets ? "・" + sets + " セット" : "") + "</b></div>" + h + "</svg>";
     mindBtn();
   }
-  $("brgo").addEventListener("click", function () { if (run) stopRun(false); else startRun("呼吸"); });
-  $("medgo").addEventListener("click", function () { if (run) stopRun(false); else startRun("瞑想"); });
+  $("brgo").addEventListener("click", function () { if (run) stopRun(false); else startRun(); });
+  $("brsave").addEventListener("click", function () {
+    var c = mindCfg(), name = $("brname").value.replace(/^\s+|\s+$/g, "") || brLabel(c.br, c.hold2) + "×" + c.sets;
+    var list = c.presets.slice(), item = { name: name, br: c.br.slice(), hold2: c.hold2, sets: c.sets }, at = -1;
+    list.forEach(function (p, k) { if (p.name === name) at = k; });
+    if (at >= 0) list[at] = item; else list.push(item);
+    S.mindset.presets = list; $("brname").value = ""; saveNow(); renderMind();
+  });
   $("view-mind").addEventListener("click", function (ev) {
     var t = ev.target.closest ? ev.target.closest("button") : null; if (!t) return;
-    var c = mindCfg(), a = t.getAttribute("data-brp"), b = t.getAttribute("data-medp"), d = t.getAttribute("data-mnd");
-    if (a != null) S.mindset.br = BRPRE[+a].slice();
-    else if (b != null) S.mindset.med = +b;
+    var c = mindCfg(), a = t.getAttribute("data-brp"), snd = t.getAttribute("data-snd"), pi = t.getAttribute("data-psel"), pd = t.getAttribute("data-pdel"), d = t.getAttribute("data-mnd");
+    if (a != null) { keepSets(); S.mindset.br = BRPRE[+a].slice(); S.mindset.hold2 = 0; }
+    else if (snd != null) { S.mindset.sound = snd; if (run) { soundReady(); noiseStart(snd); } }
+    else if (pi != null) { var p = c.presets[+pi]; if (!p) return; S.mindset.br = p.br.slice(); S.mindset.hold2 = p.hold2 || 0; S.mindset.sets = p.sets; }
+    else if (pd != null) { var rest = c.presets.slice(); rest.splice(+pd, 1); S.mindset.presets = rest; }
     else if (d != null) { var s = S.sessions[dstr(new Date())]; if (!s || !s.mind || !window.confirm("この記録を消します。")) return; s.mind.splice(+d, 1); }
     else return;
     saveNow(); renderMind(); renderAnal();
   });
   $("view-mind").addEventListener("input", function (ev) {
-    var t = ev.target, c = mindCfg(), k = t.getAttribute("data-br");
-    if (k != null) { c.br[+k] = t.value === "" ? "" : +t.value; S.mindset.br = c.br; }
-    else if (t.id === "brmin") S.mindset.brmin = t.value === "" ? "" : +t.value;
-    else if (t.id === "medmin") { S.mindset.med = t.value === "" ? "" : +t.value; if (!run) $("medt").textContent = mmss(nz(S.mindset.med) * 60); }
+    var t = ev.target, k = t.getAttribute("data-br"), v = t.value === "" ? "" : +t.value;
+    if (k != null) { keepSets(); if (+k === 3) S.mindset.hold2 = v; else { var br = mindCfg().br; br[+k] = v; S.mindset.br = br; } }
+    else if (t.id === "brsets") S.mindset.sets = v;
     else return;
+    var c = mindCfg();
+    $("brcount").textContent = c.cyc && nz(c.sets) ? c.sets + " セット・" + mmss(Math.min(3600, c.cyc * c.sets)) : "";
     saveSoon();
   });
 
@@ -2707,7 +2771,7 @@ window.GCal = (function () {
       if (nz(s.rhr)) st.push("安静時心拍 " + s.rhr);
       if (nz(s.hrv)) st.push("HRV " + s.hrv);
       if (nz(s.vo2)) st.push("VO2Max " + s.vo2);
-      if (mindMin(s)) st.push("呼吸・瞑想 " + mindMin(s) + " 分");
+      if (mindMin(s)) st.push(mindName(s) + " " + mindMin(s) + " 分");
       if (st.length) parts.push("状態: " + st.join("、"));
       if (parts.length) lines.push(md(d) + "(" + WD[wdOf(d)] + ") " + parts.join(" / "));
     });
