@@ -4,4 +4,7 @@
     <string name="title_activity_main">body_make</string>
     <string name="package_name">com.gitwallaby.bodymake</string>
     <string name="custom_url_scheme">com.gitwallaby.bodymake</string>
+    <string name="widget_breath">呼吸を始める</string>
+    <string name="sc_train">トレ</string>
+    <string name="sc_food">食事</string>
 </resources>

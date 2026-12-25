@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- アイコンの長押しで出る近道 -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:enabled="true" android:icon="@drawable/ic_sc_breath" android:shortcutId="mind" android:shortcutShortLabel="@string/widget_breath">
+        <intent android:action="com.gitwallaby.bodymake.OPEN" android:targetClass="com.gitwallaby.bodymake.MainActivity" android:targetPackage="com.gitwallaby.bodymake">
+            <extra android:name="open" android:value="mind" />
+        </intent>
+    </shortcut>
+    <shortcut android:enabled="true" android:icon="@drawable/ic_sc_train" android:shortcutId="train" android:shortcutShortLabel="@string/sc_train">
+        <intent android:action="com.gitwallaby.bodymake.OPEN" android:targetClass="com.gitwallaby.bodymake.MainActivity" android:targetPackage="com.gitwallaby.bodymake">
+            <extra android:name="open" android:value="train" />
+        </intent>
+    </shortcut>
+    <shortcut android:enabled="true" android:icon="@drawable/ic_sc_food" android:shortcutId="food" android:shortcutShortLabel="@string/sc_food">
+        <intent android:action="com.gitwallaby.bodymake.OPEN" android:targetClass="com.gitwallaby.bodymake.MainActivity" android:targetPackage="com.gitwallaby.bodymake">
+            <extra android:name="open" android:value="food" />
+        </intent>
+    </shortcut>
+</shortcuts>

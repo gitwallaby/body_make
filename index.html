@@ -29,7 +29,7 @@ window.Theme = (function () {
 })();
 /* /part:Theme */
 </script>
-<title>body_make 版 202612251709</title>
+<title>body_make 版 202612251710</title>
 <style>
 :root{--f1:22px;--f2:15px;--f3:12px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tap:44px;--navh:58px;
 color-scheme:dark;--page:#080b0f;--bg:#0f1419;--card:#18202a;--card2:#212c3a;--line:#2e3b4d;--txt:#e8eef5;--sub:#9dafc4;--acc:#2f6fed;--on-acc:#fff;--acc-t:#8ab8ff;--mark:#4b8bf5;--ok:#35c98f;--on-ok:#04200f;--ok-t:#5bdba8;--warn:#f5a524;--warn-t:#f8bd5c;--bad:#e5484d;--on-bad:#fff;--bad-t:#ff9ea1;--off:#46566c;--soft:#15263f;--soft-t:#d3e4ff;--shade:rgba(0,0,0,.55);--lift:0 4px 18px rgba(0,0,0,.45);--orb1:rgba(75,139,245,.14);--orb2:rgba(75,139,245,.42)}
@@ -264,7 +264,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">版 202612251709</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">版 202612251710</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
 <div class="daybar u-hide" id="daybar">
   <button class="btn sub sm" id="dprev">‹</button>
   <input type="date" id="date">
@@ -1371,7 +1371,7 @@ window.GCal = (function () {
 </style>
 <script>
 (function () {
-  var VER = "202612251709";
+  var VER = "202612251710";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -3788,9 +3788,17 @@ window.GCal = (function () {
   if (!isNative() && "serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js"); } catch (e) {} }
   if (!storeOK) noStore();
   FL = FlowUI.mount($("flowbox"), { get: function () { return S.flows; }, set: function (v) { S.flows = v; }, save: saveNow });
+  /* ウィジェット・アイコンの長押し・住所の後ろ(#mind など)から、その画面を開く */
+  function openTo(v) { if (["mind", "train", "food", "anal"].indexOf(v) >= 0) { if (sheetMode) closeSheet(); closeAdd(); showTab(v); return true; } return false; }
+  function openHash() { var v = location.hash.slice(1); if (!openTo(v)) return false; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} return true; }
+  function openNative() { var P = plugin("BmOpen"); if (P) P.get().then(function (r) { openTo(r && r.open); }).catch(function () {}); }
   Btn.decorate();
+  Theme.apply();
   stale();
-  showTab("home");
+  if (!openHash()) showTab("home");
+  window.addEventListener("hashchange", openHash);
+  openNative();
+  if (plugin("BmOpen") && plugin("BmOpen").addListener) plugin("BmOpen").addListener("open", openNative);
 })();
 </script>
 </body>
