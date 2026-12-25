@@ -29,7 +29,7 @@ window.Theme = (function () {
 })();
 /* /part:Theme */
 </script>
-<title>body_make 版 202612251702</title>
+<title>body_make 版 202612251706</title>
 <style>
 :root{--f1:22px;--f2:15px;--f3:12px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tap:44px;--navh:58px;
 color-scheme:dark;--page:#080b0f;--bg:#0f1419;--card:#18202a;--card2:#212c3a;--line:#2e3b4d;--txt:#e8eef5;--sub:#9dafc4;--acc:#2f6fed;--on-acc:#fff;--acc-t:#8ab8ff;--mark:#4b8bf5;--ok:#35c98f;--on-ok:#04200f;--ok-t:#5bdba8;--warn:#f5a524;--warn-t:#f8bd5c;--bad:#e5484d;--on-bad:#fff;--bad-t:#ff9ea1;--off:#46566c;--soft:#15263f;--soft-t:#d3e4ff;--shade:rgba(0,0,0,.55);--lift:0 4px 18px rgba(0,0,0,.45);--orb1:rgba(75,139,245,.14);--orb2:rgba(75,139,245,.42)}
@@ -177,10 +177,19 @@ input[type=checkbox]{width:22px;height:22px}
 .ch rect.c-hi{fill:var(--bad)}
 .an{margin-bottom:var(--s2)}
 .fbars.tall{height:100px}
+.pw{display:grid;grid-template-columns:4.5em 1fr 2em 4.5em;gap:var(--s2);align-items:center;padding:var(--s1) 0;border-top:1px solid var(--line);font-size:var(--f2)}
+.pw:first-child{border-top:0}
+.pw b{text-align:right}
+.pw .r{font-size:var(--f3);color:var(--sub);text-align:right}
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;align-items:end;height:32px}
+.cols i{display:block;border-radius:4px 4px 0 0;background:var(--off)}
+.cols i.on{background:var(--mark)}
+.lf{border-top:1px solid var(--line);padding:var(--s2) 0}
+.lf:first-child{border-top:0;padding-top:0}
+.lf .df{color:var(--sub);font-size:var(--f3);font-weight:400}
+.ct-h b.s{font-size:var(--f3);font-weight:500}
+.more summary{font-size:var(--f3);color:var(--sub);font-weight:400;min-height:32px}
 .fb span.v{font-size:9px;color:var(--sub)}
-.dummy{border-style:dashed;opacity:.7}
-.gb{height:10px;border-radius:5px;background:var(--bg);margin:2px 0 8px;overflow:hidden}
-.gb i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--sub) 0 4px,transparent 4px 8px)}
 .qrow{display:grid;grid-template-columns:48px 1fr 48px;gap:var(--s1);margin-top:var(--s1)}
 .qrow button{background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);color:var(--txt);font-size:18px}
 .qrow input{text-align:center}
@@ -226,7 +235,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">版 202612251702</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">版 202612251706</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
 <div class="daybar u-hide" id="daybar">
   <button class="btn sub sm" id="dprev">‹</button>
   <input type="date" id="date">
@@ -277,6 +286,7 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="wrapb u-mt0 u-mb10 u-hide" id="exquick"></div>
     <div class="fl2 u-mt0"><input type="text" id="addname" list="ledlist" placeholder="種目名" aria-label="種目名"><button class="btn sub" id="add">足す</button></div>
     <datalist id="ledlist"></datalist>
+    <datalist id="partlist"><option>胸</option><option>背中</option><option>肩</option><option>腕</option><option>脚</option><option>腹</option></datalist>
   </div>
   <div class="card">
     <details id="menudet">
@@ -345,6 +355,10 @@ input[type=checkbox]{width:22px;height:22px}
 <section class="view" id="view-anal">
   <div class="seg" id="anrange"><button data-andays="7">7日</button><button data-andays="30">30日</button></div>
   <div class="card u-mt14" id="an-sum"></div>
+  <h2>部位別 週のセット数</h2>
+  <div class="card" id="an-part"></div>
+  <h2>種目の伸び</h2>
+  <div class="card" id="an-lift"></div>
   <h2>有酸素コンディション</h2>
   <div class="card" id="an-aero"></div>
   <h2>トレのボリューム</h2>
@@ -355,8 +369,6 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="card" id="an-mind"></div>
   <h2>睡眠と食事の点</h2>
   <div class="card" id="an-slp"></div>
-  <h2>成長予測(参考・ダミー)</h2>
-  <div class="card dummy" id="an-grow"></div>
   <h2>AI に渡す</h2>
   <div class="card">
     <label class="chkl"><input type="checkbox" id="aiprof">プロフィールの数字を入れる</label>
@@ -845,6 +857,85 @@ window.Lift = (function () {
 })();
 </script>
 <!-- /part:Lift -->
+<!-- part:Trend v202612251651 needs:Lift -->
+<script>
+/* Trend: 実際の記録からの見込みの計算だけ(画面を持たない)。点 = [{x:日の通し番号, y:値}](古い順)
+   Trend.fit(点, 見込む日の番号) = {slope(1日あたり), y(見込み), lo, hi, dir(1 伸び・0 横ばい・-1 下がり)}。記録が足りなければ null
+   足りる条件: 記録した日が5日以上・最初と最後が28日以上離れている・最後の記録が見込む日の49日前より新しい
+   計算: 直線の当てはめ(最小二乗法)を先へ延ばす。幅は、これまでのばらつきから出した約80%の範囲。傾きがばらつきに埋もれるときは横ばい */
+window.Trend = (function () {
+  var T80 = [0, 3.08, 1.89, 1.64, 1.53, 1.48, 1.44, 1.41, 1.4, 1.38, 1.37];
+  function t80(df) { return df <= 10 ? T80[df] : df <= 20 ? 1.34 : 1.31; }
+  function fit(p, x0) {
+    var n = p.length, i, mx = 0, my = 0, sxx = 0, sxy = 0, sse = 0, b, s, t, w;
+    if (n < 5 || p[n - 1].x - p[0].x < 28 || x0 - p[n - 1].x > 49) return null;
+    for (i = 0; i < n; i++) { mx += p[i].x / n; my += p[i].y / n; }
+    for (i = 0; i < n; i++) { sxx += (p[i].x - mx) * (p[i].x - mx); sxy += (p[i].x - mx) * (p[i].y - my); }
+    b = sxy / sxx;
+    for (i = 0; i < n; i++) sse += Math.pow(p[i].y - my - b * (p[i].x - mx), 2);
+    s = Math.sqrt(sse / (n - 2)); t = t80(n - 2);
+    w = t * s * Math.sqrt(1 + 1 / n + (x0 - mx) * (x0 - mx) / sxx);
+    var y = my + b * (x0 - mx), sb = t * s / Math.sqrt(sxx);
+    return { slope: b, y: Math.max(0, y), lo: Math.max(0, y - w), hi: y + w, dir: Math.abs(b) <= sb || Math.abs(b) < 1e-9 ? 0 : b > 0 ? 1 : -1, n: n };
+  }
+  return { fit: fit };
+})();
+</script>
+<!-- /part:Trend -->
+<!-- part:Chart v202612251651 needs:Ui -->
+<style>
+.ct-h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);font-size:var(--f3);color:var(--sub)}
+.ct-h b{color:var(--txt);font-size:var(--f2);text-align:right}
+.ct{display:block;width:100%;height:84px;touch-action:pan-y;margin:4px 0}
+.ct .ln{fill:none;stroke:var(--mark);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ct .fc{fill:none;stroke:var(--mark);stroke-width:2;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.ct .bd{fill:var(--mark);opacity:.18}
+.ct .gr{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.ct .pt{fill:var(--mark);stroke:var(--card);stroke-width:2}
+.ct .top{fill:var(--ok)}
+.ct .cx{stroke:var(--sub);stroke-width:1;visibility:hidden}
+.ct text{fill:var(--sub);font-size:var(--f3)}
+</style>
+<script>
+/* Chart: 1本の線の図。指で触れた点の中身を、見出しの右に出す。
+   Chart.line({title, now(見出しの右), pts:[{x, y, tip}], top(印を付ける点の番号), fc:{x, y, lo, hi}, fmt(値→文字), x0・x1(横の範囲)}) */
+window.Chart = (function () {
+  var reg = {}, seq = 0, W = 320, H = 84, L = 30, R = 6, T = 8, B = 8;
+  function line(o) {
+    var id = "ct" + (++seq), ys = o.pts.map(function (p) { return p.y; }), fmt = o.fmt || String;
+    if (o.fc) ys = ys.concat(o.fc.lo, o.fc.hi);
+    var mn = Math.min.apply(null, ys), mx = Math.max.apply(null, ys), pad = (mx - mn) * 0.08 || Math.max(1, mx * 0.05); mn -= pad; mx += pad; var few = mx * 0.12 - (mx - mn); if (few > 0) { mn -= few / 2; mx += few / 2; } mn = Math.max(0, mn);
+    var a = o.x0 == null ? o.pts[0].x : o.x0, z = o.x1 == null ? (o.fc ? o.fc.x : o.pts[o.pts.length - 1].x) : o.x1; if (z === a) z = a + 1;
+    function X(v) { return +(L + (W - L - R) * (v - a) / (z - a)).toFixed(1); }
+    function Y(v) { return +(H - B - (H - T - B) * (v - mn) / (mx - mn)).toFixed(1); }
+    var last = o.pts[o.pts.length - 1], lx = X(last.x), ly = Y(last.y), h = "";
+    h += '<line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(mn) + '" y2="' + Y(mn) + '"/><line class="gr" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(mx) + '" y2="' + Y(mx) + '"/>';
+    h += '<text x="' + (L - 4) + '" y="' + (Y(mx) + 9) + '" text-anchor="end">' + fmt(mx) + '</text><text x="' + (L - 4) + '" y="' + Y(mn) + '" text-anchor="end">' + fmt(mn) + "</text>";
+    if (o.fc) { var fx = X(o.fc.x); h += '<path class="bd" d="M' + lx + " " + ly + "L" + fx + " " + Y(o.fc.hi) + "L" + fx + " " + Y(o.fc.lo) + 'Z"/><path class="fc" d="M' + lx + " " + ly + "L" + fx + " " + Y(o.fc.y) + '"/>'; }
+    h += '<path class="ln" d="' + o.pts.map(function (p, i) { return (i ? "L" : "M") + X(p.x) + " " + Y(p.y); }).join("") + '"/>';
+    if (o.top != null) h += '<circle class="pt top" cx="' + X(o.pts[o.top].x) + '" cy="' + Y(o.pts[o.top].y) + '" r="5"/>';
+    if (o.top !== o.pts.length - 1) h += '<circle class="pt" cx="' + lx + '" cy="' + ly + '" r="5"/>';
+    h += '<line class="cx" y1="' + T + '" y2="' + (H - B) + '"/>';
+    reg[id] = { xs: o.pts.map(function (p) { return X(p.x); }), tips: o.pts.map(function (p) { return p.tip; }), now: o.now };
+    return '<div class="ct-h"><span>' + o.title + '</span><b id="' + id + 'v">' + o.now + '</b></div><svg class="ct" viewBox="0 0 ' + W + " " + H + '" data-ct="' + id + '" role="img" aria-label="' + Ui.esc(String(o.title).replace(/<[^>]*>/g, "") + " " + String(o.now).replace(/<[^>]*>/g, "")) + '">' + h + "</svg>";
+  }
+  function at(ev) {
+    var s = ev.target.closest ? ev.target.closest("svg[data-ct]") : null, c = s && reg[s.getAttribute("data-ct")]; if (!c) return;
+    var r = s.getBoundingClientRect(), k = Math.min(r.width / W, r.height / H), x = (ev.clientX - r.left - (r.width - W * k) / 2) / k, bi = 0;
+    c.xs.forEach(function (v, i) { if (Math.abs(v - x) < Math.abs(c.xs[bi] - x)) bi = i; });
+    var g = s.querySelector(".cx"); g.setAttribute("x1", c.xs[bi]); g.setAttribute("x2", c.xs[bi]); g.style.visibility = "visible";
+    document.getElementById(s.getAttribute("data-ct") + "v").innerHTML = c.tips[bi];
+  }
+  function out(ev) {
+    var s = ev.target.closest ? ev.target.closest("svg[data-ct]") : null, id = s && s.getAttribute("data-ct"); if (!id || !reg[id]) return;
+    s.querySelector(".cx").style.visibility = "hidden"; document.getElementById(id + "v").innerHTML = reg[id].now;
+  }
+  ["pointerdown", "pointermove"].forEach(function (n) { document.addEventListener(n, at); });
+  ["pointerout", "pointercancel"].forEach(function (n) { document.addEventListener(n, out); });
+  return { line: line, clear: function () { reg = {}; } };
+})();
+</script>
+<!-- /part:Chart -->
 <!-- part:FlowUI v202612251651 needs:Ui,Btn -->
 <style>
 /* FlowUI の見た目(部品の一部。他のアプリにそのまま移せる) */
@@ -1242,7 +1333,7 @@ window.GCal = (function () {
 </style>
 <script>
 (function () {
-  var VER = "202612251702";
+  var VER = "202612251706";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -2054,7 +2145,7 @@ window.GCal = (function () {
       lg2 += '<div class="led"><input type="text" data-l="' + i + '" data-f="name" value="' + esc(l.name) + '" aria-label="種目名"><input type="number" inputmode="numeric" data-l="' + i + '" data-f="n" value="' + esc(l.n) + '" aria-label="標準のセット数"></div>' +
         '<div class="led2"><input type="text" data-l="' + i + '" data-f="hint" value="' + esc(l.hint) + '" placeholder="目安">' +
         '<div class="mini">' + rb("↑", 'data-lup="' + i + '"') + rb("↓", 'data-ldn="' + i + '"') + rb("消す", 'data-ldel="' + i + '"') + '</div></div>' +
-        '<div class="led2"><input type="text" data-l="' + i + '" data-f="gear" value="' + esc(l.gear) + '" placeholder="ギア"><input type="text" data-l="' + i + '" data-f="result" value="' + esc(l.result) + '" placeholder="成果"><input type="text" data-l="' + i + '" data-f="part" value="' + esc(l.part) + '" placeholder="部位"></div>' +
+        '<div class="led2"><input type="text" data-l="' + i + '" data-f="gear" value="' + esc(l.gear) + '" placeholder="ギア"><input type="text" data-l="' + i + '" data-f="result" value="' + esc(l.result) + '" placeholder="成果"><input type="text" data-l="' + i + '" data-f="part" value="' + esc(l.part) + '" placeholder="' + (partGuess(l.name) ? "部位: " + partGuess(l.name) : "部位") + '" list="partlist"></div>' +
         '<textarea data-l="' + i + '" data-f="steps" placeholder="手順" class="u-mt4 mh48">' + esc(l.steps) + "</textarea>";
     });
     $("ledger").innerHTML = lg2; lists();
@@ -3334,8 +3425,54 @@ window.GCal = (function () {
     }
     $("an-fat").innerHTML = fatBars("精神的疲労", "fm") + fatBars("肉体的疲労", "fatigue");
     renderAnalMind(ds); renderAnalSleep(ds);
-    /* 成長予測は参考・ダミー(実測ではない。計算の根拠は作らない) */
-    $("an-grow").innerHTML = ["筋肥大", "筋持久力", "瞬発力"].map(function (nm, k) { return '<div class="tg"><span>' + nm + "</span><b>ダミー</b></div>" + '<div class="gb"><i style="width:' + [40, 55, 30][k] + '%"></i></div>'; }).join("");
+    renderParts(); renderLifts();
+  }
+
+  /* 部位: 台帳の『部位』(・や、で区切れば両方に数える)。空なら種目名から見当をつける */
+  var PARTS = [["腹", /クランチ|腹|プランク|アブ|レッグレイズ|シットアップ|コア/], ["脚", /スクワット|レッグ|ランジ|カーフ|ブルガリアン|ヒップ|ルーマニアン|脚/], ["肩", /ショルダー|サイドレイズ|リアレイズ|フロントレイズ|ミリタリー|オーバーヘッドプレス|アップライト|リアデルト|肩/],
+    ["背中", /ラット|懸垂|チンニング|プルアップ|プルダウン|ロウ|ローイング|ロー$|ローマシン|デッドリフト|シュラッグ|バックエクステンション|背中/], ["腕", /カール|トライセプス|プレスダウン|スカルクラッシャー|キックバック|フレンチプレス|腕$/], ["胸", /ベンチ|チェスト|インクライン|デクライン|フライ|ディップ|腕立て|プッシュアップ|ペック|胸/]];
+  function partGuess(name) { for (var i = 0; i < PARTS.length; i++) if (PARTS[i][1].test(name || "")) return PARTS[i][0]; return ""; }
+  function partsOf(name) {
+    var l = ledFind(name), p = String((l && l.part) || "").split(/[、,・\/]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (p.length) return p;
+    var g = partGuess(name); return [g || "部位なし"];
+  }
+  function partSets(from) {   // from から7日間の、部位ごとの済みのセット数
+    var o = {};
+    for (var j = 0; j < 7; j++) ((S.sessions[shiftDay(from, j)] || {}).entries || []).forEach(function (e) {
+      var n = (e.sets || []).filter(Lift.done).length; if (n) partsOf(e.ex).forEach(function (p) { o[p] = (o[p] || 0) + n; });
+    });
+    return o;
+  }
+  function renderParts() {
+    var t = dstr(new Date()), sun = shiftDay(t, -wdOf(t)), wk = [], all = {}, mx = 1, i, h = "";
+    for (i = 5; i >= 0; i--) wk.push({ d: shiftDay(sun, -7 * i), v: partSets(shiftDay(sun, -7 * i)) });
+    wk.forEach(function (w) { Object.keys(w.v).forEach(function (p) { all[p] = (all[p] || 0) + w.v[p]; if (w.v[p] > mx) mx = w.v[p]; }); });
+    var order = PARTS.map(function (x) { return x[0]; });
+    Object.keys(all).sort(function (a, b) { return (a === "部位なし") - (b === "部位なし") || (wk[5].v[b] || 0) - (wk[5].v[a] || 0) || all[b] - all[a] || order.indexOf(a) - order.indexOf(b); }).forEach(function (p) {
+      h += '<div class="pw"><span>' + esc(p) + '</span><div class="cols">' + wk.map(function (w, k) { var v = w.v[p] || 0; return '<i class="' + (k === 5 ? "on" : "") + '" style="height:' + (v ? 4 + Math.round(28 * v / mx) : 2) + 'px" title="' + md(w.d) + "〜 " + v + 'セット"></i>'; }).join("") + "</div><b>" + (wk[5].v[p] || 0) + '</b><span class="r">先週 ' + (wk[4].v[p] || 0) + "</span></div>";
+    });
+    $("an-part").innerHTML = h || Ui.empty("記録なし");
+  }
+  /* 種目の伸び: 直近12週。重さのある種目は推定の1回最大 kg、重さなしは最多回数。足りる記録があれば4週間後の見込みも出す */
+  function liftSeries(name, days) {
+    var t = dstr(new Date()), from = shiftDay(t, -days), a = histOf(name).filter(function (x) { return x.date >= from; }), kg = a.filter(function (x) { return x.best.e1; }).length * 2 >= a.length;
+    var pts = a.filter(function (x) { return kg ? x.best.e1 : x.best.r0; }).map(function (x) { return { x: dayNum(x.date), y: kg ? x.best.e1 : x.best.r0, date: x.date, sets: x.sets }; });
+    return { name: name, kg: kg, pts: pts, fc: Trend.fit(pts, dayNum(t) + 28) };
+  }
+  function renderLifts() {
+    Chart.clear();
+    var ix = lx(), rows = Object.keys(ix).map(function (n) { return liftSeries(n, 84); }).filter(function (s) { return s.pts.length >= 2; })
+      .sort(function (a, b) { return b.pts[b.pts.length - 1].x - a.pts[a.pts.length - 1].x || b.pts.length - a.pts.length; });
+    var h = rows.map(function (s) {
+      var u = s.kg ? " kg" : " 回", f = s.pts[0], l = s.pts[s.pts.length - 1], dif = l.y - f.y, top = 0, fc = s.fc, x0 = f.x, r = "";
+      function v(y) { return s.kg ? numTxt(y) : String(Math.round(y)); }
+      s.pts.forEach(function (p, i) { if (p.y > s.pts[top].y + 0.01) top = i; p.tip = md(p.date) + " " + esc(setsTxt([p.sets.reduce(function (a, b) { return (s.kg ? Lift.e1(Lift.num(b.w), Lift.num(b.r)) > Lift.e1(Lift.num(a.w), Lift.num(a.r)) : Lift.num(b.r) > Lift.num(a.r)) ? b : a; })])) + (s.kg ? " → " + v(p.y) + u : ""); });
+      r = '<div class="lf">' + Chart.line({ title: esc(s.name), now: v(l.y) + u + ' <span class="df">' + (Math.abs(dif) < 0.05 ? "±0" : (dif > 0 ? "+" : "−") + v(Math.abs(dif))) + "</span>", pts: s.pts, top: top || null, fmt: function (y) { return String(Math.round(y)); }, x0: x0, x1: fc ? dayNum(dstr(new Date())) + 28 : l.x, fc: fc ? { x: dayNum(dstr(new Date())) + 28, y: fc.y, lo: fc.lo, hi: fc.hi } : null });
+      if (fc) r += '<div class="ct-h"><span>4週間後の見込み</span><b class="s">' + ["下がり気味", "横ばい", "伸び"][fc.dir + 1] + " " + (v(fc.lo) === v(fc.hi) ? "" : v(fc.lo) + "〜") + v(fc.hi) + u + "</b></div>";
+      return r + "</div>";
+    });
+    $("an-lift").innerHTML = h.length ? h.slice(0, 4).join("") + (h.length > 4 ? '<details class="more"><summary>ほか ' + (h.length - 4) + " 種目</summary>" + h.slice(4).join("") + "</details>" : "") : Ui.empty("記録なし");
   }
 
   /* AI に渡す文章。体重・身長・年齢・性別・目標カロリーは、チェックしたときだけ入れる */
