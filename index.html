@@ -29,7 +29,7 @@ window.Theme = (function () {
 })();
 /* /part:Theme */
 </script>
-<title>body_make 版 202612251706</title>
+<title>body_make 版 202612251708</title>
 <style>
 :root{--f1:22px;--f2:15px;--f3:12px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tap:44px;--navh:58px;
 color-scheme:dark;--page:#080b0f;--bg:#0f1419;--card:#18202a;--card2:#212c3a;--line:#2e3b4d;--txt:#e8eef5;--sub:#9dafc4;--acc:#2f6fed;--on-acc:#fff;--acc-t:#8ab8ff;--mark:#4b8bf5;--ok:#35c98f;--on-ok:#04200f;--ok-t:#5bdba8;--warn:#f5a524;--warn-t:#f8bd5c;--bad:#e5484d;--on-bad:#fff;--bad-t:#ff9ea1;--off:#46566c;--soft:#15263f;--soft-t:#d3e4ff;--shade:rgba(0,0,0,.55);--lift:0 4px 18px rgba(0,0,0,.45);--orb1:rgba(75,139,245,.14);--orb2:rgba(75,139,245,.42)}
@@ -97,15 +97,28 @@ i.d.c-hi{background:var(--bad);border-color:var(--bad)}
 i.d.f-ok{background:var(--ok);border-color:var(--ok)}
 i.d.f-mid{background:var(--warn);border-color:var(--warn)}
 i.d.f-hi{background:var(--bad);border-color:var(--bad)}
-.pbtn{background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);padding:9px 8px;font-size:var(--f3);white-space:nowrap}
+.pbtn{background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);min-height:38px;padding:0 var(--s2);font-size:var(--f3);white-space:nowrap}
 .pbtn.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:700}
-.meal{border-top:1px solid var(--line);padding-top:8px;margin-top:var(--s1)}
-.meal:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.meal{border-top:1px solid var(--line)}
+.meal:first-of-type{border-top:0}
+.meal summary{display:grid;grid-template-columns:3.6em 1fr auto;gap:var(--s1);align-items:center;min-height:var(--tap);padding:0;list-style:none;font-weight:400}
+.meal summary::-webkit-details-marker{display:none}
+.meal summary b{font-size:var(--f2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meal summary span{font-size:var(--f3);color:var(--sub);white-space:nowrap}
+.meal[open]{padding-bottom:var(--s3)}
+.one{display:flex!important;justify-content:space-between;align-items:center;margin-bottom:var(--s1)}
+.one span,.fitb span{font-size:var(--f3);color:var(--sub);font-weight:400}
+.pbtn .ic{vertical-align:-.2em;margin-right:4px;color:var(--acc-t)}
+.fitb{align-items:center;background:none;border:0;border-top:1px solid var(--line);margin:0;min-height:var(--tap);padding:0;color:var(--txt)}
+.fitb b{font-size:var(--f2)!important}
+.sheetft{display:grid;grid-template-columns:1fr 2fr;gap:var(--s1);margin-top:var(--s3)}
 .meal .seg{margin-top:var(--s1)}
 .meal .seg button{padding:8px 4px;font-size:var(--f3)}
 .fl{display:grid;grid-template-columns:1fr auto auto;gap:var(--s1);align-items:center}
 .nrb{display:flex;justify-content:space-between;gap:var(--s1);width:100%;text-align:left;margin-top:var(--s1)}
-.nrb b{font-weight:500;font-size:var(--f3)}
+.nrb b{font-weight:500;font-size:var(--f3);text-align:left}
+#nsr_m,#nsr_l{max-height:38vh;overflow:auto}
+.wrapb>.pbtn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .nrb span{color:var(--sub);font-size:var(--f3);white-space:nowrap}
 .nsr{margin:0 0 10px}
 .nsr .nrb{width:100%;box-sizing:border-box}
@@ -235,7 +248,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">版 202612251706</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">版 202612251708</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
 <div class="daybar u-hide" id="daybar">
   <button class="btn sub sm" id="dprev">‹</button>
   <input type="date" id="date">
@@ -322,9 +335,11 @@ input[type=checkbox]{width:22px;height:22px}
 
 <section class="view" id="view-food">
   <div class="card" id="foodtop"></div>
-  <div class="card" id="addcard">
-    <div class="wrapb u-mb10 u-hide" id="quick"></div>
-    <div class="fl2 u-hide u-mt0 u-mb10" id="setrow"><select id="setsel"></select><button class="btn sub sm p912" id="useset">セットを入れる</button></div>
+  <div class="card u-hide" id="onetap"></div>
+  <div class="card u-hide" id="fitcard"></div>
+  <div class="card u-hide" id="mealcard"><div id="meals"></div></div>
+  <div class="card u-hide" id="mealscore"></div>
+  <div class="sheet u-hide" id="addsheet">
     <div class="nsr u-m0"><input type="search" id="nsq_m" placeholder="食べたもの" aria-label="食べたもの" autocomplete="off"><div id="nsr_m"></div></div>
     <div class="fi" id="ainfo"></div>
     <div class="qrow"><button id="aqm" aria-label="量を減らす">−</button><input type="number" inputmode="decimal" step="any" id="aq" placeholder="量 ×1" aria-label="量"><button id="aqp" aria-label="量を増やす">＋</button></div>
@@ -334,10 +349,8 @@ input[type=checkbox]{width:22px;height:22px}
       <div class="kg3 ml"><div><label for="ak">kcal</label><input type="number" inputmode="numeric" id="ak"></div><div><label for="ag">たんぱく質 g</label><input type="number" inputmode="decimal" step="any" id="ag"></div><div><label for="afa">脂質 g</label><input type="number" inputmode="decimal" step="any" id="afa"></div></div>
       <div class="kg ml"><div><label for="acb">炭水化物 g</label><input type="number" inputmode="decimal" step="any" id="acb"></div><div><label for="afb">食物繊維 g</label><input type="number" inputmode="decimal" step="any" id="afb"></div></div>
     </details>
-    <button class="btn u-w100 u-mt10" id="addmeal">足す</button>
+    <div class="sheetft"><button class="btn sub" id="addclose">閉じる</button><button class="btn" id="addmeal">足す</button></div>
   </div>
-  <div class="card u-hide" id="mealcard"><div id="meals"></div></div>
-  <div class="card u-hide" id="mealscore"></div>
   <div class="card">
     <details>
       <summary>食べ物の目安</summary>
@@ -468,6 +481,7 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="msg w" id="slimwarn"></div>
     <label class="f">重点</label>
     <div class="wrapb" id="focusbox"></div>
+    <div class="kg ml u-mt10"><div><label for="g-tk">自分で決めた目標 kcal</label><input type="number" inputmode="numeric" id="g-tk" data-gt="tk"></div><div><label for="g-tp">自分で決めた目標 たんぱく質 g</label><input type="number" inputmode="numeric" id="g-tp" data-gt="tp"></div></div>
     <div class="sub u-mt10" id="tgtline"></div>
     <div class="msg w" id="setmsg"></div>
   </div>
@@ -1322,18 +1336,18 @@ window.GCal = (function () {
 .w90{width:90px!important}
 .mh48{min-height:48px!important}.mh56{min-height:56px!important}.mh70{min-height:70px!important}
 .fb i.vol{background:var(--mark)}
-.mr1{display:grid;grid-template-columns:104px 1fr auto;gap:6px;align-items:center}
+.mr1{display:grid;grid-template-columns:104px 1fr;gap:6px;align-items:center}
 .mr1 input[type=time]{padding:9px 4px}
-.mr2{display:grid;grid-template-columns:40px 60px 40px 1fr;gap:6px;align-items:center;margin-top:6px}
+.mr2{display:grid;grid-template-columns:var(--tap) 1fr var(--tap) auto;gap:6px;align-items:center;margin-top:6px}
 .mr2 button{background:var(--card2);border:1px solid var(--line);border-radius:var(--r1);color:var(--txt);font-size:18px;height:38px}
 .mr2 input{text-align:center;padding:8px 2px}
 .mr2 span{font-size:var(--f3);color:var(--sub);text-align:right}
-.meal details summary,#adet summary{font-size:var(--f3);font-weight:400;color:var(--sub);padding:6px 0 2px}
-.meal .kg3,#adet .kg3,.meal .kg,#adet .kg{margin-top:6px}
+#adet summary{font-size:var(--f3);font-weight:400;color:var(--sub);padding:6px 0 2px}
+.meal .kg3,#adet .kg3,.meal .kg,#adet .kg,.meal .mr1{margin-top:6px}
 </style>
 <script>
 (function () {
-  var VER = "202612251706";
+  var VER = "202612251708";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -1364,7 +1378,7 @@ window.GCal = (function () {
     return memStore || { ledger: [], sessions: {} };
   }
   function saveNow() {
-    LX = null; stale(tab);
+    LX = null; FX = null; stale(tab);
     if (syncSnap) syncSnap = DriveSync.track(syncView(), SYNC_NAMES, syncSnap);
     try {
       localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true;
@@ -2068,16 +2082,16 @@ window.GCal = (function () {
   function paintFood() {
     var s = sess(false) || newDay(), mhh = "";
     if (openDay !== cur) { openDay = cur; openMeals = {}; }
-    (s.food || []).forEach(function (m, i) {
-      mhh += '<div class="meal"><div class="mr1"><input type="time" data-ftm="' + i + '" value="' + esc(m.tm) + '" aria-label="食べた時刻"><input type="text" list="foodlist" data-food="' + i + '" value="' + esc(m.t) + '" placeholder="食べたもの">' +
-        sb("消す", 'data-fdel="' + i + '"', "p98") + '</div>' +
-        '<div class="mr2">' + rb("−", 'data-qm="' + i + ',-1" aria-label="量を減らす"') + '<input type="number" inputmode="decimal" step="any" data-fq="' + i + '" value="' + esc(m.q) + '" placeholder="×1" aria-label="量">' + rb("＋", 'data-qm="' + i + ',1" aria-label="量を増やす"') + '<span data-msum="' + i + '">' + esc(mealSum(m)) + '</span></div>' +
-        '<details data-md="' + i + '"' + (openMeals[i] ? " open" : "") + '><summary>詳細</summary>' +
+    (s.food || []).map(function (m, i) { return [m, i]; }).sort(function (a, b) { var x = a[0].tm || "99", y = b[0].tm || "99"; return x < y ? -1 : x > y ? 1 : a[1] - b[1]; }).forEach(function (mi) {
+      var m = mi[0], i = mi[1];
+      mhh += '<details class="meal" data-md="' + i + '"' + (openMeals[i] ? " open" : "") + '><summary><span class="tm">' + esc(m.tm || "—") + "</span><b>" + esc(m.t || "食事") + (nz(m.q) && nz(m.q) !== 1 ? " ×" + esc(m.q) : "") + '</b><span data-msum="' + i + '">' + esc(mealSum(m)) + "</span></summary>" +
+        '<div class="mr1"><input type="time" data-ftm="' + i + '" value="' + esc(m.tm) + '" aria-label="食べた時刻"><input type="text" list="foodlist" data-food="' + i + '" value="' + esc(m.t) + '" placeholder="食べたもの" aria-label="食べたもの"></div>' +
+        '<div class="mr2">' + rb("−", 'data-qm="' + i + ',-1" aria-label="量を減らす"') + '<input type="number" inputmode="decimal" step="any" data-fq="' + i + '" value="' + esc(m.q) + '" placeholder="×1" aria-label="量">' + rb("＋", 'data-qm="' + i + ',1" aria-label="量を増やす"') + sb("消す", 'data-fdel="' + i + '"') + '</div>' +
         '<div class="fi" data-fi="' + i + '">' + esc(foodInfo(foodFind(m.t))) + "</div>" +
         '<div class="kg3 ml"><div><label>kcal</label><input type="number" inputmode="numeric" data-fk="' + i + '" value="' + esc(m.k) + '"></div><div><label>たんぱく質 g</label><input type="number" inputmode="decimal" data-fg="' + i + '" value="' + esc(m.g) + '"></div><div><label>脂質 g</label><input type="number" inputmode="decimal" step="any" data-fa="' + i + '" value="' + esc(m.fa) + '"></div></div>' +
         '<div class="kg ml"><div><label>炭水化物 g</label><input type="number" inputmode="decimal" step="any" data-cb="' + i + '" value="' + esc(m.cb) + '"></div><div><label>食物繊維 g</label><input type="number" inputmode="decimal" step="any" data-ffb="' + i + '" value="' + esc(m.fb) + '"></div></div><div class="seg">';
       ["少なめ", "ふつう", "食べ過ぎ"].forEach(function (lb, k) { mhh += rb(lb, 'data-fo="' + i + "," + (k + 1) + '"', onc(m.o === k + 1)); });
-      mhh += '</div><div class="wrapb u-mt8">' + rb("たんぱく質", 'data-fp="' + i + '"', onc(m.p, "pbtn")) + rb("睡眠にプラス", 'data-mslp="' + i + '"', onc(slpMark(m), "pbtn")) + "</div></details></div>";
+      mhh += '</div><div class="wrapb u-mt8">' + rb("たんぱく質", 'data-fp="' + i + '"', onc(m.p, "pbtn")) + rb("睡眠にプラス", 'data-mslp="' + i + '"', onc(slpMark(m), "pbtn")) + "</div></details>";
     });
     $("meals").innerHTML = mhh; renderFoods();
     show($("mealcard"), !!mhh);
@@ -2163,6 +2177,7 @@ window.GCal = (function () {
   function dockState() {
     var s = S.sessions[cur] || {}, es = s.entries || [], ac, its = planItems(cur);
     if (tab === "home") { var nx = nextMove(); return { info: nx.info ? [esc(nx.info)] : null, left: { label: "＋", act: "fab", name: "計画・実績を入れる" }, label: nx.label, act: nx.act, done: !nx.act }; }
+    if (tab === "food") return { label: "食べたものを入れる", act: "food-add", icon: "plus" };
     if (tab === "mind") return { label: run ? "やめる" : "始める", act: "breath", icon: run ? "stop" : "play" };
     if (tab === "train") {
       if (!es.length) {
@@ -2196,6 +2211,7 @@ window.GCal = (function () {
     if (a === "go-fat") { fatOpen = true; showTab("home"); render(); try { $("fatpanel").scrollIntoView({ block: "center" }); } catch (e) {} return; }
     if (a === "go-food") { showTab("food"); return; }
     if (a === "go-train") { showTab("train"); if (!((S.sessions[cur] || {}).entries || []).length) a = "tr-start"; else return; }
+    if (a === "food-add") { openAdd(); return; }
     if (a === "tr-start") { fillPlan(); saveNow(); render(); return; }
     if (a === "tr-last") { S.sessions[lastTrain()].entries.forEach(function (e) { addEntry(e.ex, e.sets.length); }); saveNow(); render(); return; }
     if (a === "tr-add") { $("addname").focus(); return; }
@@ -2353,6 +2369,7 @@ window.GCal = (function () {
     if (t.getAttribute("data-mt") != null) { S.goal.mt = S.goal.mt || {}; S.goal.mt[t.getAttribute("data-mt")] = t.value; saveSoon(); return; }
     if (t.id === "sleep" || t.id === "rhr" || t.id === "hrv" || t.id === "vo2" || t.id === "bed") { sess(true)[t.id] = t.value; saveSoon(); return; }
     if (t.id === "range") { refreshPreview(); return; }
+    if (t.getAttribute("data-gt") != null) { if (t.value === "") delete S.goal[t.getAttribute("data-gt")]; else S.goal[t.getAttribute("data-gt")] = t.value; saveSoon(); return; }
     if (t.getAttribute("data-prof") != null) { S.profile[t.getAttribute("data-prof")] = t.value; saveSoon(); return; }
     if (t.getAttribute("data-fq") != null) {
       var qi = +t.getAttribute("data-fq"), qm = sess(true).food[qi];
@@ -2610,15 +2627,9 @@ window.GCal = (function () {
   });
   $("save").addEventListener("click", saveNow);
   $("addsetdef").addEventListener("click", function () { S.sets.push({ name: "", items: [{ f: "", q: 1 }] }); saveNow(); renderFoods(); var d = document.querySelector("#view-food details:last-of-type"); if (d) d.open = true; });
-  $("useset").addEventListener("click", function () {
-    var v = $("setsel").value, st = v === "" ? null : S.sets[+v];
-    if (!st) return;
-    var s = sess(true);
-    (st.items || []).forEach(function (it) { if (it && it.f) { var m = mealFrom(it.f, nz(it.q) || 1), tm = addTime(); if (tm) m.tm = tm; s.food.push(m); } });
-    atmTouched = false; saveNow(); render();
-  });
   $("addfood").addEventListener("click", function () { S.foods.push({ name: "", sat: "", p: "", gi: "", u: "", k: "", fa: "", cb: "" }); saveNow(); render(); var d = document.querySelector("#view-food details:last-of-type"); if (d) d.open = true; });
   $("addmeal").addEventListener("click", addMeal);
+  $("addclose").addEventListener("click", closeAdd);
   function addStep(d) { var q = nz($("aq").value) || 1; $("aq").value = d < 0 ? Math.max(0.5, Math.ceil(q * 2 - 1) / 2) : Math.floor(q * 2 + 1) / 2; }
   $("aqm").addEventListener("click", function () { addStep(-1); });
   $("aqp").addEventListener("click", function () { addStep(1); });
@@ -2627,7 +2638,14 @@ window.GCal = (function () {
   $("view-food").addEventListener("click", function (ev) {
     var t = ev.target.closest ? ev.target.closest("button") : null; if (!t) return;
     var qn = t.getAttribute("data-quick"), pk = t.getAttribute("data-pick"), ms = t.getAttribute("data-mslp"), fs = t.getAttribute("data-fslp");
-    if (qn != null) { pickName(qn); return; }
+    var on1 = t.getAttribute("data-one"), ft = t.getAttribute("data-fit");
+    if (qn != null) { var lm = (foodIndex()[qn] || {}).m; if (lm) { lm = clone(lm); lm.o = 2; putMeals([timed(lm)]); } return; }
+    if (on1 != null) { oneTap(on1); return; }
+    if (ft != null) {
+      if (ft.charAt(0) === "s") oneTap(ft);
+      else { var fa3 = ft.slice(1).split(","), ff3 = S.foods[+fa3[0]]; if (ff3) putMeals([timed(mealFrom(ff3.name, +fa3[1]))]); }
+      return;
+    }
     if (pk != null) { var pf = S.foods[+pk]; if (pf) pickName(pf.name); return; }
     if (ms != null) {
       var m = sess(true).food[+ms]; if (!m) return;
@@ -2722,13 +2740,14 @@ window.GCal = (function () {
   /* 基礎代謝=推定式(ミフリン式)×活動レベル。消費は誤差が大きいので幅で出し、下限は基礎代謝を下回らない。当日のトレ量での増減は入れない */
   function targets() {
     var p = S.profile || {}, w = nz(p.w), h = nz(p.h), a = nz(p.age), ai = parseInt(p.act, 10);
-    if (!w || !h || !a || !(ai >= 0 && ai < ACT.length) || (p.sex !== "m" && p.sex !== "f")) return null;
+    var gk = nz((S.goal || {}).tk), gp = nz((S.goal || {}).tp);   // 自分で決めた目標があれば、そのまま使う
+    if (!w || !h || !a || !(ai >= 0 && ai < ACT.length) || (p.sex !== "m" && p.sex !== "f")) return gk && gp ? { kLo: gk, kHi: gk, pLo: gp, pHi: gp, tol: gk * 0.05 } : null;
     var bmr = 10 * w + 6.25 * h - 5 * a + (p.sex === "f" ? -161 : 5), tdee = bmr * ACT[ai];
     var g = S.goal || {}, dir = g.dir || "維持", slim = dir === "減量" && g.pace === "slim";
     var rt = dir === "増量" ? [1.05, 1.12] : slim ? [0.70, 0.78] : dir === "減量" ? [0.82, 0.90] : [0.97, 1.03];
     var pr = dir === "減量" ? (slim ? [2.0, 2.4] : [1.8, 2.2]) : [1.6, 2.0];
     var lo = r50(Math.max(bmr, tdee * rt[0])), hi = Math.max(r50(tdee * rt[1]), lo + 100);
-    return { kLo: lo, kHi: hi, pLo: Math.round(w * pr[0]), pHi: Math.round(w * pr[1]) };
+    return { kLo: gk || lo, kHi: gk || hi, pLo: gp || Math.round(w * pr[0]), pHi: gp || Math.round(w * pr[1]), tol: gk ? gk * 0.05 : 0 };
   }
   function eaten(date) {
     var s = S.sessions[date], r = { k: 0, g: 0, f: 0, c: 0, n: 0, p: false };
@@ -2879,7 +2898,7 @@ window.GCal = (function () {
     }
     if (a === "go-fat") { closeSheet(); fatOpen = true; saveNow(); showTab("home"); render(); return; }
   }
-  $("sheetbg").addEventListener("click", function () { closeSheet(); saveNow(); render(); });
+  $("sheetbg").addEventListener("click", function () { if (!sheetMode) { closeAdd(); return; } closeSheet(); saveNow(); render(); });
 
   /* ---- 画面 ---- */
   function showTab(t) {
@@ -2986,22 +3005,87 @@ window.GCal = (function () {
     $("ainfo").textContent = t;
   }
   function addTime() { var v = $("atm").value; if (atmTouched) return v; return cur === dstr(new Date()) ? nowHm() : ""; }
-  /* よく食べるもの(直近30日で回数の多い順、8つまで) */
-  function quickNames() {
-    var t = dstr(new Date()), from = shiftDay(t, -30), c = {}, last = {};
-    Object.keys(S.sessions).forEach(function (d) {
-      if (d < from) return;
-      ((S.sessions[d] || {}).food || []).forEach(function (m) { if (!m || !String(m.t || "").trim()) return; c[m.t] = (c[m.t] || 0) + 1; if (!last[m.t] || d > last[m.t]) last[m.t] = d; });
+  /* ---- 1回押すだけで入れる: 計画どおり・昨日と同じ・セット・よく食べるもの(前に食べたときの量と数字のまま) ---- */
+  var FX = null;
+  function foodIndex() {   // 名前 → {c: 直近30日の回数, d: 最後の日, m: 最後の記録}
+    if (FX) return FX;
+    FX = {}; var from = shiftDay(dstr(new Date()), -30);
+    Object.keys(S.sessions).sort().forEach(function (d) {
+      ((S.sessions[d] || {}).food || []).forEach(function (m) { if (!m || !String(m.t || "").trim()) return; var x = FX[m.t] || (FX[m.t] = { c: 0 }); if (d >= from) x.c++; x.d = d; x.m = m; });
     });
-    return Object.keys(c).sort(function (a, b) { return c[b] - c[a] || (last[b] > last[a] ? 1 : last[b] < last[a] ? -1 : 0); }).slice(0, 8);
+    return FX;
+  }
+  function quickNames() {
+    var x = foodIndex();
+    return Object.keys(x).filter(function (n) { return x[n].c; }).sort(function (a, b) { return x[b].c - x[a].c || (x[b].d > x[a].d ? 1 : x[b].d < x[a].d ? -1 : 0); }).slice(0, 8);
+  }
+  function hasMeal(list, m) { return list.some(function (x) { return x.t === m.t && (x.tm || "") === (m.tm || ""); }); }
+  function copyFrom() {   // 昨日の食事。無ければ、7日前までで一番近い日
+    for (var i = 1; i <= 7; i++) { var d = shiftDay(cur, -i), f = ((S.sessions[d] || {}).food || []).filter(function (m) { return m && (m.t || nz(m.k)); }); if (f.length) return { d: d, name: i === 1 ? "昨日" : md(d), food: f }; }
+    return null;
+  }
+  function copyGroups() {
+    var c = copyFrom(); if (!c) return null;
+    var now = (S.sessions[cur] || {}).food || [], left = c.food.filter(function (m) { return !hasMeal(now, m); }), by = {}, ord = [];
+    left.forEach(function (m) { if (!m.tm) return; if (!by[m.tm]) { by[m.tm] = []; ord.push(m.tm); } by[m.tm].push(m); });
+    return { name: c.name, left: left, groups: ord.sort().map(function (t) { return { tm: t, items: by[t] }; }) };
+  }
+  function putMeals(items, what) {
+    if (!items.length) return;
+    var day = cur, list = sess(true).food, add = items.map(clone);
+    add.forEach(function (m) { list.push(m); });
+    saveNow(); render();
+    Toast.show((what || add[0].t) + (add.length > 1 ? " " + add.length + "品" : "") + " を入れました", { undo: function () { var f = (S.sessions[day] || {}).food || []; add.forEach(function (m) { var i = f.indexOf(m); if (i >= 0) f.splice(i, 1); }); openMeals = {}; saveNow(); render(); } });
+  }
+  function timed(m) { var t = cur === dstr(new Date()) ? nowHm() : ""; if (t) m.tm = t; else delete m.tm; return m; }
+  function setMeals(st) { return ((st && st.items) || []).filter(function (it) { return it && it.f; }).map(function (it) { return timed(mealFrom(it.f, nz(it.q) || 1)); }); }
+  function planMeals() { var now = (S.sessions[cur] || {}).food || []; return (planBox(cur).fp || []).filter(function (x) { return x && x.t && !now.some(function (m) { return m.t === x.t; }); }); }
+  function names(items) { return esc(items[0].t || "食事") + (items.length > 1 ? "ほか" + (items.length - 1) : ""); }
+  function renderOneTap() {
+    var h = "", pm = planMeals(), c = copyGroups(), q = quickNames(), x = foodIndex();
+    if (pm.length) h += Btn.html("計画どおり<span>" + pm.length + "品</span>", { kind: "sub", icon: false, wide: true, cls: "one", attr: 'data-one="plan"' });
+    if (c && c.left.length) h += Btn.html(c.name + "と同じ<span>" + c.left.length + "品</span>", { kind: "sub", icon: false, wide: true, cls: "one", attr: 'data-one="all"' });
+    if (c && c.groups.length > 1) h += '<div class="wrapb">' + c.groups.slice(0, 5).map(function (g, i) { return rb('<span class="sub">' + esc(g.tm) + "</span> " + names(g.items), 'data-one="g' + i + '"', "pbtn"); }).join("") + "</div>";
+    var chips = S.sets.map(function (st, i) { var t = setTotal(st); return (st.items || []).some(function (it) { return it && it.f; }) ? rb(Btn.icon("list") + esc(st.name || "セット") + (t.k ? ' <span class="sub">' + fmt(t.k) + "</span>" : ""), 'data-one="s' + i + '"', "pbtn") : ""; }).join("") +
+      q.map(function (n) { var m = x[n].m; return rb(esc(n) + (nz(m.q) && nz(m.q) !== 1 ? " ×" + esc(m.q) : ""), 'data-quick="' + esc(n) + '"', "pbtn"); }).join("");
+    if (chips) h += '<div class="wrapb" id="quick">' + chips + "</div>";
+    $("onetap").innerHTML = h; show($("onetap"), !!h);
+    renderFit();
+  }
+  function oneTap(a) {
+    var c = copyGroups(), i = +a.slice(1);
+    if (a === "plan") putMeals(planMeals().map(function (x) { return timed(mealFrom(x.t, nz(x.q) || 1)); }), "計画の食事");
+    else if (a === "all" && c) putMeals(c.left, c.name + "と同じ食事");
+    else if (a.charAt(0) === "g" && c && c.groups[i]) putMeals(c.groups[i].items, c.name + " " + c.groups[i].tm + " の食事");
+    else if (a.charAt(0) === "s" && S.sets[i]) putMeals(setMeals(S.sets[i]), S.sets[i].name || "セット");
+  }
+  /* 残りの kcal とたんぱく質に合う、登録ずみの食べ物とセット。残りの上限を超えるものは出さない。
+     残りが多いときは、1食分(目標の3分の1)を的にする。近さ = たんぱく質の足りない割合×0.6 + kcal のずれ×0.4(小さい順に5つ。食べ物は1〜2単位で、近い方) */
+  function fitFoods() {
+    var T = targets(), E = eaten(cur); if (!T || cur < dstr(new Date())) return [];
+    var R = remain(T, E), hi = R.k[1], mid = Math.min((R.k[0] + R.k[1]) / 2, (T.kLo + T.kHi) / 6), rp = Math.min(R.p[0], T.pLo / 3), out = [];
+    if (!(hi > 0)) return [];
+    function score(k, p) { return 0.6 * (rp > 0 ? Math.max(0, rp - p) / rp : 0) + 0.4 * (mid > 0 ? Math.min(1, Math.abs(mid - k) / mid) : 0); }
+    S.foods.forEach(function (f, i) {
+      var k = nz(f.k), p = num0(f.p), b = null; if (!f.name || !k || p == null) return;
+      [1, 2].forEach(function (q) { if (k * q > hi) return; var s = score(k * q, p * q); if (!b || s < b.s - 1e-9) b = { s: s, id: "f" + i + "," + q, name: f.name + (q > 1 ? " ×" + q : ""), k: k * q, p: p * q }; });
+      if (b) out.push(b);
+    });
+    S.sets.forEach(function (st, i) { var t = setTotal(st); if (t.k && !t.miss && t.k <= hi) out.push({ s: score(t.k, t.g), id: "s" + i, name: st.name || "セット", k: t.k, p: t.g }); });
+    return out.sort(function (a, b) { return a.s - b.s || a.k - b.k; }).slice(0, 5);
+  }
+  function renderFit() {
+    var a = fitFoods();
+    $("fitcard").innerHTML = a.length ? '<div class="sh-h u-mt0">残りに合う食べ物</div>' + a.map(function (x) { return rb("<b>" + esc(x.name) + "</b><span>" + fmt(x.k) + " kcal・P " + fmt(x.p) + " g</span>", 'data-fit="' + x.id + '"', "nrb fitb"); }).join("") : "";
+    show($("fitcard"), !!a.length);
   }
   function renderAdd() {
-    var q = quickNames();
-    $("quick").innerHTML = q.map(function (n) { return rb(esc(n), 'data-quick="' + esc(n) + '"', "pbtn"); }).join("");
-    show($("quick"), !!q.length);
+    renderOneTap();
     if (atmDay !== cur) { atmDay = cur; atmTouched = false; }
     if (!atmTouched) $("atm").value = addTime();
   }
+  function openAdd() { Toast.hide(); atmTouched = false; $("atm").value = addTime(); show($("sheetbg"), true); show($("addsheet"), true); $("nsq_m").focus(); }
+  function closeAdd() { show($("sheetbg"), false); show($("addsheet"), false); }
   function addMeal() {
     var name = $("nsq_m").value.trim(), q = nz($("aq").value) || 1, typed = {}, any = false;
     Object.keys(ADDN).forEach(function (id) { var v = $(id).value; if (v !== "") { typed[ADDN[id]] = v; any = true; } });
@@ -3016,7 +3100,7 @@ window.GCal = (function () {
     addPick = null; atmTouched = false;
     ["nsq_m", "aq"].concat(Object.keys(ADDN)).forEach(function (id) { $(id).value = ""; });
     $("nsr_m").innerHTML = ""; $("ainfo").textContent = ""; $("adet").open = false;
-    saveNow(); render();
+    closeAdd(); saveNow(); render();
   }
   function mealSum(m) {
     var a = [];
@@ -3139,7 +3223,7 @@ window.GCal = (function () {
         (f.src ? '<div class="fl2"><input type="number" inputmode="decimal" step="any" data-fd="' + i + '" data-ff="ug" value="' + esc(f.ug) + '" placeholder="1単位 g"><span class="fi u-m0">100g ' + nv(f.src.k) + " kcal・P " + nv(f.src.p) + " g</span></div>" : "") + '<div class="wrapb u-mt8">' + rb("睡眠にプラス", 'data-fslp="' + i + '"', onc(slpMarkF(f), "pbtn")) + "</div></div>";
     });
     $("foods").innerHTML = h; $("foodlist").innerHTML = dl;
-    renderSets(); renderSetSel();
+    renderSets();
   }
   /* セット: 最小単位(食べ物の台帳の単位)× 量 の組。1回で食事(または計画)に入れる */
   function setTotal(st) {
@@ -3165,12 +3249,7 @@ window.GCal = (function () {
     $("sets").innerHTML = h;
   }
   function setOpts() { return S.sets.map(function (st, i) { return Ui.opt(i, st.name || "(名前なし)"); }).join(""); }
-  function renderSetSel() {
-    var cur0 = $("setsel").value;
-    $("setsel").innerHTML = setOpts();
-    if (cur0 !== "" && S.sets[+cur0]) $("setsel").value = cur0;
-    show($("setrow"), !!S.sets.length);
-  }
+  function renderSetSel() { renderOneTap(); }
   /* 食べ物の台帳の単位・kcal・たんぱく質 × 量 を食事の行に入れる(force=false は空欄のときだけ) */
   function isBlank(v) { return v === "" || v == null; }
   function applyUnit(m, i, force) {
@@ -3214,9 +3293,9 @@ window.GCal = (function () {
     if (!T) h = sb("プロフィールを入れる", 'data-tab="set"', "u-w100");
     else {
       var R = remain(T, E);
-      h = '<div class="meter"><div class="tg big"><span>残り</span><b>' + rangeTxt(R.k[0], R.k[1], "kcal") + "</b></div>" + Prog.bar(pct(E.k, T.kLo), { tone: E.k > T.kHi ? "mid" : E.k >= T.kLo ? "ok" : "" }) + "</div>" +
-        '<div class="meter"><div class="tg"><span>たんぱく質</span><b>目標 ' + rangeTxt(T.pLo, T.pHi, "g") + " / あと " + rangeTxt(R.p[0], R.p[1], "g") + "</b></div>" + Prog.bar(pct(E.g, T.pLo), { tone: E.g >= T.pLo ? "ok" : "" }) + "</div>" +
-        minor("目標", rangeTxt(T.kLo, T.kHi, "kcal"));
+      h = '<div class="meter"><div class="tg big"><span>残り</span><b>' + rangeTxt(R.k[0], R.k[1], "kcal") + "</b></div>" + Prog.bar(pct(E.k, T.kLo), { tone: E.k > T.kHi + T.tol ? "mid" : E.k >= T.kLo ? "ok" : "" }) + "</div>" +
+        '<div class="meter"><div class="tg"><span>たんぱく質 あと</span><b>' + rangeTxt(R.p[0], R.p[1], "g") + "</b></div>" + Prog.bar(pct(E.g, T.pLo), { tone: E.g >= T.pLo ? "ok" : "" }) + "</div>" +
+        minor("目標", rangeTxt(T.kLo, T.kHi, "kcal") + "・P " + rangeTxt(T.pLo, T.pHi, "g"));
     }
     h += minor("食べた", fmt(E.k) + " kcal / " + fmt(E.g) + " g" + (E.f ? " / 脂質 " + fmt(E.f) + " g" : "") + (E.c ? " / 炭水化物 " + fmt(E.c) + " g" : ""));
     var fpl = (planBox(cur).fp || []).filter(function (x) { return x && x.t; });
@@ -3225,7 +3304,7 @@ window.GCal = (function () {
     if (FD.length) h += minor("目安", FD.join(" / "), true);
     $("foodtop").innerHTML = h;
     Array.prototype.forEach.call(document.querySelectorAll("[data-msum]"), function (e) { var m = ((S.sessions[cur] || {}).food || [])[+e.getAttribute("data-msum")]; if (m) e.textContent = mealSum(m); });
-    renderMealScore();
+    renderMealScore(); renderFit();
   }
   function nextMove() {
     var s = S.sessions[cur], T = targets(), E = eaten(cur), t = dstr(new Date()), its = planItems(cur), ts = trainState(cur), es = (s && s.entries) || [];
@@ -3286,7 +3365,7 @@ window.GCal = (function () {
     else { total = (s.entries || []).length; done = Object.keys(names).length; }
     $("hday").textContent = md(cur) + "(" + WD[wdOf(cur)] + ")";
     tile("hc-train", "トレ", esc(m ? m.name : (s.menu || (its.length ? (planSrc(cur) === "rec" ? "繰り返し" : "計画あり") : "予定なし"))), done + "/" + total + " 種目", total ? pct(done, total) : null, total > 0 && done === total, true);
-    var got = T && E.k >= T.kLo && E.k <= T.kHi;
+    var got = T && E.k >= T.kLo - T.tol && E.k <= T.kHi + T.tol;
     tile("hc-food", "食事", T || E.k ? fmt(E.k) + " kcal" : "—", (T ? "/ " + esc(rangeTxt(T.kLo, T.kHi, "kcal")) + "<br>" : "") + E.n + " 食", T ? pct(E.k, T.kLo) : null, got);
     var bedT = (S.sleepfood || {}).bed || "", bedOk = false;
     if (s.bed) { var bp = hmMin(bedT), ba = hmMin(s.bed); if (bp != null && ba != null) bedOk = (ba < 720 ? ba + 1440 : ba) <= (bp < 720 ? bp + 1440 : bp); }
@@ -3345,6 +3424,7 @@ window.GCal = (function () {
     FOCI.forEach(function (f) { i = fl.indexOf(f); fh += rb((i >= 0 ? CIRC[i] + " " : "") + f, 'data-focus="' + f + '"', onc(i >= 0, "pbtn")); });
     $("focusbox").innerHTML = fh;
     renderSetInfo();
+    $("g-tk").value = g.tk == null ? "" : g.tk; $("g-tp").value = g.tp == null ? "" : g.tp;
     var sf = S.sleepfood || {}, c = slpCfg();
     $("sf-bed").value = c.bed; $("sf-hours").value = sf.hours == null ? c.hours : sf.hours; $("sf-per").value = sf.per == null ? c.per : sf.per; $("sf-plus").value = sf.plus == null ? c.plus : sf.plus;
   }
