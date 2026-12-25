@@ -2,13 +2,13 @@
 
 筋トレ・食事・疲労管理のアプリ(動く試作)。
 
-- 現在の版: 202612251716
+- 現在の版: 202612252233
 - トレ: 前回の重さと回数が最初から入る・下の大きなボタンで1セットずつ済みにする・休憩タイマー(種目ごとの秒数)・自己ベストの印・予定と繰り返しの計画・トレーニングの流れ(手順の箱)
 - 食事: 計画どおり・昨日と同じ・セット・よく食べるものを1回で入れる・残りの kcal とたんぱく質に合う食べ物の候補・食品データ(成分表)の検索・腹持ちと血糖値の概算・睡眠のための食事の点
 - 分析: 週の振り返り(トレ・食事・睡眠・疲労を1画面)・部位別の週のセット数・種目の伸びの図と、実際の記録から計算した4週間後の見込み・AI に渡す文章・CSV の取り込み
-- 呼吸ガイド(アプリ版はホーム画面のウィジェットから開ける)・通知・バックアップ・ドライブ同期・Google カレンダー・暗い/明るい配色
+- 呼吸ガイド(アプリ版はホーム画面のウィジェットから開ける)・朝と夜の通知(アプリ版。朝=予定、夜=まだ入れていないもの)・バックアップ(アプリ版は Documents に保存)・ドライブ同期・Google カレンダー・暗い/明るい配色
 - 公開ページ自体には個人の記録も食品データも入っていない
 - 公開ページ: https://gitwallaby.github.io/body_make/ (GitHub Pages を有効にしたあと)
 - 方針: 公開ページには画面だけを置き、体の数字・実際の記録・個人のメニューは置かない(データは端末内かスプレッドシートに持つ)。
-- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Lift・Trend・Chart は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
+- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Lift・Trend・Chart は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
 - 版は YYYYMMDDhhmm で表す。

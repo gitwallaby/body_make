@@ -29,7 +29,7 @@ window.Theme = (function () {
 })();
 /* /part:Theme */
 </script>
-<title>body_make 版 202612251716</title>
+<title>body_make 版 202612252233</title>
 <style>
 :root{--r0:4px;--f1:22px;--f2:15px;--f3:12px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tap:44px;--navh:58px;
 color-scheme:dark;--page:#080b0f;--bg:#0f1419;--card:#18202a;--card2:#212c3a;--line:#2e3b4d;--txt:#e8eef5;--sub:#9dafc4;--acc:#2f6fed;--on-acc:#fff;--acc-t:#8ab8ff;--mark:#4b8bf5;--ok:#35c98f;--on-ok:#04200f;--ok-t:#5bdba8;--warn:#f5a524;--warn-t:#f8bd5c;--bad:#e5484d;--on-bad:#fff;--bad-t:#ff9ea1;--off:#46566c;--soft:#15263f;--soft-t:#d3e4ff;--shade:rgba(0,0,0,.55);--lift:0 4px 18px rgba(0,0,0,.45);--orb1:rgba(75,139,245,.14);--orb2:rgba(75,139,245,.42)}
@@ -265,7 +265,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">版 202612251716</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">版 202612252233</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
 <div class="daybar u-hide" id="daybar">
   <button class="btn sub sm" id="dprev">‹</button>
   <input type="date" id="date">
@@ -465,6 +465,7 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="card"><div class="seg" id="thseg"></div></div>
   <h2>通知</h2>
   <div class="card">
+    <div id="nday"></div>
     <div id="ntf"></div>
     <button class="btn sub sm u-w100 u-mt8" id="ntfadd">通知を足す</button>
     <div class="msg" id="ntfmsg"></div>
@@ -529,8 +530,10 @@ input[type=checkbox]{width:22px;height:22px}
     <button class="btn sm sub u-mt8 wide" id="jsonexp">他のアプリ用に保存(日ごと・JSON)</button>
     <div class="btns">
       <button class="btn sm" id="bkup">バックアップを保存</button>
-      <label class="btn sm sub" for="impfile">バックアップを読む</label>
+      <label class="btn sm sub" for="impfile">バックアップから復元</label>
     </div>
+    <div class="sub u-mt6 u-hide" id="bkplace"></div>
+    <button class="btn sm sub wide u-mt8 u-hide" id="bkshare">ドライブなどに送る</button>
     <input type="file" id="impfile" class="hid" accept=".json,application/json">
     <div class="msg" id="msg2"></div>
     <label class="f" for="preview">プレビュー</label>
@@ -850,6 +853,131 @@ window.Rest = (function () {
 })();
 </script>
 <!-- /part:Rest -->
+<!-- part:Notifier v202612252233 needs:Ui,Btn -->
+<style>
+.nday{display:grid;grid-template-columns:1fr auto auto;gap:var(--s2);align-items:center;margin-bottom:var(--s2)}
+.nday input{width:auto}
+</style>
+<script>
+/* Notifier: スマホの通知の予約を、全部ここで扱う(Android のアプリ版だけ。ブラウザでは何もしない)。
+   Notifier.init({plugin: LocalNotifications を返す関数(無ければ null), groups: {名前: [番号の始め, 終わり]}, open: 通知を押したとき(extra を渡す), key: 押した通知を覚える名前})
+   Notifier.put(組, 通知の一覧, ask) = その組の予約を一覧と同じにする(変わったものだけ直す)。ask: true=許可を聞く / "once"=まだ聞いていないときだけ聞く。答え "ok"・"denied"・"none"(アプリ版ではない)
+   Notifier.days(組, {slots, conf, make, days}) = 1日1回の通知を、先の日の分まで作る。slots=[{key, name, time, night}]、make(key, 日付) → {title, body, open} か null(出さない)
+     night: 5時より前の時刻は、前の日の夜として扱う
+   Notifier.conf(slots, 保存した中身) = {key: {on, time}}(決めていない所は最初の値。最初はオン)
+   Notifier.mount(id, {slots, get, set}) = 設定の行(名前・時刻・入/切)。変えると set(key, {on, time}) */
+window.Notifier = (function () {
+  var o = {}, sent = {}, q = Promise.resolve(), HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+  function ln() { return o.plugin ? o.plugin() : null; }
+  function sig(n) { return JSON.stringify([n.title, n.body, n.extra || null, n.schedule.at ? +n.schedule.at : n.schedule]); }
+  function allow(L, ask) {
+    return L.checkPermissions().then(function (p) {
+      var d = p && p.display;
+      return d !== "granted" && (ask === true || (ask === "once" && d === "prompt")) ? L.requestPermissions() : p;
+    }).then(function (p) { return !!p && p.display === "granted"; });
+  }
+  function known(L, g) {
+    if (sent[g]) return Promise.resolve(sent[g]);
+    var r = o.groups[g];
+    return L.getPending().then(function (x) {
+      var m = {}; ((x && x.notifications) || []).forEach(function (n) { if (n.id >= r[0] && n.id <= r[1]) m[n.id] = { sig: "", at: Infinity }; });
+      return m;
+    });
+  }
+  function run(L, g, list, ask) {
+    var r = o.groups[g], want = {};
+    list.forEach(function (n) { if (n.id >= r[0] && n.id <= r[1]) want[n.id] = n; });
+    return known(L, g).then(function (old) {
+      var now = Date.now(), drop = Object.keys(old).filter(function (id) { return (!want[id] || sig(want[id]) !== old[id].sig) && old[id].at > now; }).map(function (id) { return { id: +id }; });
+      var add = Object.keys(want).filter(function (id) { return !old[id] || sig(want[id]) !== old[id].sig; }).map(function (id) { return want[id]; });
+      sent[g] = null;
+      return (drop.length ? L.cancel({ notifications: drop }) : Promise.resolve()).then(function () {
+        if (!list.length) { sent[g] = {}; return "ok"; }
+        return allow(L, ask).then(function (yes) {
+          if (!yes) return "denied";
+          add = add.filter(function (n) { return !n.schedule.at || +n.schedule.at > Date.now(); });
+          return (add.length ? L.schedule({ notifications: add }) : Promise.resolve()).then(function () {
+            var m = {}; Object.keys(want).forEach(function (id) { m[id] = { sig: sig(want[id]), at: want[id].schedule.at ? +want[id].schedule.at : Infinity }; });
+            sent[g] = m; return "ok";
+          });
+        });
+      });
+    });
+  }
+  function put(g, list, ask) {
+    var L = ln(); if (!L) return Promise.resolve("none");
+    var p = q.then(function () { return run(L, g, list, ask); });
+    q = p.catch(function () { sent[g] = null; });
+    return p;
+  }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function conf(slots, saved) {
+    var c = {}; saved = saved && typeof saved === "object" ? saved : {};
+    slots.forEach(function (s) { var x = saved[s.key] || {}; c[s.key] = { on: x.on !== false, time: HM.test(x.time || "") ? x.time : s.time }; });
+    return c;
+  }
+  function days(g, a) {
+    var lo = o.groups[g][0], c = conf(a.slots, a.conf), now = new Date(), out = [];
+    for (var i = -1; i < (a.days || 30); i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), ds = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
+      a.slots.forEach(function (s, k) {
+        var x = c[s.key]; if (!x.on) return;
+        var h = +x.time.slice(0, 2), at = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (s.night && h < 5 ? 1 : 0), h, +x.time.slice(3));
+        if (at <= now) return;
+        var m = a.make(s.key, ds); if (!m) return;
+        out.push({ id: lo + (Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000) % 100) * 10 + k, title: m.title, body: m.body, extra: { open: m.open, date: ds, key: s.key + ds }, schedule: { at: at, allowWhileIdle: true } });
+      });
+    }
+    return out;
+  }
+  /* 1つの通知は1回だけ効かせる(履歴から開き直したときに、前に押した分で画面が変わらないように) */
+  function tapped(ev) {
+    var x = ev && ev.notification && ev.notification.extra; if (!x || !o.open) return;
+    if (x.key) { try { if (localStorage.getItem(o.key) === x.key) return; localStorage.setItem(o.key, x.key); } catch (e) {} }
+    o.open(x);
+  }
+  function init(x) { o = x; var L = ln(); if (L && L.addListener) L.addListener("localNotificationActionPerformed", tapped); }
+  function mount(id, a) {
+    var el = document.getElementById(id);
+    function draw() {
+      var c = conf(a.slots, a.get());
+      el.innerHTML = a.slots.map(function (s) {
+        var x = c[s.key];
+        return '<div class="nday"><b>' + Ui.esc(s.name) + '</b><input type="time" data-ndt="' + s.key + '" value="' + x.time + '" aria-label="' + Ui.esc(s.name) + 'の時刻">' +
+          Btn.html(x.on ? "入" : "切", { kind: "raw", icon: false, cls: "pbtn" + (x.on ? " on" : ""), attr: 'data-ndo="' + s.key + '" aria-pressed="' + x.on + '" aria-label="' + Ui.esc(s.name) + '"' }) + "</div>";
+      }).join("");
+    }
+    el.onclick = function (ev) { var b = ev.target.closest("[data-ndo]"); if (!b) return; var k = b.getAttribute("data-ndo"), x = conf(a.slots, a.get())[k]; x.on = !x.on; a.set(k, x); draw(); };
+    el.onchange = function (ev) { var k = ev.target.getAttribute("data-ndt"); if (!k) return; if (!HM.test(ev.target.value)) { draw(); return; } var x = conf(a.slots, a.get())[k]; x.time = ev.target.value; a.set(k, x); };
+    draw();
+  }
+  return { init: init, put: put, days: days, conf: conf, mount: mount };
+})();
+</script>
+<!-- /part:Notifier -->
+<!-- part:FileOut v202612252233 needs:(なし) -->
+<script>
+/* FileOut: アプリ版(Android)でファイルを外に出す。
+   FileOut.init({plugin: 名前から部品を返す関数})
+   FileOut.share(ファイル名, 中身) = 『共有』の画面を出す(ドライブなどへ)
+   FileOut.docs(フォルダ, ファイル名, 中身) = スマホの Documents の中に保存する(アプリを消しても残る)。書いたあと読み直して、同じ中身かを確かめる。答え=保存した場所の文 */
+window.FileOut = (function () {
+  var o = {};
+  function need(n) { var p = o.plugin && o.plugin(n); if (!p) throw new Error("no " + n); return p; }
+  function share(name, text) {
+    return Promise.resolve().then(function () { return need("Filesystem").writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" }); })
+      .then(function (r) { return need("Share").share({ title: name, files: [r.uri] }); });
+  }
+  function docs(dir, name, text) {
+    var at = { path: dir + "/" + name, directory: "DOCUMENTS", encoding: "utf8" };
+    return Promise.resolve().then(function () { return need("Filesystem").writeFile({ path: at.path, directory: at.directory, encoding: at.encoding, data: text, recursive: true }); })
+      .then(function () { return need("Filesystem").readFile(at); })
+      .then(function (r) { if (!r || r.data !== text) throw new Error("mismatch"); return "内部ストレージ › Documents › " + dir + " › " + name; });
+  }
+  return { init: function (x) { o = x; }, share: share, docs: docs };
+})();
+</script>
+<!-- /part:FileOut -->
 <!-- part:Lift v202612251651 needs:(なし) -->
 <script>
 /* Lift: トレの記録の計算だけ(画面を持たない)。1セット = {w:重さ, r:回数, d:済み}
@@ -1372,7 +1500,7 @@ window.GCal = (function () {
 </style>
 <script>
 (function () {
-  var VER = "202612251716";
+  var VER = "202612252233";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -1408,7 +1536,7 @@ window.GCal = (function () {
     if (syncSnap) syncSnap = DriveSync.track(syncView(), SYNC_NAMES, syncSnap);
     try {
       localStorage.setItem(KEY, JSON.stringify(S)); storeOK = true;
-      dailySoon();
+      dailySoon(); daySoon();
     }
     catch (e) { storeOK = false; memStore = S; }
     if (storeOK) say("savemsg", "保存しました " + nowHm(), false); else noStore();
@@ -1430,13 +1558,8 @@ window.GCal = (function () {
   /* ---- アプリ版(Android)かどうかと、アプリだけの部品 ---- */
   function isNative() { var C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform()); }
   function plugin(n) { var C = window.Capacitor; return isNative() && C.Plugins ? C.Plugins[n] : null; }
-  function nativeSave(name, text) {
-    var FS = plugin("Filesystem"), SH = plugin("Share");
-    if (!FS || !SH) { say("msg2", "書き出せませんでした", true); return; }
-    FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" })
-      .then(function (r) { return SH.share({ title: name, files: [r.uri] }); })
-      .catch(function (e) { if (!/cancel/i.test(String((e && e.message) || e))) say("msg2", "書き出せませんでした", true); });
-  }
+  FileOut.init({ plugin: plugin });
+  function nativeSave(name, text) { FileOut.share(name, text).catch(function (e) { if (!/cancel/i.test(String((e && e.message) || e))) say("msg2", "書き出せませんでした", true); }); }
 
   /* ---- 腹持ちと血糖値の概算: 食べた時刻が近いもの(60分以内)をまとめて数字にする ----
      腹持ち 100点 = たんぱく質 30g で 30点 + 脂質 20g で 20点 + 食物繊維 4g で 20点 + 固形物 300g で 30点(それぞれ上限まで)。
@@ -1746,6 +1869,7 @@ window.GCal = (function () {
     });
     $("ntf").innerHTML = h;
   }
+  var NOPEN = { "食事": "food", "トレーニング": "train", "マインドフルネス": "mind" };
   function notifyList() {
     var list = [];
     (S.notify || []).forEach(function (n) {
@@ -1753,26 +1877,48 @@ window.GCal = (function () {
       var hm = n.time.split(":"), every = n.days.length === 7;
       (every ? [7] : n.days).forEach(function (w) {
         var on = { hour: +hm[0], minute: +hm[1] }; if (!every) on.weekday = w + 1;
-        list.push({ id: NBASE + n.id * 10 + w, title: "body_make", body: n.kind + "の時間です", schedule: { on: on, allowWhileIdle: true } });
+        list.push({ id: NBASE + n.id * 10 + w, title: "body_make", body: n.kind + "の時間です", extra: { open: NOPEN[n.kind] }, schedule: { on: on, allowWhileIdle: true } });
       });
     });
     return list;
   }
-  function syncNotify(ask) {
-    var LN = plugin("LocalNotifications");
-    if (!LN) { if (ask) say("ntfmsg", "保存しました。通知が届くのはアプリ版です", false); return; }
-    LN.getPending().then(function (r) {
-      var old = ((r && r.notifications) || []).filter(function (x) { return x.id >= NBASE; }).map(function (x) { return { id: x.id }; });
-      return old.length ? LN.cancel({ notifications: old }) : null;
-    }).then(function () {
-      var list = notifyList();
-      if (!list.length) { if (ask) say("ntfmsg", "", false); return; }
-      return (ask ? LN.requestPermissions() : LN.checkPermissions()).then(function (p) {
-        if (!p || p.display !== "granted") { if (ask) say("ntfmsg", "通知が許可されていません(スマホの設定で許可してください)", true); return; }
-        return LN.schedule({ notifications: list }).then(function () { if (ask) say("ntfmsg", "通知を設定しました", false); });
-      });
+  Notifier.init({ plugin: function () { return plugin("LocalNotifications"); }, groups: { rest: [990, 990], fix: [NBASE, 899999], day: [900000, 900999] }, key: "body_make_ntf_v1",
+    open: function (x) { openTo(x.open, x.date); } });
+  function ntfSay(p) {
+    p.then(function (r) {
+      if (r === "denied") say("ntfmsg", "通知が許可されていません(スマホの設定で許可してください)", true);
+      else say("ntfmsg", r === "none" ? "保存しました。通知が届くのはアプリ版です" : "通知を設定しました", false);
     }).catch(function () { say("ntfmsg", "通知を設定できませんでした", true); });
   }
+  function syncNotify(ask) { var p = Notifier.put("fix", notifyList(), ask); if (ask) ntfSay(p); else p.catch(function () {}); syncDay(false); }
+
+  /* ---- 朝・夜の通知: 朝=その日の予定、夜=まだ入れていないもの。S.daynote{am,pm:{on,time}}。文は、最後に触ったときの記録から先の30日分を作っておく ---- */
+  var DSLOTS = [{ key: "am", name: "朝の通知", time: "07:00" }, { key: "pm", name: "夜の通知", time: "21:00", night: true }], dayT = null;
+  function doneItems(date) {
+    var got = {}; (((S.sessions[date] || {}).entries) || []).forEach(function (e) { if ((e.sets || []).some(Lift.done)) got[e.ex] = 1; });
+    return planItems(date).filter(function (x) { return got[x]; }).length;
+  }
+  function dayMissing(date) {
+    var s = S.sessions[date] || {}, n = planItems(date).length, d = doneItems(date), out = [];
+    if (n > d) out.push({ t: d ? "トレ あと" + (n - d) + "種目" : "トレ", open: "train" });
+    if (!eaten(date).n) out.push({ t: "食事", open: "food" });
+    if (s.sleep == null || s.sleep === "") out.push({ t: "睡眠", open: "fat" });
+    if (!s.fatigue || !s.fm) out.push({ t: "疲労", open: "fat" });
+    return out;
+  }
+  function dayNote(key, date) {
+    if (key === "pm") { var m = dayMissing(date); return m.length ? { title: "まだ入れていないもの", body: m.map(function (x) { return x.t; }).join("・"), open: m[0].open } : null; }
+    var n = planItems(date).length, pm = planMenu(date), fp = (planBox(date).fp || []).map(function (x) { return x && String(x.t || "").trim(); }).filter(Boolean);
+    return { title: "今日の予定 " + md(date) + "(" + WD[wdOf(date)] + ")",
+      body: "トレ: " + (n ? (pm ? pm.name + " " : "") + n + "種目" : "なし") + " / 食事: " + (fp.length ? fp.slice(0, 3).join("・") + (fp.length > 3 ? " ほか" + (fp.length - 3) + "品" : "") : "計画なし"),
+      open: n || !fp.length ? "train" : "food" };
+  }
+  function syncDay(ask) { clearTimeout(dayT); dayT = null; if (!isNative()) return Promise.resolve("none"); return Notifier.put("day", Notifier.days("day", { slots: DSLOTS, conf: S.daynote, make: dayNote }), ask); }
+  function daySoon() { if (!isNative()) return; clearTimeout(dayT); dayT = setTimeout(function () { syncDay(false).catch(function () {}); }, 1500); }
+  function renderDayNote() {
+    Notifier.mount("nday", { slots: DSLOTS, get: function () { return S.daynote; }, set: function (k, v) { S.daynote[k] = v; saveNow(); ntfSay(syncDay(true)); } });
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) daySoon(); else if (dayT) syncDay(false).catch(function () {}); });
   function ntfChanged() { saveNow(); if (ntfTimer) clearTimeout(ntfTimer); ntfTimer = setTimeout(function () { syncNotify(true); }, 700); }
   $("ntfadd").addEventListener("click", function () {
     var id = 1; (S.notify || []).forEach(function (n) { if (n.id >= id) id = n.id + 1; });
@@ -1796,7 +1942,7 @@ window.GCal = (function () {
   });
 
   /* ---- Google ドライブとの同期(A の部品 DriveSync)。日ごとの記録は欄ごと、それ以外はまとまりごとに、新しく直した方が残る ---- */
-  var SYNC_NAMES = ["ledger", "menus", "week", "plan", "profile", "goal", "foods", "sets", "flows", "rec", "notify", "mindset", "sleepfood", "gcalId"];
+  var SYNC_NAMES = ["ledger", "menus", "week", "plan", "profile", "goal", "foods", "sets", "flows", "rec", "notify", "daynote", "mindset", "sleepfood", "gcalId"];
   var syncSnap = null, syncBusy = false, snapOk = false;
   function syncView() {
     var v = { days: S.sessions, mt: DriveSync.stamps(S) };
@@ -1897,7 +2043,7 @@ window.GCal = (function () {
   GAuth.preload();
 
   S = load();
-  function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.flows = FlowUI.fix(S.flows); S.rec = fixRec(S.rec); S.notify = fixNotify(S.notify); S.mindset = S.mindset && typeof S.mindset === "object" ? S.mindset : {}; S.sleepfood = S.sleepfood && typeof S.sleepfood === "object" ? S.sleepfood : {}; }
+  function fixS() { S.menus = S.menus || []; S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.flows = FlowUI.fix(S.flows); S.rec = fixRec(S.rec); S.notify = fixNotify(S.notify); S.daynote = S.daynote && typeof S.daynote === "object" && !Array.isArray(S.daynote) ? S.daynote : {}; S.mindset = S.mindset && typeof S.mindset === "object" ? S.mindset : {}; S.sleepfood = S.sleepfood && typeof S.sleepfood === "object" ? S.sleepfood : {}; }
   var DRE = /^\d{4}-\d{2}-\d{2}$/;
   function fixRec(list) {
     if (!Array.isArray(list)) return [];
@@ -2079,7 +2225,7 @@ window.GCal = (function () {
     Seg.mount("fatm", "fatm", Seg.nums(5)); Seg.set("fatm", "fatm", s.fm);
     renderCal(); renderHome();
   }
-  function paintSet() { ensureNut(); renderSet(); refreshPreview(); renderNotify(); renderGoogle(); renderNut(); Seg.mount("thseg", "th", [["auto", "自動"], ["dark", "暗い"], ["light", "明るい"]]); Seg.set("thseg", "th", Theme.get()); }
+  function paintSet() { ensureNut(); renderSet(); refreshPreview(); renderDayNote(); renderNotify(); renderGoogle(); renderNut(); Seg.mount("thseg", "th", [["auto", "自動"], ["dark", "暗い"], ["light", "明るい"]]); Seg.set("thseg", "th", Theme.get()); }
   function lists() { $("ledlist").innerHTML = S.ledger.map(function (l) { return Ui.opt(l.name, ""); }).join(""); $("foodlist").innerHTML = S.foods.map(function (f) { return Ui.opt(f.name, ""); }).join(""); }
   function paintTrain() {
     var pid = planId(cur), pm = planMenu(cur), defm = S.week[wdOf(cur)] ? menuById(S.week[wdOf(cur)]) : null;
@@ -2266,13 +2412,7 @@ window.GCal = (function () {
     end: function () { buzz([300, 120, 300]); chime(); Toast.show("休憩おわり"); } });
   /* アプリ版: 画面を消していても知らせる(画面を見ているときは、鳴る前に取り消される) */
   function restNotify(st) {
-    var LN = plugin("LocalNotifications"); if (!LN) return;
-    var ID = 990, q = LN.cancel({ notifications: [{ id: ID }] }).catch(function () {});
-    if (!st) return;
-    var end = st.end;
-    q.then(function () { return LN.checkPermissions(); }).then(function (p) { return p && p.display === "prompt" ? LN.requestPermissions() : p; }).then(function (p) {
-      if (p && p.display === "granted" && Rest.left() != null) return LN.schedule({ notifications: [{ id: ID, title: "休憩おわり", body: st.name, schedule: { at: new Date(end + 1500), allowWhileIdle: true } }] });
-    }).catch(function () {});
+    Notifier.put("rest", st ? [{ id: 990, title: "休憩おわり", body: st.name, extra: { open: "train" }, schedule: { at: new Date(st.end + 1500), allowWhileIdle: true } }] : [], "once").catch(function () {});
   }
 
   function addEntry(name, nset, w) {
@@ -2686,12 +2826,22 @@ window.GCal = (function () {
     if (fs != null) { var d = document.querySelector("#view-food details:last-of-type"); if (d) d.open = true; }
   });
   $("meals").addEventListener("toggle", function (ev) { var i = ev.target.getAttribute && ev.target.getAttribute("data-md"); if (i != null) openMeals[i] = ev.target.open; }, true);
-  $("bkup").addEventListener("click", function () { download("body_make_backup_" + stamp() + ".json", JSON.stringify(S), "application/json"); say("msg2", "バックアップを保存しました", false); });
+  /* バックアップ: アプリ版は、アプリを消しても残る Documents に保存し、場所を出す */
+  $("bkup").addEventListener("click", function () {
+    var name = "body_make_backup_" + stamp() + ".json", text = JSON.stringify(S);
+    if (!isNative()) { download(name, text, "application/json"); say("msg2", "保存しました: ダウンロード › " + name, false); return; }
+    show($("bkplace"), false); say("msg2", "保存しています…", false);
+    $("bkshare").onclick = function () { nativeSave(name, text); };
+    FileOut.docs("body_make", name, text).then(function (at) { say("msg2", "保存しました", false); $("bkplace").textContent = at; show($("bkplace"), true); })
+      .catch(function () { say("msg2", "スマホの中に保存できませんでした", true); })
+      .then(function () { show($("bkshare"), true); });
+  });
+  if (isNative()) ["impfile", "nutfile"].forEach(function (id) { $(id).removeAttribute("accept"); });   // スマホのファイル選びで、灰色になって選べないのを防ぐ(中身は読むときに確かめる)
   FilePick.bind("impfile", function (files) { importBackup(files[0].text); });
   FilePick.bind("nutfile", function (files) { nutImport(files[0].text); });
   $("dummy").addEventListener("click", function () { putDummy(); saveNow(); render(); say("setmsg", "ダミーを入れました", false); });
   $("wipe").addEventListener("click", function () {
-    syncSnap = null; S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [], flows: [], rec: [], notify: [], mindset: {}, sleepfood: {} }; syncInit(); saveNow(); render(); say("setmsg", "全部消しました", false);
+    syncSnap = null; S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [], flows: [], rec: [], notify: [], daynote: {}, mindset: {}, sleepfood: {} }; syncInit(); saveNow(); render(); syncNotify(false); say("setmsg", "全部消しました", false);
   });
   $("copy").addEventListener("click", function () {
     var rows = rowsFor(dateList()); var txt = toTSV(rows);
@@ -3806,7 +3956,14 @@ window.GCal = (function () {
   if (!storeOK) noStore();
   FL = FlowUI.mount($("flowbox"), { get: function () { return S.flows; }, set: function (v) { S.flows = v; }, save: saveNow });
   /* ウィジェット・アイコンの長押し・住所の後ろ(#mind など)から、その画面を開く */
-  function openTo(v) { if (["mind", "train", "food", "anal"].indexOf(v) >= 0) { if (sheetMode) closeSheet(); closeAdd(); showTab(v); return true; } return false; }
+  function openTo(v, date) {
+    if (["mind", "train", "food", "anal", "fat"].indexOf(v) < 0) return false;
+    var t = dstr(new Date());
+    if (sheetMode) closeSheet(); closeAdd();
+    if (date) { cur = date === shiftDay(t, -1) ? date : t; render(); }   // 通知から: その日(夜の通知を日が変わってから押したら前の日)
+    if (v === "fat") dockAct("go-fat"); else showTab(v);
+    return true;
+  }
   function openHash() { var v = location.hash.slice(1); if (!openTo(v)) return false; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} return true; }
   function openNative() { var P = plugin("BmOpen"); if (P) P.get().then(function (r) { openTo(r && r.open); }).catch(function () {}); }
   Btn.decorate();
@@ -3814,7 +3971,7 @@ window.GCal = (function () {
   stale();
   if (!openHash()) showTab("home");
   window.addEventListener("hashchange", openHash);
-  (window.requestIdleCallback || function (f) { setTimeout(f, 800); })(function () { ensureSnap(); ensureNut(); }, { timeout: 3000 });
+  (window.requestIdleCallback || function (f) { setTimeout(f, 800); })(function () { ensureSnap(); ensureNut(); if (isNative()) { syncDay("once").catch(function () {}); Notifier.put("fix", notifyList(), "once").catch(function () {}); } }, { timeout: 3000 });
   openNative();
   if (plugin("BmOpen") && plugin("BmOpen").addListener) plugin("BmOpen").addListener("open", openNative);
 })();
