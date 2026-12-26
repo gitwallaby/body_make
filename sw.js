@@ -1,5 +1,5 @@
-// body_make 版 202612262114 : 控えからすぐ開く(電波が無くても開ける)。新しい版は、このファイルが変わったときに裏で全部取り直す。古い入れ物の掃除は body_make- で始まるものだけ(他のアプリの入れ物は消さない)
-var CACHE = "body_make-202612262114";
+// body_make 版 202612262121 : 控えからすぐ開く(電波が無くても開ける)。新しい版は、このファイルが変わったときに裏で全部取り直す。古い入れ物の掃除は body_make- で始まるものだけ(他のアプリの入れ物は消さない)
+var CACHE = "body_make-202612262121";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 var OWN = FILES.map(function (f) { return new URL(f, self.location).pathname; });
 self.addEventListener("install", function (e) {

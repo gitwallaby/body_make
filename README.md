@@ -2,8 +2,9 @@
 
 筋トレ・食事・疲労管理のアプリ(動く試作)。
 
-- 現在の版: 202612262114
+- 現在の版: 202612262121
 - ホーム: 今日やること(その日の種目。押すと、メニューを作ったときの重さ・回数・セット数などが開く)・これまでの積み重ね・下に「トレを入れる」「食事を入れる」。予定の入力はトレの「予定」の画面
+- Garmin(アプリ版だけ): 歯車の Garmin の欄に、Garmin Connect の個人用キー(Personal API)を貼ると、睡眠時間・安静時心拍・HRV・VO2Max を確認してから取り込む。キーはアプリの中だけに置き、バックアップ・同期・書き出しに入れない
 - 種目の組み合わせ: 道具・幅・高さ・握り・部位・動作から1つずつ選んで種目を作る。合わない言葉は出ない。名前と鍛える筋肉は自動(筋肉の判定は暫定)。グループ・言葉・関係・筋肉・ギアの表は設定から直せる。同じ道具の種目は同じ色の印
 - メニュー: トレの「記録」と「メニュー」を分けた画面。種目・重さ・回数・セット数を名前つきで保存し、呼び出し(この日に入れる)・複製・並べ替え・消去・曜日の指定ができる。記録した内容からも保存できる(空欄の重さ・回数は前回の値)
 - トレ: 前回の重さと回数が最初から入る・下の大きなボタンで1セットずつ済みにする・休憩タイマー(種目ごとの秒数)・自己ベストの印・予定と繰り返しの計画・トレーニングの流れ(手順の箱)
@@ -16,5 +17,5 @@
 - 公開ページ自体には個人の記録も食品データも入っていない
 - 公開ページ: https://gitwallaby.github.io/body_make/ (GitHub Pages を有効にしたあと)
 - 方針: 公開ページには画面だけを置き、体の数字・実際の記録・個人のメニューは置かない(データは端末内かスプレッドシートに持つ)。
-- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Menus・MenuView・Lift・Trend・Chart・Entries・EntryView・Ledger・LedgerView・Todo・Notices・NoticeView・TodayView・Gains・Satiety・MealAsk・MealSheet・Combo・ComboPick・ComboEdit は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
+- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Menus・MenuView・Lift・Trend・Chart・Entries・EntryView・Ledger・LedgerView・Todo・Notices・NoticeView・TodayView・Gains・Satiety・MealAsk・MealSheet・Combo・ComboPick・ComboEdit・DayImport・Garmin・GarminView は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
 - 版は YYYYMMDDhhmm で表す。
