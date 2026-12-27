@@ -2,7 +2,7 @@
 
 筋トレ・食事・疲労管理のアプリ(動く試作)。
 
-- 現在の版: 202612271435
+- 現在の版: 202612272016
 - ホーム: 今日やること(その日の種目。押すと、重さ・回数・セット数・関節の動きなどが開く)と「メニューを順に進める」(記録の画面)・これまでの積み重ね・下に「トレを入れる」「食事を入れる」(今日の食事の画面)
 - トレ: 事前のセット。メニュー・予定・種目(種目の一覧と組み合わせの表)
 - 食事: 事前のセット。よく食べるもの・セット・自分の成分表
@@ -10,8 +10,11 @@
 - 種目の組み合わせ: 道具・角度・幅・高さ・握り・向き・程度・種目・部位・動作の欄から選んで種目を作る(名前を直接打つ欄は無い)。合わない言葉は出ない。名前・鍛える筋肉・関節の動きは自動(どちらも暫定)。欄・言葉・合う合わない・筋肉・動き・ギアは「組み合わせの表」で足す・名前を変える・消す・並べ替える。同じ道具の種目は同じ色の印
 - 言葉と欄を足す: 組み合わせの各欄の「＋」で言葉を、「欄を足す」で欄を、その場で足して使える(足したものはどれとでも合う。表で直せる)
 - 「種目」の欄: 腕立て伏せ・懸垂・スクワットなど名前の決まった種目、有酸素(ランニングなど)、プライオ(ボックスジャンプなど)
-- 記録の単位(種目ごと): 重さ × 回数・自重 × 回数・自重＋重さ × 回数・秒数・距離と時間と心拍(ペースは自動)・高さ × 回数・距離 × 回数
-- 種目の詳細: 組み合わせ・手順や注意点やコツのメモ・記録の単位・関節の動き・各部位の稼働率・部位・標準の回数とセット数・休憩・達成したことを1つの窓で直す。自動で入った値には「暫定」の印。メモは記録・メニュー・ホームにも出る
+- ボリューム(種目ごと): 指標(自重・重さ・速度・距離・高さ・心拍数・強度・時間・秒数・回数。自分で足せる)を4つまで選び、全部「×」でつなぐ(例: 10km/h × 3分)。指標ごとに標準と達成を書ける。記録・メニュー・予定の欄も、選んだ指標のとおりに変わる。セット数と休憩は別の欄。前の「記録の単位」「標準の回数」「達成したこと」は、そのままボリュームとして読む
+- 手順(種目ごと): 準備・動作(両側)・動作(右)・動作(左)・休憩・片付けのブロックを、足す・消す・並べ替える・複製する。名前・秒数・コツと注意点を書ける。ひな形は 準備→動作(両側)→休憩→片付け
+- タイマー: 手順とボリュームのとおりに、ブロックを順に進める(時間の無い動作は「次へ」か記録の ✓ で進む)。一時停止・開き直しても続きから。アプリ版は画面を消していても通知で知らせる
+- 呼吸への入口: アプリ版 bodymake://breath、ブラウザ版 https://gitwallaby.github.io/body_make/#breath (この住所は変えない)
+- 種目の詳細: 組み合わせ・メモ・ボリューム・セット数と休憩・手順・関節の動き・各部位の稼働率・部位を1つの窓で直す。自動で入った値には「暫定」の印。メモは記録・メニュー・ホームにも出る
 - 各部位の稼働率: 体の絵(前・後ろ)の濃淡と、多い順の横棒(6つまで)。種目の詳細は割合、メニュー・週・期間はセット数(主=1・補助=0.5 の重み。暫定)。主・補助は種目の詳細の「筋肉を直す」で変える
 - メニュー: 種目・重さ・回数・セット数を名前つきで保存し、呼び出し(この日に入れる)・複製・並べ替え・消去・曜日の指定ができる。記録した内容からも保存できる(空欄の重さ・回数は前回の値)
 - 記録: 前回の重さと回数が最初から入る・下の大きなボタンで1セットずつ済みにする・休憩タイマー(種目ごとの秒数)・自己ベストの印・予定と繰り返しの計画・トレーニングの流れ(手順の箱)
@@ -27,5 +30,5 @@
 - 公開ページ自体には個人の記録も食品データも入っていない
 - 公開ページ: https://gitwallaby.github.io/body_make/ (GitHub Pages を有効にしたあと)
 - 方針: 公開ページには画面だけを置き、体の数字・実際の記録・個人のメニューは置かない(データは端末内かスプレッドシートに持つ)。
-- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Menus・MenuView・Lift・Trend・Chart・Entries・EntryView・Ledger・LedgerView・Todo・Notices・NoticeView・TodayView・Gains・Satiety・MealAsk・MealSheet・Combo・ComboPick・ComboEdit・Pick・ExPick・Tile・CalView・MealView・WeekView・MindView・SetView・DayImport・Garmin・GarminView・Metric・ExEdit・PlanView・AnalView・FoodView・BodyMap・Breath は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
+- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Menus・MenuView・Lift・Trend・Chart・Entries・EntryView・Ledger・LedgerView・Todo・Notices・NoticeView・TodayView・Gains・Satiety・MealAsk・MealSheet・Combo・ComboPick・ComboEdit・Pick・ExPick・Tile・CalView・MealView・WeekView・MindView・SetView・DayImport・Garmin・GarminView・Metric・ExEdit・PlanView・AnalView・FoodView・BodyMap・Breath・Volume・VolumeEdit・Steps・StepEdit・StepTimer は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
 - 版は YYYYMMDDhhmm で表す。
