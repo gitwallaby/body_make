@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 通知の小さい印(白い線のダンベル) -->
+<!-- 通知とウィジェットの小さい印(アプリのアイコンと同じ形の白) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.4" android:fillColor="#00000000"
-        android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M3,9v6M6.5,6v12M17.5,6v12M21,9v6M6.5,12h11" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M9.83,2.28L14.17,2.28L14.81,4.58L20.19,6.12L12.00,9.31L3.81,6.12L9.19,4.58ZM2.79,6.50L11.23,9.83L11.23,21.72L8.16,21.72L5.22,12.38L1.00,10.98L1.00,8.16ZM21.21,6.50L12.77,9.83L12.77,21.72L15.84,21.72L18.78,12.38L23.00,10.98L23.00,8.16Z" />
 </vector>

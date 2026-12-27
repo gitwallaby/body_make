@@ -4,6 +4,6 @@
   "webDir": "www",
   "plugins": {
     "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" },
-    "LocalNotifications": { "smallIcon": "ic_stat_bm", "iconColor": "#4cc9a0" }
+    "LocalNotifications": { "smallIcon": "ic_stat_bm", "iconColor": "#2f6fed" }
   }
 }
