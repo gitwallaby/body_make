@@ -5,6 +5,14 @@
     <string name="package_name">com.gitwallaby.bodymake</string>
     <string name="custom_url_scheme">com.gitwallaby.bodymake</string>
     <string name="widget_breath">呼吸を始める</string>
+    <string name="widget_food">食事記録</string>
+    <string name="kcal_action">カロリーを入れる</string>
+    <string name="kcal_label">kcal</string>
+    <string name="kcal_done">%1$d kcal 記録しました</string>
+    <string name="kcal_bad">数字だけで入れてください</string>
+    <string name="kcal_save">記録</string>
+    <string name="kcal_close">閉じる</string>
+    <string name="note_channel">body_make の通知</string>
     <string name="sc_train">トレ</string>
     <string name="sc_food">食事</string>
 </resources>

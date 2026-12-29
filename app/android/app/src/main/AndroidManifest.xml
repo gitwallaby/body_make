@@ -42,6 +42,32 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_breath_info" />
         </receiver>
 
+        <!-- ホーム画面のウィジェット『食事記録』と、その小さな入力の窓(アプリ本体は開かない) -->
+        <receiver android:name=".FoodWidget" android:exported="false" android:label="@string/widget_food">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_food_info" />
+        </receiver>
+        <activity
+            android:name=".KcalActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/widget_food"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/KcalDialog" />
+
+        <!-- 食事の通知の入力欄。再起動・時刻の変更・アプリの更新のあとは予約を組み直す -->
+        <receiver android:name=".KcalReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -58,6 +84,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- 呼吸ガイドと瞑想の振動 -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 再起動のあとに、食事の通知の予約を組み直す -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 決めた時刻ちょうどに知らせる(Android 13 以上は自動で許可) -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- バックアップをスマホの Documents に保存する。Android 10 までだけ許可が要る(11 からは不要) -->
