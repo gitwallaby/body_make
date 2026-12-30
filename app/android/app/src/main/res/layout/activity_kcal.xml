@@ -1,60 +1,135 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ウィジェット『食事記録』の窓: 数字1つと、閉じる・記録 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 食事記録の窓: ためた分の一覧と、食品・数値・成分の3欄。下に 閉じる・追加・送信 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="20dp">
+    android:layout_height="wrap_content">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:baselineAligned="true"
-        android:orientation="horizontal">
-
-        <EditText
-            android:id="@+id/kcal_num"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:contentDescription="@string/kcal_action"
-            android:gravity="center"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no"
-            android:inputType="number"
-            android:maxLength="5"
-            android:minHeight="64dp"
-            android:textSize="32sp"
-            android:textStyle="bold" />
+        android:orientation="vertical"
+        android:padding="16dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:id="@+id/kcal_list"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="@string/kcal_label"
-            android:textSize="18sp" />
+            android:layout_marginBottom="12dp"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="5"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/kcal_food"
+                    android:text="@string/kcal_food"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/kcal_food"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:maxLines="1"
+                    android:minHeight="52dp"
+                    android:selectAllOnFocus="true"
+                    android:imeOptions="actionNext"
+                    android:inputType="text"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="3"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/kcal_num"
+                    android:text="@string/kcal_num"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/kcal_num"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:maxLines="1"
+                    android:minHeight="52dp"
+                    android:selectAllOnFocus="true"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    android:textSize="18sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="5"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:labelFor="@id/kcal_nut"
+                    android:text="@string/kcal_nut"
+                    android:textSize="13sp" />
+
+                <AutoCompleteTextView
+                    android:id="@+id/kcal_nut"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:maxLines="1"
+                    android:minHeight="52dp"
+                    android:selectAllOnFocus="true"
+                    android:imeOptions="actionDone"
+                    android:inputType="text"
+                    android:textSize="18sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/kcal_close"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="@string/kcal_close" />
+
+            <Button
+                android:id="@+id/kcal_add"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="@string/kcal_add" />
+
+            <Button
+                android:id="@+id/kcal_send"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="@string/kcal_send"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/kcal_close"
-            style="@android:style/Widget.DeviceDefault.Button.Borderless"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="1"
-            android:text="@string/kcal_close" />
-
-        <Button
-            android:id="@+id/kcal_save"
-            android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_weight="2"
-            android:text="@string/kcal_save"
-            android:textSize="18sp" />
-    </LinearLayout>
-</LinearLayout>
+</ScrollView>

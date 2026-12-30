@@ -18,7 +18,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * 入力欄つきの食事の通知。決めた時刻に出し、通知欄の中でカロリーの数字だけを入れられる(アプリは開かない)。通知そのものを押すと食事の入力が開く。
+ * 入力欄つきの食事の通知。決めた時刻に出し、通知欄の中で「食品 数値 成分」を空白で区切って入れられる(数字だけならカロリー)。通知そのものを押すと、3つの欄の小さな窓(KcalActivity)が出る。どちらもアプリ本体は開かない。
  * 予約の1件 = { id, h, m, wd(0=毎日、1=日〜7=土), title, body }。スマホの再起動・時刻の変更・アプリの更新のあとは KcalReceiver が組み直す。
  */
 final class KcalNote {
@@ -115,7 +115,7 @@ final class KcalNote {
         Notification.Action act = new Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_stat_bm), c.getString(R.string.kcal_action), reply)
                 .addRemoteInput(new RemoteInput.Builder(INPUT).setLabel(c.getString(R.string.kcal_label)).build())
                 .build();
-        Intent open = new Intent(c, MainActivity.class).setAction("com.gitwallaby.bodymake.OPEN").setData(null).putExtra(BmOpenPlugin.EXTRA, "add").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent open = new Intent(c, KcalActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         PendingIntent tap = PendingIntent.getActivity(c, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_bm)

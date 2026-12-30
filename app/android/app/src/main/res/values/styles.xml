@@ -17,7 +17,7 @@
     </style>
 
 
-    <!-- ウィジェット『食事記録』の小さな窓 -->
+    <!-- 食事記録の小さな窓 -->
     <style name="KcalDialog" parent="@android:style/Theme.DeviceDefault.Dialog.NoActionBar.MinWidth">
         <item name="android:windowCloseOnTouchOutside">true</item>
     </style>

@@ -29,7 +29,7 @@ window.Theme = (function () {
 })();
 /* /part:Theme */
 </script>
-<title>body_make 版 202612300343</title>
+<title>body_make 版 202612302015</title>
 <style>
 :root{--r0:4px;--f1:22px;--f2:15px;--f3:12px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tap:44px;--navh:58px;
 color-scheme:dark;--page:#080b0f;--bg:#0f1419;--card:#18202a;--card2:#212c3a;--line:#2e3b4d;--txt:#e8eef5;--sub:#9dafc4;--acc:#2f6fed;--on-acc:#fff;--acc-t:#8ab8ff;--mark:#4b8bf5;--ok:#35c98f;--on-ok:#04200f;--ok-t:#5bdba8;--warn:#f5a524;--warn-t:#f8bd5c;--bad:#e5484d;--on-bad:#fff;--bad-t:#ff9ea1;--off:#46566c;--soft:#15263f;--soft-t:#d3e4ff;--shade:rgba(0,0,0,.55);--lift:0 4px 18px rgba(0,0,0,.45);--orb1:rgba(75,139,245,.14);--orb2:rgba(75,139,245,.42);--t1:#b79cff;--t2:#f58ac0;--t3:#4fd0e6;--t4:#d6c34a;--t5:#a8b3c2;--t6:#d19a74}
@@ -132,13 +132,17 @@ nav.bot button{background:none;border:0;height:var(--navh);padding:0;font-size:v
 nav.bot .ic{width:22px;height:22px}
 nav.bot button.on{color:var(--acc-t);font-weight:700}
 nav.bot button.on .ic{stroke-width:2.6}
-.gear{background:transparent;border:0;color:var(--sub);border-radius:var(--r1);width:var(--tap);height:36px;padding:0;margin-right:-10px}
-.gear .ic{width:22px;height:22px;vertical-align:middle}
+.hr{display:flex;gap:var(--s1);flex-shrink:0}
+.gear{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:var(--r1);width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+.gear .ic{width:20px;height:20px}
+.gear.busy{opacity:.45}
 header.top h1 .ver{margin-left:var(--s2)}
 .daybar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:var(--s1);align-items:center;padding:calc(var(--s2) + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) var(--s3) var(--s2);border-bottom:1px solid var(--line)}
 .daybar .seg{flex:1}
 .daybar #daylbl{font-size:var(--f2);color:var(--txt)}
-.daybar input[type=date]{flex:1;width:auto}
+.daybar .mv{flex-shrink:0}
+.daybar input[type=date]{flex:1;width:auto;min-width:0;padding:0 var(--s1)}
+@media (max-width:350px){.daybar{gap:4px;padding-left:var(--s2);padding-right:var(--s2)}.daybar .mv{width:30px}.daybar input[type=date],.daybar .seg button{font-size:var(--f3)}.daybar input::-webkit-calendar-picker-indicator{margin-left:0}}
 .hcards{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-bottom:var(--s2)}
 .hc{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:var(--s2);display:flex;flex-direction:column;gap:var(--s1);text-align:left;min-height:112px}
 #mprev,#mnext{min-width:var(--tap)}
@@ -192,6 +196,7 @@ input[type=checkbox]{width:22px;height:22px}
 .pw{display:grid;grid-template-columns:4.5em 1fr 2em 4.5em;gap:var(--s2);align-items:center;padding:var(--s1) 0;border-top:1px solid var(--line);font-size:var(--f2)}
 .pw:first-child{border-top:0}
 .pw b{text-align:right}
+.pw .g{grid-column:2/-1;font-size:var(--f3);color:var(--sub);text-align:right}
 .pw .r{font-size:var(--f3);color:var(--sub);text-align:right}
 .cols{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;align-items:end;height:32px}
 .cols i{display:block;border-radius:var(--r0) 4px 0 0;background:var(--off)}
@@ -255,17 +260,17 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">版 202612300343</span></span><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">版 202612302015</span></span><span class="hr"><button class="gear" data-cloud="1" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></span></h1></header>
 <div class="daybar u-hide" id="daybar">
   <button class="mv" id="dprev" data-ico="back" aria-label="前の日"></button>
   <input type="date" id="date">
   <button class="mv" id="dnext" data-ico="next" aria-label="次の日"></button>
   <span class="sub" id="daylbl"></span>
-  <button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button>
+  <span class="hr"><button class="gear" data-cloud="1" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></span>
 </div>
 <div class="daybar u-hide" id="anbar">
   <div class="seg" id="anmode"><button data-anmode="week">週の振り返り</button><button data-anmode="trend">推移</button></div>
-  <button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button>
+  <span class="hr"><button class="gear" data-cloud="1" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></span>
 </div>
 <main>
 <section class="view on" id="view-home">
@@ -308,7 +313,7 @@ input[type=checkbox]{width:22px;height:22px}
   <section id="doall">
   <div class="card">
     <div id="plansel"></div>
-    <button class="btn soft sm wide u-mt8 u-hide" id="planfill">予定の種目を入れる</button>
+    <button class="btn soft sm wide u-mt8 u-hide" id="planfill">計画の種目を入れる</button>
   </div>
   <button class="btn soft wide u-mb10 u-hide" id="tofocus">集中モード</button>
   <div class="card u-hide" id="trprog"></div>
@@ -336,7 +341,7 @@ input[type=checkbox]{width:22px;height:22px}
 </section>
 
 <section class="view" id="view-train">
-  <div class="seg u-mb10"><button data-tab="plan">予定</button><button data-tab="menus">メニュー</button><button class="on" aria-current="page">種目</button></div>
+  <div class="seg u-mb10"><button data-tab="plan">計画</button><button data-tab="menus">メニュー</button><button class="on" aria-current="page">種目</button></div>
   <div class="card" id="ledger"></div>
   <button class="btn go wide u-mb10" data-tab="combo">組み合わせの表</button>
   <button class="btn go wide u-mb10" data-tab="flow">トレーニングの流れ</button>
@@ -373,7 +378,7 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="card" id="an-vol"></div>
   <h2>疲労</h2>
   <div class="card" id="an-fat"></div>
-  <h2>呼吸</h2>
+  <h2>ブレスワーク</h2>
   <div class="card" id="an-mind"></div>
   <h2>睡眠と食事の点</h2>
   <div class="card" id="an-slp"></div>
@@ -413,20 +418,23 @@ input[type=checkbox]{width:22px;height:22px}
 </section>
 
 <section class="view" id="view-menus">
-  <div class="seg u-mb10"><button data-tab="plan">予定</button><button class="on" aria-current="page">メニュー</button><button data-tab="train">種目</button></div>
+  <div class="seg u-mb10"><button data-tab="plan">計画</button><button class="on" aria-current="page">メニュー</button><button data-tab="train">種目</button></div>
   <div id="menulist"></div>
 </section>
 
 <section class="view" id="view-plan">
-  <div class="seg u-mb10"><button class="on" aria-current="page">予定</button><button data-tab="menus">メニュー</button><button data-tab="train">種目</button></div>
+  <div class="seg u-mb10"><button class="on" aria-current="page">計画</button><button data-tab="menus">メニュー</button><button data-tab="train">種目</button></div>
+  <div id="aimbar"></div>
   <div class="card" id="plancal"></div>
   <div id="planbox"></div>
   <div class="card u-hide" id="calbox">
-    <div class="btns u-m0"><button class="btn soft sm" id="calread">カレンダーの予定を読む</button><button class="btn soft sm" id="calput">予定を書き出す</button></div>
+    <div class="btns u-m0"><button class="btn soft sm" id="calread">カレンダーの予定を読む</button><button class="btn soft sm" id="calput">計画を書き出す</button></div>
     <div id="callist"></div>
     <div class="msg" id="calmsg"></div>
   </div>
 </section>
+
+<section class="view" id="view-aim"><div id="aimbox"></div></section>
 
 <section class="view" id="view-combo">
   <button class="btn go sm u-mb10" data-back="1" data-ico="back">戻る</button>
@@ -449,13 +457,14 @@ input[type=checkbox]{width:22px;height:22px}
     <button class="btn wide" id="dsync">ドライブと同期</button>
     <div class="msg" id="dsmsg"></div>
     <div id="gidbox"><label class="f" for="gid">クライアント ID</label><input type="text" id="gid" autocomplete="off"></div>
-    <label class="chkl u-mt8"><input type="checkbox" id="calon">予定の画面にカレンダーを出す</label>
+    <label class="chkl u-mt8"><input type="checkbox" id="calon">計画の画面にカレンダーを出す</label>
   </div>
   <h2>画面の色</h2>
   <div class="card"><div class="seg" id="thseg"></div></div>
   <h2>通知</h2>
   <div class="card">
     <div id="ntf"></div>
+    <div id="tnote"></div>
     <div class="msg" id="ntfmsg"></div>
   </div>
   <h2>睡眠のための食事</h2>
@@ -493,6 +502,9 @@ input[type=checkbox]{width:22px;height:22px}
     <div class="seg" id="dirseg"></div>
     <div class="seg u-mt6" id="paceseg"></div>
     <div class="msg w" id="slimwarn"></div>
+    <label class="f">体型の目標</label>
+    <div class="wrapb u-mt0" id="shapebox"></div>
+    <div id="shapeguide" class="u-mt8"></div>
     <label class="f">重点</label>
     <div class="wrapb" id="focusbox"></div>
     <div class="kg ml u-mt10"><div><label for="g-tk">自分で決めた目標 kcal</label><input type="number" inputmode="numeric" id="g-tk" data-gt="tk"></div><div><label for="g-tp">自分で決めた目標 たんぱく質 g</label><input type="number" inputmode="numeric" id="g-tp" data-gt="tp"></div></div>
@@ -580,7 +592,7 @@ window.Ui = (function () {
 })();
 </script>
 <!-- /part:Ui -->
-<!-- part:Btn v202612300343 needs:Ui -->
+<!-- part:Btn v202612302015 needs:Ui -->
 <style>
 /* Btn の見た目: 役割ごとに1つの形。決定=青で塗る(大きい) / 細かい操作=うすい青 / 取り消し=枠だけ / 足す=＋と点線 / 消す=赤 / 移動=矢印。選ぶ(切り替え・チップ)は Seg・Pick の丸い形 */
 .btn{background:var(--acc);color:var(--on-acc);border:0;border-radius:var(--r1);padding:0 var(--s3);min-height:var(--tap);font-weight:700;font-size:var(--f2);display:block;text-align:center;text-decoration:none;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .12s ease}
@@ -596,7 +608,8 @@ window.Ui = (function () {
 .btn.go .nx{margin:0 -.2em 0 .3em}
 .mv{width:38px;min-height:40px;padding:0;background:var(--card2);border:0;border-radius:var(--r1);color:var(--acc-t);display:inline-flex;align-items:center;justify-content:center;transition:transform .12s ease}
 .mv:active{transform:scale(.95)}
-.pen{min-width:var(--tap);min-height:var(--tap);font-size:var(--f1);line-height:1}
+.pen{min-width:var(--tap);min-height:var(--tap);padding:0;display:inline-flex;align-items:center;justify-content:center}
+.pen .ic{width:20px;height:20px;margin:0!important;vertical-align:middle}
 .btn.warn{background:transparent;border:1px solid var(--bad);color:var(--bad-t);font-weight:500;position:relative;overflow:hidden}
 .btn.sm{width:auto;min-height:36px;padding:0 var(--s2);font-size:var(--f3);display:inline-block}
 /* 横いっぱい */
@@ -615,7 +628,7 @@ label.btn,label.btn.sm{display:inline-flex;align-items:center;justify-content:ce
 <script>
 /* Btn: ボタンの部品。kind は役割 = なし:決定 / soft:細かい操作 / sub:取り消し / add:足す / del:消す(元に戻せるもの) / warn:消す(2回押し) / go:移動 / back:戻る。大きさは3つ(普通・sm=小・xl=その画面で一番大事な1つ)。wide:true で横いっぱい。
    使い方: Btn.html(ラベル, {kind, size, tag, attr(属性の文字列), cls(足すクラス), armLabel, icon}) でボタンの文字列を作る。
-   Btn.mv("up"か"down", 属性, 名前) = 並べ替えの矢印。 Btn.pen(属性, 名前) = 編集のボタン(どこでも「✏」)
+   Btn.mv("up"か"down", 属性, 名前) = 並べ替えの矢印。 Btn.pen(属性, 名前) = 編集のボタン(どこでも同じ鉛筆の図形 icon("pen")。先は右下)
    kind:"raw" は「btn」の見た目を付けない(クラスは cls だけ。カレンダーの日・一覧の1行・切り替えボタン用)。style は受け付けない(余白は Ui の u- クラスを cls に)。
    注意(warn)は2回押し: 1回目で赤く塗りつぶして3秒数え、そのあいだにもう一度押すと本来の動きが走る(3秒たつと元に戻る)。
    2回押しは文書全体で1つだけ待つ(別の注意ボタンを押すと前のは戻る) */
@@ -632,6 +645,7 @@ window.Btn = (function () {
     home: "M4 11l8-7 8 7M6 10v10h12V10", cal: "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4", bolt: "M13 3L5 14h6l-1 7 8-11h-6z", chart: "M5 20V11M11 20V4M17 20v-6M3 20h18",
     gear: "M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1",
     gym: "M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12", food: "M7 3v8M4 3v5a3 3 0 006 0V3M7 11v10M17 3c-2.5 1.5-3 5-3 9h3zM17 12v9", moon: "M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z", breath: "M12 4a8 8 0 100 16 8 8 0 000-16zM12 9a3 3 0 100 6 3 3 0 000-6z", undo: "M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3",
+    pen: "M20 20l-1-4L8 5 5 8l11 11zM11 8l-3 3",
     data: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"
   };
   var AUTO = { "足す": "plus", "要素を足す": "plus", "箱を足す": "plus", "流れを足す": "plus", "消す": "trash", "全部消す": "trash", "できた": "check", "適用": "check", "確認": "check",
@@ -656,8 +670,8 @@ window.Btn = (function () {
     if (o.attr) a += " " + o.attr;
     return "<" + tag + a + ">" + (o.icon === false ? "" : icon(o.icon || LEAD[o.kind] || AUTO[label])) + label + (o.kind === "go" ? icon("next").replace('class="ic"', 'class="ic nx"') : "") + "</" + tag + ">";
   }
-  /* 編集のボタンは、どこでも同じ「✏」 */
-  function pen(attr, name, c) { return html("✏", { kind: "raw", icon: false, cls: c || "pbtn pen", attr: attr + ' aria-label="' + Ui.esc(name) + 'の編集"' }); }
+  /* 編集のボタンは、どこでも同じ鉛筆の図形(先は右下) */
+  function pen(attr, name, c) { return html(icon("pen"), { kind: "raw", icon: false, cls: c || "pbtn pen", attr: attr + ' aria-label="' + Ui.esc(name) + 'の編集"' }); }
   function disarm() {
     if (armed) { armed.classList.remove("arm"); if (armed._lab != null) { armed.innerHTML = armed._lab; armed._lab = null; } }
     armed = null; clearTimeout(armT);
@@ -1059,16 +1073,16 @@ window.Notifier = (function () {
 })();
 </script>
 <!-- /part:Notifier -->
-<!-- part:Notices v202612262114 needs:(なし) -->
+<!-- part:Notices v202612302015 needs:(なし) -->
 <script>
 /* Notices: 通知の一覧の中身だけを扱う部品(画面も保存も、スマホへの予約も知らない。予約は Notifier)。
    1つの通知 = {id, name:名前, time:"HH:MM", text:文面, days:[0〜6], on, open:押すと開く所, kind:前の版のための種類}
-   open が plan(その日の予定)・left(まだ入れていないもの)のときは、文面を空にすると、その日の記録から自動で作る
+   open が plan(その日の計画)・left(まだ入れていないもの)のときは、文面を空にすると、その日の記録から自動で作る
    Notices.fix(一覧) / Notices.start(一覧, 前の版の朝・夜の設定) = 前の設定を一覧にまとめ、最初の食事4件を入れる(同じものがあれば足さない)
    Notices.fixed(一覧, 番号の始め) = 決まった文面の通知を Notifier の形にする / Notices.autos(一覧) = 自動の文面の通知を Notifier.days の slots の形にする */
 window.Notices = (function () {
   var HM = /^([01]\d|2[0-3]):[0-5]\d$/, ALL = [0, 1, 2, 3, 4, 5, 6], WD = ["日", "月", "火", "水", "木", "金", "土"];
-  var OPENS = [["add", "食事の入力"], ["train", "トレーニング"], ["mind", "呼吸"], ["fat", "睡眠・疲労"], ["home", "ホーム"], ["plan", "その日の予定(文面は自動)"], ["left", "まだ入れていないもの(文面は自動)"]];
+  var OPENS = [["add", "食事の入力"], ["train", "トレーニング"], ["mind", "ブレスワーク"], ["fat", "睡眠・疲労"], ["home", "ホーム"], ["plan", "その日の計画(文面は自動)"], ["left", "まだ入れていないもの(文面は自動)"]];
   var OLD = { "食事": "add", "トレーニング": "train", "マインドフルネス": "mind" }, MEALS = [["朝食", "06:00"], ["昼食", "12:00"], ["おやつ", "15:00"], ["夕食", "19:00"]];
   function known(v) { return OPENS.some(function (x) { return x[0] === v; }); }
   function kindOf(open) { for (var k in OLD) if (OLD[k] === open) return k; return "食事"; }
@@ -1125,29 +1139,71 @@ window.Notices = (function () {
 })();
 </script>
 <!-- /part:Notices -->
-<!-- part:QuickKcal v202612300343 needs:(なし) -->
+<!-- part:QuickLog v202612302015 needs:(なし) -->
 <script>
-/* QuickKcal: アプリを開かずに入れたカロリー(通知の入力欄・ウィジェット『食事記録』)を受け取る部品。アプリ版だけ。画面・記録の形は知らない
-   QuickKcal.split(決まった文面の通知(Notices.fixed), 入力欄を付けるか(通知)) = {quick:[{id, h, m, wd(0=毎日, 1=日〜7=土), title, body}], rest:残り}
-   QuickKcal.plan(予約, 一覧) = 入力欄つきの通知の予約を、一覧と同じにする
-   QuickKcal.pull(プラグイン, 入れる(数字, 日時)) = たまっている数字を渡す。渡し終えた番号を控えるので、途中で閉じても2回は入らない。答え=入れた数 */
-window.QuickKcal = (function () {
+/* QuickLog: アプリを開かずに入れたもの(食事=通知の入力欄・ウィジェット『食事記録』の小窓 / 計画の進み=通知・ウィジェット『計画』)を受け取る部品。アプリ版だけ。画面・保存は知らない
+   1件 = 食事 {id, at, rows:[{t:食品, n:数値, c:成分}]} か {id, at, text:"食品 数値 成分"} か 前の版の {id, at, k:カロリーの数字} / 計画 {id, at, type:"train", date, st:"go"|"part"|"done"}
+   QuickLog.split(決まった文面の通知(Notices.fixed), 入力欄を付けるか(通知)) = {quick:[{id, h, m, wd(0=毎日, 1=日〜7=土), title, body}], rest:残り}
+   QuickLog.plan(プラグイン, 予約) = 入力欄つきの通知の予約を、一覧と同じにする
+   QuickLog.read(文) = 1行の文 → [{t, n, c}](空白区切り。『、』か改行で次の食品) / QuickLog.meals([{t, n, c}]) = 食品ごとの1品 [{t, k, g, fa, cb, fb, nu:[{c, n}]}](分かる成分は記録の欄へ、残りは nu へ)
+   QuickLog.nut(成分の言葉) = 記録の欄の名前(k g fa cb fb)か空 / QuickLog.num(文) = 数字の文字か空
+   QuickLog.pull(プラグイン, {food(1品の並び, 日時), train(進み, 日付, 日時)}) = たまっている分を渡す。渡し終えた番号を控えるので、途中で閉じても2回は入らない。答え=入れた数 */
+window.QuickLog = (function () {
   var KEY = "body_make_quick_v1", busy = null;
+  var NUT = { k: /^(カロリー|熱量|エネルギー|kcal|cal|キロカロリー)$/, g: /^(たんぱく質|たんぱく|たん白質|蛋白質|蛋白|プロテイン|p|protein)$/, fa: /^(脂質|脂肪|f|fat)$/, cb: /^(炭水化物|炭水|c|carb|carbs)$/, fb: /^(食物繊維|繊維|fiber)$/ };
   function split(list, on) {
     var q = [], rest = [];
     list.forEach(function (n) { if (on(n)) q.push({ id: n.id, h: n.schedule.on.hour, m: n.schedule.on.minute, wd: n.schedule.on.weekday || 0, title: n.title, body: n.body }); else rest.push(n); });
     return { quick: q, rest: rest };
   }
   function plan(P, list) { return P.plan({ items: list }); }
+  function flat(x) { x = String(x == null ? "" : x); return (x.normalize ? x.normalize("NFKC") : x).trim(); }
+  /* ひらがな・カタカナの違いは見ない */
+  function nut(c) { var x = flat(c).toLowerCase(), y = x.replace(/[ァ-ヶ]/g, function (s) { return String.fromCharCode(s.charCodeAt(0) - 0x60); }); for (var k in NUT) if (NUT[k].test(x) || NUT[k].test(y)) return k; return ""; }
+  /* "30" "30g" "1,200kcal" → [数字, うしろの言葉] */
+  function cut(w) { var m = /^([0-9][0-9,]*(?:\.[0-9]+)?)(mg|g|ml|kcal|cal|キロカロリー|カロリー|グラム)?$/i.exec(flat(w)); return m ? [m[1].replace(/,/g, ""), m[2] || ""] : null; }
+  function num(x) { var c = cut(x); return c ? c[0] : ""; }
+  function read(text) {
+    var out = [];
+    String(text == null ? "" : text).split(/[、\n]+/).forEach(function (part) {
+      var food = [], sets = [], n = "", c = "", u = "";
+      function end() { if (n !== "" || c) sets.push(u && n !== "" && nut(c) ? { n: String(+n / 1000), c: c } : { n: n, c: c + (u && c ? " mg" : "") }); n = ""; c = ""; u = ""; }
+      part.split(/[\s\u3000]+/).filter(Boolean).forEach(function (w) {
+        var v = cut(w);
+        if (v) { if (n !== "") end(); n = v[0]; u = /^mg$/i.test(v[1]) ? "mg" : ""; if (nut(v[1])) c = v[1]; if (c) end(); return; }
+        if (n === "" && !sets.length && !nut(w)) { food.push(w); return; }
+        if (n !== "") { c = w; end(); return; }
+        end(); c = w;
+      });
+      end();
+      var t = food.join(" ");
+      if (sets.length) sets.forEach(function (s) { out.push({ t: t, n: s.n, c: s.c }); }); else if (t) out.push({ t: t, n: "", c: "" });
+    });
+    return out;
+  }
+  function meals(rows) {
+    var out = [], by = {};
+    rows.forEach(function (r) {
+      var t = flat(r.t), n = num(r.n), c = flat(r.c), f = nut(c), m = by["$" + t];
+      if (!t && n === "" && !c) return;
+      if (!m) { m = by["$" + t] = { t: t }; out.push(m); }
+      if (n === "" && !c) return;
+      if (!f && !c && !t) f = "k";   // 数字だけ = 食品なし・成分はカロリー(前の版と同じ)
+      if (f && n !== "") m[f] = Math.round(((+m[f] || 0) + +n) * 10) / 10; else (m.nu || (m.nu = [])).push({ c: c, n: n });
+    });
+    return out;
+  }
   function seen() { try { var a = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function pull(P, add) {
+  function pull(P, to) {
     if (busy) return busy;
     busy = P.take().then(function (r) {
       var old = seen(), ids = [], n = 0;
       ((r && r.items) || []).forEach(function (x) {
         if (!x || !x.id) return;
         ids.push(x.id); if (old.indexOf(x.id) >= 0) return;
-        if (+x.k > 0 && +x.at > 0) { add(+x.k, new Date(+x.at)); n++; }
+        var at = +x.at > 0 ? new Date(+x.at) : null;
+        if (at && x.type === "train") { if (/^\d{4}-\d{2}-\d{2}$/.test(x.date || "")) { to.train(x.st, x.date, at); n++; } }
+        else if (at) { var a = meals(+x.k > 0 ? [{ n: x.k }] : Array.isArray(x.rows) ? x.rows : read(x.text)); if (a.length) { to.food(a, at); n++; } }
         old.push(x.id);
       });
       if (!ids.length) return 0;
@@ -1157,10 +1213,10 @@ window.QuickKcal = (function () {
     var end = function () { busy = null; }; busy.then(end, end);
     return busy;
   }
-  return { split: split, plan: plan, pull: pull };
+  return { split: split, plan: plan, read: read, meals: meals, nut: nut, num: num, pull: pull };
 })();
 </script>
-<!-- /part:QuickKcal -->
+<!-- /part:QuickLog -->
 <!-- part:NoticeView v202612271124 needs:Ui,Btn,Notices -->
 <style>
 .ntf{border-top:1px solid var(--line)}
@@ -1693,9 +1749,9 @@ window.StepEdit = (function () {
 })();
 </script>
 <!-- /part:StepEdit -->
-<!-- part:ExPick v202612300343 needs:Ui,Btn,Pick,Metric -->
+<!-- part:ExPick v202612302015 needs:Ui,Btn,Pick,Metric -->
 <script>
-/* ExPick: 種目を選んで足す所(記録・メニュー・予定・種目の画面で共通)。最近の種目はボタン、残りは『ほかの種目』を開くとボタンで並ぶ。新しい種目は組み合わせから
+/* ExPick: 種目を選んで足す所(記録・メニュー・計画・種目の画面で共通)。最近の種目はボタン、残りは『ほかの種目』を開くとボタンで並ぶ。新しい種目は組み合わせから
    ExPick.html(行き先, {recent:[種目名], rest:[種目名]}) … ボタンは data-xp="行き先" data-x="種目名"、組み合わせは data-xpc="行き先"
    ExPick.units(いまの単位, 属性(単位)) = 新しい言葉のボリュームを選ぶチップ(前からある組み合わせだけ) / ExPick.unitName(単位) = 一覧の見出しに使う名前 */
 window.ExPick = (function () {
@@ -1749,7 +1805,7 @@ window.FocusView = (function () {
 })();
 </script>
 <!-- /part:FocusView -->
-<!-- part:Menus v202612272016 needs:Metric -->
+<!-- part:Menus v202612302015 needs:Metric -->
 <script>
 /* Menus: 保存するメニューの中身だけを扱う部品(画面も保存も知らない)。
    1つのメニュー = {id, name, items:[種目名](並び順), set:{種目名:{n:セット数, r:回数(秒・分), w:重さ kg, x:距離か高さ, ほかはボリュームの欄(部品 Metric の f)と同じ名前}}}。set と中の値は無くてもよい(空=前回の記録を使う)。
@@ -1808,7 +1864,7 @@ window.Menus = (function () {
     var m = JSON.parse(JSON.stringify(list[i])); m.id = newId(); m.name = freeName(list, (list[i].name || "メニュー") + " のコピー");
     list.splice(i + 1, 0, m); return m;
   }
-  /* 消す: 曜日(week)と日の予定(plan)の指定も外す。戻り値を呼ぶと元に戻る */
+  /* 消す: 曜日(week)と日の計画(plan)の指定も外す。戻り値を呼ぶと元に戻る */
   function remove(list, id, week, plan) {
     var i = index(list, id); if (i < 0) return null;
     var m = list.splice(i, 1)[0], wk = [], pl = [];
@@ -1824,7 +1880,7 @@ window.Menus = (function () {
 })();
 </script>
 <!-- /part:Menus -->
-<!-- part:MenuView v202612300343 needs:Ui,Btn,Menus,Metric,ExEdit(メモの表示 .memo),StepView -->
+<!-- part:MenuView v202612302015 needs:Ui,Btn,Menus,Metric,ExEdit(メモの表示 .memo),StepView -->
 <style>
 .mnh{display:grid;grid-template-columns:1fr auto auto;gap:var(--s2);align-items:center;margin-bottom:var(--s2)}
 .mnh b{min-width:0;overflow-wrap:anywhere;font-size:var(--f1)}
@@ -1863,7 +1919,7 @@ window.MenuView = (function () {
   function loadBox(h) { return h ? "<h2>各部位の稼働率</h2>" + Ui.card(h) : ""; }
   function load(h) { return h ? '<details class="mnld"><summary>各部位の稼働率</summary>' + h + "</details>" : ""; }
   /* o = {menus, days(id)=曜日の文字, useLabel, tag(種目)=名前の前に付ける印の HTML, kind(種目)=記録の単位, memo(種目)=メモの文, load(メニュー)=各部位の稼働率の HTML, steps(種目)=手順の HTML(StepView), open(メニューの id, 種目)=開いているか}
-     種目と種目を矢印でつないだフローチャート。種目(data-mf="id|種目")を押すと、その種目の手順のフローチャートが開く。✏ = 種目の詳細(data-exi)とメニューの編集 */
+     種目と種目を矢印でつないだフローチャート。種目(data-mf="id|種目")を押すと、その種目の手順のフローチャートが開く。鉛筆 = 種目の詳細(data-exi)とメニューの編集 */
   function list(o) {
     if (!o.menus.length) return Ui.card(Ui.empty("メニューなし"));
     return o.menus.map(function (m) {
@@ -1877,7 +1933,7 @@ window.MenuView = (function () {
         '<div class="mnops">' + act("複製", "copy", id, "soft") + Btn.mv("up", 'data-mn="up" ' + id) + Btn.mv("down", 'data-mn="down" ' + id) + act("消す", "del", id, "del") + "</div>", "mnu");
     }).join("");
   }
-  /* o = {menu, hint(種目)={side:{欄:値}, r, n}(空欄のときに使われる値), kind, memo, pick:種目を足す所の HTML(ExPick), load:各部位の稼働率の HTML, week:[曜日の指定], id, wd:[曜日名], tag(種目)=印の HTML} */
+  /* o = {menu, hint(種目)={side:{欄:値}, r, n}(空欄のときに使われる値), kind, memo, pick:種目を足す所の HTML(ExPick), load:各部位の稼働率の HTML, week:[曜日の指定](null なら出さない), id, wd:[曜日名], tag(種目)=印の HTML} */
   function editor(o) {
     var m = o.menu;
     function field(i, k, label, ph, v, mode) {
@@ -1890,7 +1946,7 @@ window.MenuView = (function () {
         '<div class="mxf c' + (sd.length + 2) + '">' + sd.map(function (c) { return field(i, esc(c.f), esc(c.name + " " + c.u), p.side[c.f], r[c.f], c.dec ? "decimal" : "numeric"); }).join("") + field(i, "r", t.r.i === "rep" ? "回数" : esc(t.r.name + " " + t.r.u), p.r, r.r, t.r.dec ? "decimal" : "numeric") + field(i, "n", "セット数", p.n, r.n, "numeric") + "</div>" + ExEdit.memo(o.memo(x), x) + "</div>";
     });
     h += Ui.card(o.pick) + '<div id="mnload">' + loadBox(o.load) + "</div>";
-    h += '<div class="card"><label class="f u-mt0">この曜日の予定にする</label><div class="wds u-mt0">' + o.wd.map(function (d, w) {
+    if (o.week) h += '<div class="card"><label class="f u-mt0">この曜日の計画にする</label><div class="wds u-mt0">' + o.wd.map(function (d, w) {
       return btn(d, "wd", 'data-i="' + w + '" aria-pressed="' + (o.week[w] === m.id) + '"', o.week[w] === m.id ? "on" : "");
     }).join("") + "</div></div>";
     return h;
@@ -2151,10 +2207,10 @@ window.EntryView = (function () {
 })();
 </script>
 <!-- /part:EntryView -->
-<!-- part:Ledger v202612272016 needs:(なし) -->
+<!-- part:Ledger v202612302015 needs:(なし) -->
 <script>
 /* Ledger: 種目の台帳の中身だけを扱う部品(画面も保存も知らない)。
-   1つの種目 = {name, hint:標準の回数(文字), n:標準のセット数, gear:ギア(組み合わせの窓で選ぶ), result:達成したこと(文字), part:部位, steps:メモ, flow:手順のブロック(部品 Steps。作ったときだけ), vol:ボリュームの標準と達成(部品 Volume。書いたときだけ), rest:休憩秒, was:[前の名前], cmb:組み合わせ(部品 Combo。無くてもよい), kind:記録の単位(部品 Metric。無ければ重さ × 回数), mm:主に鍛える筋肉, ms:補助で働く筋肉(どちらも、直したときだけ持つ。全部外したときは「なし」), nm:名前で足した印}。hint・result・kind はボリュームの一部で、書くのは部品 Volume。
+   1つの種目 = {name, hint:標準の回数(文字), n:標準のセット数, gear:ギア(組み合わせの窓で選ぶ), result:達成したこと(文字), part:部位, aim:[役立つ目標](選んだときだけ), steps:メモ, flow:手順のブロック(部品 Steps。作ったときだけ), vol:ボリュームの標準と達成(部品 Volume。書いたときだけ), rest:休憩秒, was:[前の名前], cmb:組み合わせ(部品 Combo。無くてもよい), kind:記録の単位(部品 Metric。無ければ重さ × 回数), mm:主に鍛える筋肉, ms:補助で働く筋肉(どちらも、直したときだけ持つ。全部外したときは「なし」), nm:名前で足した印}。hint・result・kind はボリュームの一部で、書くのは部品 Volume。
    was は名前を変えたときに覚える。前の日の記録は書き換えないので、前の名前の記録はここを見て今の種目のものにする */
 window.Ledger = (function () {
   function trim(x) { return String(x == null ? "" : x).replace(/^\s+|\s+$/g, ""); }
@@ -2304,7 +2360,7 @@ window.Todo = (function () {
 })();
 </script>
 <!-- /part:Todo -->
-<!-- part:TodayView v202612300343 needs:Ui,Btn,Prog,ExEdit(メモの表示 .pre) -->
+<!-- part:TodayView v202612302015 needs:Ui,Btn,Prog,ExEdit(メモの表示 .pre) -->
 <style>
 /* TodayView の見た目: A の「やることの1列」と同じ枠・同じ済みの印 */
 .tl{display:flex;flex-direction:column;gap:var(--s1);margin-bottom:var(--s2)}
@@ -2347,7 +2403,7 @@ window.TodayView = (function () {
   function html(o) {
     var h = '<h2 class="day-h"><span>' + esc(o.title) + "</span><span>" + esc(o.date) + "</span></h2>", next = o.rows.filter(function (r) { return !r.done; })[0];
     function go(t) { return Btn.html(t, { kind: "go", wide: true, cls: "u-mt8", attr: 'data-tab="do"' }); }
-    if (!o.rows.length) return h + Ui.card(Ui.empty("トレの予定なし") + go("種目を選んで記録する"));
+    if (!o.rows.length) return h + Ui.card(Ui.empty("トレの計画なし") + go("種目を選んで記録する"));
     return h + '<div class="day-n"><b>' + esc(o.menu) + "</b><span>" + o.done + "/" + o.all + " 種目</span></div>" + '<div class="day-b">' + Prog.bar(Math.round(o.done / o.all * 100), { tone: o.done >= o.all ? "ok" : "" }) + "</div>" +
       '<div class="tl' + (o.rows.length > 4 ? " many" : "") + '">' + o.rows.map(function (r) { return row(r, r === next); }).join("") + "</div>" + go(next ? "メニューを順に進める" : "記録を見る");
   }
@@ -2904,7 +2960,7 @@ window.Combo = (function () {
 /* ComboPick: 種目を選ぶ窓。『組み合わせ』(道具・角度・部位・動作など)と『ネームド種目』(懸垂のような決まった名前の種目を、ここ1か所に)の2つの面。どちらもボタンで選ぶ
    組み合わせの面は、選んだものと一緒に選べない言葉を出さない(ネームド種目とだけ合わないものは出し、選ぶとネームド種目を外す)。ネームド種目の面は全部出し、選んだ種目に付けられる言葉(角度・幅など)が続きに出る
    ComboPick.tag(道具 {name, i} か null) = 道具の印の HTML
-   各欄の『＋』で、表に無い言葉をその場で足して選ぶ(種目の欄は記録の単位も選ぶ)。『欄を足す』で欄そのものを足す。『✏』は edit()
+   各欄の『＋』で、表に無い言葉をその場で足して選ぶ(種目の欄は記録の単位も選ぶ)。『欄を足す』で欄そのものを足す。『鉛筆』は edit()
    ComboPick.mount(要素, {table()=表, set(新しい表)=保存, close(), edit(), note(文)=知らせ}) = {open({cmb, gear:ギアの文字, name:いまの種目名(無ければ新しい種目), auto:いまの名前が組み合わせどおりか, label:決めるボタンの名前, done(答え)}), again()=途中から開き直す}
    答え = {cmb, name(組み合わせから作った名前), gear, rename(名前もこれに変えるか)} */
 window.ComboPick = (function () {
@@ -3150,7 +3206,7 @@ window.BodyMap = (function () {
 })();
 </script>
 <!-- /part:BodyMap -->
-<!-- part:ExEdit v202612300343 needs:Ui,Btn,Pick,Metric,VolumeEdit,Steps,StepEdit,BodyMap -->
+<!-- part:ExEdit v202612302015 needs:Ui,Btn,Pick,Metric,VolumeEdit,Steps,StepEdit,BodyMap -->
 <style>
 .memo{display:block;width:100%;background:none;border:0;border-left:2px solid var(--mark);padding:var(--s1) 0 var(--s1) var(--s2);min-height:34px;margin-top:var(--s1);text-align:left;font-size:var(--f3);line-height:1.5;color:var(--txt);white-space:pre-wrap;overflow-wrap:anywhere}
 .memo.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -3167,7 +3223,7 @@ window.BodyMap = (function () {
 <script>
 /* ExEdit: 種目の詳細の窓。1つの種目の、メモ・ボリューム・セット数と休憩・手順・各部位の稼働率・関節の動きなどを直す。直したそばから渡す。名前は「組み合わせ」で変える
    ExEdit.memo(文, 種目名) = メモの表示(押すと詳細が開く。data-exi)
-   ExEdit.mount(要素, {get()={l:台帳の行, kind, main:[主に鍛える筋肉], sub:[補助で働く筋肉], act(いま使う関節の動き), part:[いま使う部位], rest, tag(道具の印の HTML), cmb(組み合わせの名前)}, parts:[部位の選択肢], set(項目, 値), kinds()=使っている単位の並び, flow()・setFlow(並び)=手順, moveSec()=ボリュームから出た動作の秒, volDone()=ボリュームの標準を書き終えたとき, timer(), note(文), toast, mus(主の並び, 補助の並び。null なら表の値に戻す), kind(単位), combo(), del(), close()}) = {open()}
+   ExEdit.mount(要素, {get()={l:台帳の行, kind, main:[主に鍛える筋肉], sub:[補助で働く筋肉], act(いま使う関節の動き), part:[いま使う部位], rest, tag(道具の印の HTML), cmb(組み合わせの名前), aims:[選べる目標], aim:[役立つ目標]}, parts:[部位の選択肢], set(項目, 値), kinds()=使っている単位の並び, flow()・setFlow(並び)=手順, moveSec()=ボリュームから出た動作の秒, volDone()=ボリュームの標準を書き終えたとき, timer(), note(文), toast, mus(主の並び, 補助の並び。null なら表の値に戻す), kind(単位), aim(目標, 役立つか), combo(), del(), close()}) = {open()}
    筋肉は「主・補助」で持ち、割合は部品 BodyMap が出す。筋肉・関節の動き・部位は、直していなければ表から入った値で「暫定」の印が付く。空にすると表の値に戻る */
 window.ExEdit = (function () {
   var esc = Ui.esc, AUTO = { mv: "act", part: "part" };
@@ -3181,7 +3237,7 @@ window.ExEdit = (function () {
       var all = x.main.concat(x.sub), own = !!(x.l.mm || x.l.ms);
       function row(m, i, main) { return '<div class="mur"><span>' + esc(m) + "</span>" + Pick.html({ items: [{ v: "m", label: "主" }, { v: "s", label: "補助" }], on: function (v) { return (v === "m") === main; }, attr: function (v) { return 'data-xm="' + esc(m) + '" data-to="' + v + '"'; } }) + Btn.html(Btn.icon("trash"), { kind: "raw", icon: false, cls: "mv", attr: 'data-xm="' + esc(m) + '" data-to="" aria-label="' + esc(m) + 'を外す"' }) + "</div>"; }
       return '<label class="f">各部位の稼働率' + (own || !all.length ? "" : '<em class="auto">暫定</em>') + "</label>" + BodyMap.html(BodyMap.share(x), "%") +
-        '<details id="xe-mus"' + (open ? " open" : "") + "><summary aria-label=\"筋肉の編集\">✏</summary>" + x.main.map(function (m, i) { return row(m, i, true); }).join("") + x.sub.map(function (m, i) { return row(m, i, false); }).join("") +
+        '<details id="xe-mus"' + (open ? " open" : "") + "><summary class=\"pbtn pen\" aria-label=\"筋肉の編集\">" + Btn.icon("pen") + "</summary>" + x.main.map(function (m, i) { return row(m, i, true); }).join("") + x.sub.map(function (m, i) { return row(m, i, false); }).join("") +
         '<select id="xe-madd" class="u-mt8" aria-label="筋肉を足す">' + Ui.opt("", "＋ 筋肉を足す") + BodyMap.LIST.map(function (g) { return '<optgroup label="' + g[0] + '">' + g[1].filter(function (m) { return all.indexOf(m) < 0; }).map(function (m) { return Ui.opt(m, m); }).join("") + "</optgroup>"; }).join("") + "</select>" +
         (own ? Btn.html("表の値に戻す", { kind: "sub", size: "sm", wide: true, cls: "u-mt8", attr: 'data-xa="mreset"' }) : "") + "</details>";
     }
@@ -3200,6 +3256,7 @@ window.ExEdit = (function () {
         fld("mv", "関節の動き", x.act, mark("mv", l, x.act)) +
         muscles(x) +
         '<label class="f">部位' + mark("part", l, x.part) + "</label>" + Pick.html({ chips: true, items: ps.map(function (p) { return { v: p, label: p }; }), on: function (v) { return x.part.indexOf(v) >= 0; }, attr: function (v) { return 'data-xpt="' + esc(v) + '"'; } }) +
+        '<label class="f">役立つ目標</label>' + Pick.html({ chips: true, items: x.aims.map(function (p) { return { v: p, label: p }; }), on: function (v) { return x.aim.indexOf(v) >= 0; }, attr: function (v) { return 'data-xg="' + esc(v) + '"'; } }) +
         '<div class="sheetft">' + Btn.html("消す", { kind: "del", attr: 'data-xa="del"' }) + Btn.html("閉じる", { kind: "sub", icon: false, attr: 'data-xa="close"' }) + "</div>";
       VolumeEdit.mount(document.getElementById("xe-vol"), { get: function () { return o.get().l; }, kinds: o.kinds, kind: function (k) { o.kind(k); redraw(); }, changed: function () { o.set("vol"); hints(); }, done: o.volDone, note: o.note });
       StepEdit.mount(document.getElementById("xe-flow"), { get: o.flow, set: o.setFlow, hint: hint, toast: o.toast });
@@ -3210,10 +3267,11 @@ window.ExEdit = (function () {
     function redraw() { var d = document.getElementById("xe-mus"); open = !!d && d.open; var t = el.scrollTop; draw(); el.scrollTop = t; }
     el.addEventListener("click", function (ev) {
       var b = ev.target.closest("button"); if (!b) return;
-      var a = b.getAttribute("data-xa"), p = b.getAttribute("data-xpt"), mu = b.getAttribute("data-xm");
+      var a = b.getAttribute("data-xa"), p = b.getAttribute("data-xpt"), mu = b.getAttribute("data-xm"), xg = b.getAttribute("data-xg");
       if (a === "mreset") { o.mus(null); redraw(); }
       else if (a) o[a]();
       else if (mu != null) setMus(mu, b.getAttribute("data-to"));
+      else if (xg != null) { o.aim(xg, o.get().aim.indexOf(xg) < 0); redraw(); }
       else if (p != null) { var l = o.get().part.slice(), i = l.indexOf(p); if (i >= 0) l.splice(i, 1); else l.push(p); o.set("part", l.join("・")); redraw(); }
     });
     el.addEventListener("input", function (ev) {
@@ -3228,19 +3286,19 @@ window.ExEdit = (function () {
 })();
 </script>
 <!-- /part:ExEdit -->
-<!-- part:DayMenu v202612300343 needs:Ui,Btn -->
+<!-- part:DayMenu v202612302015 needs:Ui,Btn -->
 <style>
 .dmh{display:grid;grid-template-columns:1fr auto;gap:var(--s2);align-items:center}
 .dmh b{min-width:0;overflow-wrap:anywhere;font-size:var(--f1)}
 </style>
 <script>
-/* DayMenu: その日のメニューをボタンで選ぶ部品(予定の画面と記録の画面で共通)。書き換えも保存もしない
+/* DayMenu: その日のメニューをボタンで選ぶ部品(計画の画面と記録の画面で共通)。書き換えも保存もしない
    DayMenu.html({date:日付の文, name:いまのメニューの名前, id:いまのメニューの id(無ければ空), items:[[値, 表示, 選んでいるか]…], add:新しいメニューを作れるか})
-   ボタンは data-dm="値"(__def=曜日の既定 / 空=休み / メニューの id)・✏ は data-mn="edit" data-id・新しいメニューは data-mn="daynew" */
+   ボタンは data-dm="値"(__def=計画のとおり(曜日の既定) / 空=休み / メニューの id)・鉛筆 は data-mn="edit" data-id・新しいメニューは data-mn="daynew" */
 window.DayMenu = (function () {
   var esc = Ui.esc;
   function html(o) {
-    return '<div class="dmh"><b><span class="sub">' + esc(o.date) + "</span> " + esc(o.name || "予定なし") + "</b>" + (o.id ? Btn.pen('data-mn="edit" data-id="' + esc(o.id) + '"', o.name) : "") + "</div>" +
+    return '<div class="dmh"><b><span class="sub">' + esc(o.date) + "</span> " + esc(o.name || "計画なし") + "</b>" + (o.id ? Btn.pen('data-mn="edit" data-id="' + esc(o.id) + '"', o.name) : "") + "</div>" +
       '<div class="wrapb">' + o.items.map(function (x) { return Btn.html(esc(x[1]), { kind: "raw", icon: false, cls: "pbtn" + (x[2] ? " on" : ""), attr: 'data-dm="' + esc(x[0]) + '" aria-pressed="' + !!x[2] + '"' }); }).join("") +
       (o.add ? Btn.html("新しいメニュー", { kind: "raw", icon: "plus", cls: "pbtn add", attr: 'data-mn="daynew"' }) : "") + "</div>";
   }
@@ -3248,7 +3306,297 @@ window.DayMenu = (function () {
 })();
 </script>
 <!-- /part:DayMenu -->
-<!-- part:PlanCal v202612300343 needs:Ui,Btn -->
+<!-- part:ShapeGoal v202612302015 needs:Ui -->
+<style>
+.sg{display:grid;grid-template-columns:3.2em 1fr auto;gap:var(--s2);align-items:baseline;border-top:1px solid var(--line);padding:var(--s1) 0;font-size:var(--f2)}
+.sg:first-child{border-top:0}
+.sg .sub{text-align:right;white-space:nowrap}
+.unk{font-style:normal;font-size:var(--f3);border:1px solid var(--warn);color:var(--warn-t);border-radius:var(--r0);padding:0 4px;margin-left:var(--s1);white-space:nowrap}
+</style>
+<script>
+/* ShapeGoal: 『体型の目標』3つと、そこから出る目安(部位ごとの週のセット数・食事の方向・たんぱく質)。数字は全部ここの NUM と LIST だけに置く
+   unk:true の数字は、根拠を確かめられていない(画面に『未確認』の印が付く)
+   ShapeGoal.LIST = [{k, name, dir:食事の方向, w:{部位:重み}}] / find(名前か k) / weight(選んだ k の並び, 部位) = 重み(いちばん大きいもの)
+   ShapeGoal.guide(選んだ k の並び, 部位ごとの、いちばん多い週のセット数) = [{part, lo, hi, unk}](何も選んでいなければ空) / protein(選んだ k の並び, 食事の方向) = [下, 上] g/kg か null
+   ShapeGoal.html(guide の答え, 部位ごとの今の数か null) = 表 */
+window.ShapeGoal = (function () {
+  var PARTS = ["胸", "背中", "肩", "腕", "脚", "腹"], BIG = ["胸", "背中", "脚"], SMALL = ["肩", "腕", "腹"];
+  var NUM = {
+    sets: { lo: 12, hi: 20 },                 // 1つの部位の1週間のセット数。12〜20: Baz-Valle ら 2022 の総説(PMID 35291645。トレ経験のある若い男性)
+    big: { x: 1.5, unk: true },               // 部位のバランス: 大きい筋肉の上限 = 小さい筋肉の、いちばん多い週のセット数の平均 × この数
+    cutProtein: { lo: 1.8, hi: 2.7 }          // 絞り: 体重 1kg あたりのたんぱく質 g。上の 2.7 は Roberts ら 2020 の総説(PMC7052702。1.6〜2.7)、下は前からの減量の値
+  };
+  /* 重みは、1 以外は全部 未確認 */
+  var LIST = [
+    { k: "balance", name: "部位のバランス", dir: "増量", w: {} },
+    { k: "v", name: "鋭角のV字", dir: "維持", w: { "肩": 1.3, "背中": 1.3, "脚": 0.8, "腹": 0.8 } },
+    { k: "cut", name: "絞りとセパレーション", dir: "減量", w: { "肩": 1.1, "腹": 1.1 } }
+  ];
+  function find(x) { return LIST.filter(function (s) { return s.k === x || s.name === x; })[0] || null; }
+  function sel(ks) { return (ks || []).map(find).filter(Boolean); }
+  function weight(ks, part) { var a = sel(ks).map(function (s) { return s.w[part] || 1; }); return a.length ? Math.max.apply(null, a) : 1; }
+  function guide(ks, best) {
+    if (!sel(ks).length) return [];
+    var m = SMALL.map(function (p) { return (best || {})[p] || 0; }).filter(Boolean), cap = ks.indexOf("balance") >= 0 && m.length ? Math.round(m.reduce(function (a, b) { return a + b; }, 0) / m.length * NUM.big.x) : 0;
+    return PARTS.map(function (p) {
+      var w = weight(ks, p), lo = Math.round(NUM.sets.lo * w), hi = Math.round(NUM.sets.hi * w), unk = w !== 1;
+      if (cap && BIG.indexOf(p) >= 0 && cap < hi) { hi = Math.max(lo, cap); unk = unk || NUM.big.unk; }
+      return { part: p, lo: lo, hi: hi, unk: unk };
+    });
+  }
+  function protein(ks, dir) { return dir === "減量" && (ks || []).indexOf("cut") >= 0 ? [NUM.cutProtein.lo, NUM.cutProtein.hi] : null; }
+  function text(x) { return (x.lo === x.hi ? x.hi : x.lo + "〜" + x.hi) + " セット" + (x.unk ? '<em class="unk">未確認</em>' : ""); }
+  function html(a, now) {
+    return a.map(function (x) { return '<div class="sg"><span>' + Ui.esc(x.part) + "</span><b>" + (now ? now[x.part] || 0 : "") + '</b><span class="sub">' + (now ? "目安 " : "") + text(x) + "</span></div>"; }).join("");
+  }
+  return { LIST: LIST, PARTS: PARTS, find: find, weight: weight, guide: guide, protein: protein, text: text, html: html };
+})();
+</script>
+<!-- /part:ShapeGoal -->
+<!-- part:Aims v202612302015 needs:ShapeGoal -->
+<script>
+/* Aims: 目標(目指す将来の自分の状態)と、その期間の計画(メニューの組み合わせと、いつ行うか)の中身だけを扱う部品。画面も保存も知らない
+   1つの目標 = {id, name, from, until, menus:[メニューの id], cyc:{type:"week"(曜日ごと)|"days"(何日で1まわり), slots:[メニューの id か 空=休み]}, tm:開始時刻 "HH:MM" か 空}
+   Aims.fix(一覧) / at(一覧, 日付) = その日の目標(重なったら後から始まる方) / slot(目標, 曜日0〜6, 始まりから何日目(0〜)) = その日のメニューの id
+   Aims.names(一覧, 重点の名前) = 選べる目標の名前(体型の目標 → 重点 → 自分で付けた名前) / put(一覧, 目標) = 入れる(前の目標と重なる日は、前の方を短くする)
+   Aims.drop(一覧, メニューの id) = 消したメニューを外す(戻り値を呼ぶと元に戻る) / fits(目標の名前, {aim:[役立つ目標]か無し, parts:[部位], aero}) = その種目が役立つか */
+window.Aims = (function () {
+  var DATE = /^\d{4}-\d{2}-\d{2}$/, HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+  /* 種目に『役立つ目標』を付けていないときの見立て(部位から) */
+  var PART = { "鋭角のV字": ["肩", "背中", "胸"], "部位のバランス": null, "絞りとセパレーション": null, "見た目": null, "ジャンプ": ["脚"] };
+  function str(v) { return typeof v === "string" ? v : ""; }
+  function id() { return "a" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+  function fix(list) {
+    var seen = {};
+    return (Array.isArray(list) ? list : []).filter(function (a) { return a && typeof a === "object" && DATE.test(a.from || "") && DATE.test(a.until || ""); }).map(function (a) {
+      var c = a.cyc && typeof a.cyc === "object" ? a.cyc : {}, ty = c.type === "days" ? "days" : "week", s = (Array.isArray(c.slots) ? c.slots : []).map(str);
+      if (ty === "week") { s = s.slice(0, 7); while (s.length < 7) s.push(""); } else if (!s.length) s = [""];
+      var k = str(a.id) || id(); while (seen[k]) k += "x"; seen[k] = 1;
+      return Object.assign({}, a, { id: k, name: str(a.name) || "目標", from: a.from, until: a.until, menus: (Array.isArray(a.menus) ? a.menus : []).map(str).filter(Boolean), cyc: { type: ty, slots: s }, tm: HM.test(a.tm || "") ? a.tm : "" });
+    });
+  }
+  function at(list, d) { var b = null; (list || []).forEach(function (a) { if (d >= a.from && d <= a.until && (!b || a.from >= b.from)) b = a; }); return b; }
+  function slot(a, wd, n) { var s = a.cyc.slots; return (a.cyc.type === "week" ? s[wd] : s[((n % s.length) + s.length) % s.length]) || ""; }
+  function names(list, foci) { var o = []; ShapeGoal.LIST.map(function (s) { return s.name; }).concat(foci, (list || []).map(function (a) { return a.name; })).forEach(function (n) { if (o.indexOf(n) < 0) o.push(n); }); return o; }
+  function put(list, a, before) {
+    var i = -1; list.forEach(function (x, k) { if (x.id === a.id) i = k; });
+    if (i >= 0) list[i] = a; else list.push(a);
+    list.forEach(function (x) { if (x !== a && x.from < a.from && x.until >= a.from) x.until = before(a.from); });
+    return a;
+  }
+  function drop(list, mid) {
+    var was = (list || []).filter(function (a) { return a.menus.indexOf(mid) >= 0 || a.cyc.slots.indexOf(mid) >= 0; }).map(function (a) { return [a, a.menus, a.cyc.slots]; });
+    was.forEach(function (w) { w[0].menus = w[1].filter(function (x) { return x !== mid; }); w[0].cyc.slots = w[2].map(function (x) { return x === mid ? "" : x; }); });
+    return function () { was.forEach(function (w) { w[0].menus = w[1]; w[0].cyc.slots = w[2]; }); };
+  }
+  function fits(name, x) {
+    if (Array.isArray(x.aim)) return x.aim.indexOf(name) >= 0;
+    if (name === "持久力") return !!x.aero;
+    if (!(name in PART) || x.aero) return false;
+    return !PART[name] || x.parts.some(function (p) { return PART[name].indexOf(p) >= 0; });
+  }
+  return { id: id, fix: fix, at: at, slot: slot, names: names, put: put, drop: drop, fits: fits };
+})();
+</script>
+<!-- /part:Aims -->
+<!-- part:AimBar v202612302015 needs:Ui,Btn -->
+<style>
+.aimb{display:grid;grid-template-columns:1fr auto;gap:var(--s2);align-items:center}
+.aimb b{display:block;font-size:var(--f1);overflow-wrap:anywhere;line-height:1.3}
+</style>
+<script>
+/* AimBar: 計画の画面の上に出す、目指す目標の1行。目標が無い日は『次に達成する目標を設定』のボタンだけ
+   AimBar.html({name, days:期間の文, id} か null) … data-aim="edit"(data-id)・data-aim="new" */
+window.AimBar = (function () {
+  function html(a) {
+    if (!a) return Btn.html("次に達成する目標を設定", { size: "xl", icon: false, cls: "u-mb10", attr: 'data-aim="new"' });
+    return Ui.card('<div class="aimb"><div><span class="sub">目標 ' + Ui.esc(a.days) + "</span><b>" + Ui.esc(a.name) + "</b></div>" + Btn.pen('data-aim="edit" data-id="' + Ui.esc(a.id) + '"', a.name) + "</div>");
+  }
+  return { html: html };
+})();
+</script>
+<!-- /part:AimBar -->
+<!-- part:GoalFlow v202612302015 needs:Ui,Btn,Pick,Aims -->
+<style>
+.gf-s{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s1);margin-bottom:var(--s2);font-size:var(--f3);color:var(--sub);text-align:center}
+.gf-s span{border-bottom:3px solid var(--line);padding-bottom:4px}
+.gf-s span.on{border-color:var(--mark);color:var(--txt);font-weight:700}
+.gf-t{border-top:1px solid var(--line);padding:var(--s2) 0}
+.gf-t:first-of-type{border-top:0}
+.gf-r{display:grid;grid-template-columns:72px auto 1fr auto auto auto;gap:var(--s1);align-items:center;margin-top:var(--s1)}
+.gf-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s1)}
+.gf-k input{min-width:0;padding:0 var(--s1)}
+.gf-d{display:grid;grid-template-columns:3.4em 1fr;gap:var(--s2);align-items:center;margin-top:var(--s1)}
+.gf-n{display:grid;grid-template-columns:1fr auto;gap:var(--s1);margin-top:var(--s2)}
+</style>
+<script>
+/* GoalFlow: 目標 → メニュー → 計画 の3段の画面。目標に寄与するタスク(種目)を選んでメニューを組み、いつ・どんなサイクルでこなすかを決める。保存は本体
+   GoalFlow.mount(要素, {names()=選べる目標の名前, tasks(目標の名前)=[{name, hit:役立つか, n:はじめのセット数}], saved()=[{id, name}] 保存したメニュー, info(id)=中身の文, add(名前, 目標)=新しいタスクを台帳に入れて {name, n} を返す, combo(次にすること(名前)), tag(種目)=印の HTML,
+     load([{items:[{ex, n}] か id, times:週に行う回数}…], 目標の名前)=部位ごとの目安の HTML, wd:曜日名, toast(文), save(下書き)=保存, del(目標の id)=消す, close()=やめる})
+     = {open(下書き), start(日付, 終わり)=新しい下書き}
+   下書き = {id, name, from, until, step, mi, menus:[{id:保存ずみなら その id, name, items:[{ex, n}]}], cyc:{type, slots:[メニューの番号+1 か 0=休み]}, tm} */
+window.GoalFlow = (function () {
+  var esc = Ui.esc;
+  function mount(el, o) {
+    var d = null;
+    function chip(label, attr, on, icon) { return Btn.html(label, { kind: "raw", icon: icon || false, cls: "pbtn" + (on ? " on" : ""), attr: attr + (on == null ? "" : ' aria-pressed="' + !!on + '"') }); }
+    function head() { return '<div class="gf-s">' + ["目標", "メニュー", "計画"].map(function (t, i) { return "<span" + (d.step === i ? ' class="on" aria-current="step"' : "") + ">" + t + "</span>"; }).join("") + "</div>"; }
+    function foot(label) { return Ui.btns((d.step ? Btn.html("戻る", { kind: "sub", icon: "back", attr: 'data-gf="prev"' }) : Btn.html("やめる", { kind: "sub", attr: 'data-gf="close"' })) + Btn.html(label, { icon: d.step === 2 ? "check" : false, attr: 'data-gf="next"' })); }
+    function aim() {
+      var ns = o.names(), own = d.name && ns.indexOf(d.name) < 0 ? d.name : "";
+      return Ui.card('<label class="f u-mt0">次に達成する目標</label><div class="wrapb u-mt0">' + ns.map(function (n) { return chip(esc(n), 'data-gfn="' + esc(n) + '"', d.name === n); }).join("") + "</div>" +
+        '<label class="f" for="gf-name">ほかの目標</label><input type="text" id="gf-name" value="' + esc(own) + '">' +
+        '<div class="gf-k"><div><label class="f" for="gf-from">始まり</label><input type="date" id="gf-from" value="' + d.from + '"></div><div><label class="f" for="gf-until">終わり</label><input type="date" id="gf-until" value="' + d.until + '"></div></div>' + (d.id ? Btn.html("この目標を消す", { kind: "del", size: "sm", wide: true, icon: false, cls: "u-mt10", attr: 'data-gf="adel"' }) : "")) + foot("メニューへ");
+    }
+    function menu() {
+      var m = d.menus[d.mi], used = d.menus.map(function (x) { return x.id; }).filter(Boolean), sv = o.saved().filter(function (x) { return used.indexOf(x.id) < 0; }), h = "";
+      if (d.menus.length > 1 || (m && m.id)) h += Ui.card('<div class="wrapb u-mt0">' + d.menus.map(function (x, i) { return chip(esc(x.name || "メニュー " + (i + 1)), 'data-gfm="' + i + '"', i === d.mi); }).join("") + "</div>");
+      if (m && m.id) h += Ui.card('<b>' + esc(m.name) + '</b><div class="sub">' + esc(o.info(m.id)) + "</div>" + Btn.html("この計画から外す", { kind: "del", size: "sm", wide: true, icon: false, cls: "u-mt8", attr: 'data-gf="mdel"' }));
+      else if (m) {
+        var have = m.items.map(function (x) { return x.ex; }), ts = o.tasks(d.name).filter(function (t) { return have.indexOf(t.name) < 0; }), hit = ts.filter(function (t) { return t.hit; }), rest = ts.filter(function (t) { return !t.hit; });
+        h += Ui.card('<label class="f u-mt0" for="gf-mname">メニューの名前</label><input type="text" id="gf-mname" value="' + esc(m.name) + '">' +
+          m.items.map(function (x, i) {
+            return '<div class="gf-t"><b>' + o.tag(x.ex) + " " + esc(x.ex) + '</b><div class="gf-r"><input type="number" inputmode="numeric" min="1" data-gfs="' + i + '" value="' + esc(x.n) + '" aria-label="' + esc(x.ex) + ' セット数"><span class="sub">セット</span><span></span>' + Btn.mv("up", 'data-gfu="' + i + '"') + Btn.mv("down", 'data-gfd="' + i + '"') + Btn.html(Btn.icon("trash"), { kind: "raw", icon: false, cls: "mv", attr: 'data-gfx="' + i + '" aria-label="' + esc(x.ex) + 'を外す"' }) + "</div></div>";
+          }).join("") + (d.menus.length > 1 ? Btn.html("このメニューを外す", { kind: "del", size: "sm", wide: true, icon: false, cls: "u-mt8", attr: 'data-gf="mdel"' }) : ""));
+        function chips(a) { return '<div class="wrapb u-mt0">' + a.map(function (t) { return chip(esc(t.name), 'data-gft="' + esc(t.name) + '"', null, "plus"); }).join("") + "</div>"; }
+        h += Ui.card('<label class="f u-mt0">「' + esc(d.name) + '」に役立つタスク</label>' + (hit.length ? chips(hit) : Ui.empty("なし")) + (rest.length ? "<details><summary>ほかのタスク</summary>" + chips(rest) + "</details>" : "") +
+          '<div class="gf-n"><input type="text" id="gf-new" placeholder="新しいタスク" aria-label="新しいタスク">' + Btn.html("足す", { kind: "add", attr: 'data-gf="tadd"' }) + "</div>" + Btn.html("組み合わせで足す", { kind: "add", wide: true, cls: "u-mt8", attr: 'data-gf="combo"' }));
+      }
+      h += Ui.card((sv.length ? '<label class="f u-mt0">保存したメニューも使う</label><div class="wrapb u-mt0 u-mb10">' + sv.map(function (x) { return chip(esc(x.name || "名前なし"), 'data-gfv="' + esc(x.id) + '"', null, "plus"); }).join("") + "</div>" : "") + Btn.html("メニューをもう1つ作る", { kind: "add", wide: true, attr: 'data-gf="madd"' }));
+      return h + foot("計画へ");
+    }
+    function real() { return d.menus.filter(function (m) { return m.id || m.items.length; }); }
+    function name(m, i) { return m.name || "メニュー " + (i + 1); }
+    function loadBox() {
+      var week = d.cyc.type === "week", n = d.cyc.slots.length;
+      return o.load(d.menus.map(function (m, i) { var c = d.cyc.slots.filter(function (s) { return s === i + 1; }).length; return { id: m.id, items: m.items, times: week ? c : c * 7 / n }; }), d.name);
+    }
+    function plan() {
+      var c = d.cyc, ops = [[0, "休み"]].concat(d.menus.map(function (m, i) { return [i + 1, name(m, i)]; }));
+      return Ui.card('<label class="f u-mt0">サイクル</label>' + Pick.html({ items: [{ v: "week", label: "曜日ごと" }, { v: "days", label: "何日かで1周" }], on: function (v) { return v === c.type; }, attr: function (v) { return 'data-gfc="' + v + '"'; } }) +
+        c.slots.map(function (s, i) { return '<div class="gf-d"><span>' + (c.type === "week" ? o.wd[i] : i + 1 + "日目") + '</span><select data-gfo="' + i + '" aria-label="' + (c.type === "week" ? o.wd[i] + "曜日" : i + 1 + "日目") + '">' + Ui.opts(ops, s) + "</select></div>"; }).join("") +
+        (c.type === "days" ? Ui.btns(Btn.html("日を減らす", { kind: "sub", size: "sm", icon: false, attr: 'data-gf="less"' + (c.slots.length < 2 ? " disabled" : "") }) + Btn.html("日を足す", { kind: "add", size: "sm", attr: 'data-gf="more"' })) : "") +
+        '<label class="f" for="gf-tm">開始時刻</label><input type="time" id="gf-tm" value="' + esc(d.tm) + '">') + '<div id="gf-load">' + loadBox() + "</div>" + foot("決める");
+    }
+    function draw() { el.innerHTML = head() + [aim, menu, plan][d.step](); }
+    function to(k) { d.step = k; draw(); try { window.scrollTo(0, 0); } catch (e) {} }
+    function put(t) { var m = d.menus[d.mi]; if (!m || m.id || m.items.some(function (x) { return x.ex === t.name; })) { o.toast("入っています"); return; } m.items.push({ ex: t.name, n: t.n }); draw(); }
+    function fresh() { return { id: "", name: "", items: [] }; }
+    /* 1つ外したら、計画の番号もずらす */
+    function mdel() { var g = d.mi + 1; d.menus.splice(d.mi, 1); d.cyc.slots = d.cyc.slots.map(function (s) { return s === g ? 0 : s > g ? s - 1 : s; }); if (!d.menus.length) d.menus.push(fresh()); d.mi = Math.min(d.mi, d.menus.length - 1); draw(); }
+    function next() {
+      if (d.step === 0) {
+        if (!d.name) { o.toast("目標を選んでください"); return; }
+        if (d.until < d.from) { o.toast("終わりの日が、始まりより前です"); return; }
+        to(1);
+      } else if (d.step === 1) {
+        if (!real().length) { o.toast("タスクがありません"); return; }
+        for (var i = d.menus.length - 1; i >= 0; i--) if (!d.menus[i].id && !d.menus[i].items.length) { d.mi = i; mdel(); }
+        d.menus.forEach(function (x, k) { if (!x.id && !String(x.name).trim()) x.name = d.name + (d.menus.length > 1 ? " " + (k + 1) : ""); });
+        to(2);
+      } else {
+        if (!d.cyc.slots.some(Boolean)) { o.toast("行う日を選んでください"); return; }
+        o.save(d);
+      }
+    }
+    el.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button"); if (!b || !d) return;
+      function g(k) { return b.getAttribute("data-" + k); }
+      var a = g("gf"), m = d.menus[d.mi], i;
+      if (a === "next") next();
+      else if (a === "prev") to(d.step - 1);
+      else if (a === "close") o.close();
+      else if (a === "adel") o.del(d.id);
+      else if (a === "mdel") mdel();
+      else if (a === "madd") { d.menus.push(fresh()); d.mi = d.menus.length - 1; draw(); }
+      else if (a === "tadd") { var q = document.getElementById("gf-new"), v = q.value.replace(/^\s+|\s+$/g, ""); if (!v) { q.focus(); return; } put(o.add(v, d.name)); }
+      else if (a === "combo") o.combo(function (n) { put(o.add(n, d.name)); });
+      else if (a === "more") { d.cyc.slots.push(0); draw(); }
+      else if (a === "less") { d.cyc.slots.pop(); draw(); }
+      else if (g("gfn") != null) { d.name = g("gfn"); draw(); }
+      else if (g("gfm") != null) { d.mi = +g("gfm"); draw(); }
+      else if (g("gft") != null) put(o.tasks(d.name).filter(function (t) { return t.name === g("gft"); })[0]);
+      else if (g("gfv") != null) {
+        var s = o.saved().filter(function (x) { return x.id === g("gfv"); })[0], e = { id: s.id, name: s.name, items: [] };
+        if (m && !m.id && !m.items.length) d.menus[d.mi] = e; else { d.menus.push(e); d.mi = d.menus.length - 1; } draw();
+      }
+      else if (g("gfx") != null) { m.items.splice(+g("gfx"), 1); draw(); }
+      else if (g("gfu") != null || g("gfd") != null) { i = +(g("gfu") != null ? g("gfu") : g("gfd")); var j = i + (g("gfu") != null ? -1 : 1); if (j < 0 || j >= m.items.length) return; m.items.splice(j, 0, m.items.splice(i, 1)[0]); draw(); }
+      else if (g("gfc")) { d.cyc = g("gfc") === d.cyc.type ? d.cyc : g("gfc") === "week" ? { type: "week", slots: [0, 0, 0, 0, 0, 0, 0] } : { type: "days", slots: d.menus.map(function (x, k) { return k + 1; }).concat(0) }; draw(); }
+    });
+    el.addEventListener("input", function (ev) {
+      var t = ev.target; if (!d) return;
+      if (t.id === "gf-name") { d.name = t.value.replace(/^\s+|\s+$/g, ""); Array.prototype.forEach.call(el.querySelectorAll("[data-gfn]"), function (b) { var on = b.getAttribute("data-gfn") === d.name; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
+      else if (t.id === "gf-mname") d.menus[d.mi].name = t.value;
+      else if (t.getAttribute("data-gfs") != null) d.menus[d.mi].items[+t.getAttribute("data-gfs")].n = t.value;
+    });
+    el.addEventListener("change", function (ev) {
+      var t = ev.target; if (!d) return;
+      if ((t.id === "gf-from" || t.id === "gf-until") && t.value) d[t.id.slice(3)] = t.value;
+      else if (t.id === "gf-tm") d.tm = t.value;
+      else if (t.getAttribute("data-gfo") != null) { d.cyc.slots[+t.getAttribute("data-gfo")] = +t.value; document.getElementById("gf-load").innerHTML = loadBox(); }
+    });
+    return {
+      start: function (from, until) { return { id: "", name: "", from: from, until: until, step: 0, mi: 0, menus: [fresh()], cyc: { type: "week", slots: [0, 0, 0, 0, 0, 0, 0] }, tm: "" }; },
+      open: function (x) { d = x; draw(); }
+    };
+  }
+  return { mount: mount };
+})();
+</script>
+<!-- /part:GoalFlow -->
+<!-- part:TrainMark v202612302015 needs:Ui,Pick -->
+<script>
+/* TrainMark: その日の計画の進み。{go:始めた時刻 "HH:MM", v:"part"(途中)|"done"(達成), at:押した時刻}。通知・ウィジェット・計画の画面の『これから』『途中』『達成』が同じ所に入る
+   TrainMark.put(今の値か無し, 押したもの "go"|"part"|"done", "HH:MM") = 新しい値 / text(値) = 1行の文
+   TrainMark.html({mark, tm:その日の開始時刻, def:計画の開始時刻}) … ボタンは data-tst、欄は data-ptm */
+window.TrainMark = (function () {
+  var OPS = [["go", "これから"], ["part", "途中"], ["done", "達成"]];
+  function put(m, k, hm) { var o = Object.assign({}, m); if (k === "go") return { go: hm }; if (k !== "part" && k !== "done") return o; o.v = k; o.at = hm; return o; }
+  function now(m) { return m ? m.v || (m.go ? "go" : "") : ""; }
+  function text(m) { return m ? [m.go ? "開始 " + m.go : "", m.v === "done" ? "達成 " + (m.at || "") : m.v === "part" ? "途中 " + (m.at || "") : ""].filter(Boolean).join("・") : ""; }
+  function html(o) {
+    return '<label class="f" for="ptm">開始時刻</label><input type="time" id="ptm" data-ptm="1" value="' + Ui.esc(o.tm || o.def || "") + '">' +
+      Pick.html({ items: OPS.map(function (x) { return { v: x[0], label: x[1] }; }), on: function (v) { return now(o.mark) === v; }, attr: function (v) { return 'data-tst="' + v + '"'; } }) + (o.mark ? '<div class="sub u-mt6">' + Ui.esc(text(o.mark)) + "</div>" : "");
+  }
+  return { OPS: OPS, put: put, now: now, text: text, html: html };
+})();
+</script>
+<!-- /part:TrainMark -->
+<!-- part:TrainNote v202612302015 needs:Ui -->
+<script>
+/* TrainNote: トレの計画のリマインド(アプリ版の通知とウィジェット『計画』)に渡す中身を作る部品。通知を出すのはアプリ側(TrainNote.java)
+   設定 = {on, before:何分前(0=出さない), start:開始時刻にも出すか, none:時刻の無い日に出す時刻}
+   TrainNote.conf(保存した中身) / list(設定, [{date, title, names:[種目], tm, st:進み(空=まだ)}], 今) = [{id, at(ミリ秒), date, title, body}] / days(同じ並び) = ウィジェット用 [{date, title, body, st}]
+   TrainNote.html(設定) = 設定の欄(data-tn) */
+window.TrainNote = (function () {
+  var HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+  function conf(x) { x = x && typeof x === "object" ? x : {}; var b = x.before === "" ? 0 : parseInt(x.before, 10); return { on: x.on !== false, before: isFinite(b) && x.before != null ? Math.max(0, Math.min(720, b)) : 15, start: x.start !== false, none: HM.test(x.none || "") ? x.none : "08:00" }; }
+  function when(date, hm) { return new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8), +hm.slice(0, 2), +hm.slice(3)); }
+  function names(a) { return a.slice(0, 4).join("・") + (a.length > 4 ? " ほか" + (a.length - 4) : ""); }
+  function list(c, days, now) {
+    var out = [];
+    if (!c.on) return out;
+    days.forEach(function (x) {
+      if (!x.names.length || x.st) return;
+      var n = Math.round(Date.UTC(+x.date.slice(0, 4), +x.date.slice(5, 7) - 1, +x.date.slice(8)) / 86400000) % 1000 * 10;
+      function put(k, at, body) { if (at > now) out.push({ id: n + k, at: +at, date: x.date, title: "計画: " + x.title, body: body }); }
+      if (!x.tm) { put(2, when(x.date, c.none), names(x.names)); return; }
+      var at = when(x.date, x.tm);
+      if (c.before) put(0, new Date(at - c.before * 60000), c.before + "分後の " + x.tm + " から・" + names(x.names));
+      if (c.start) put(1, at, x.tm + " 開始・" + names(x.names));
+    });
+    return out;
+  }
+  function days(a) { return a.map(function (x) { return { date: x.date, title: x.names.length ? x.title : "", body: [x.tm, x.names.length + "種目"].filter(Boolean).join("・"), st: x.st || "", note: x.note || "" }; }); }
+  function html(c) {
+    return '<label class="chkl u-mt10"><input type="checkbox" data-tn="on"' + (c.on ? " checked" : "") + '>計画のリマインド</label><div class="kg ml u-mt8' + (c.on ? "" : " u-hide") + '" id="tnbox"><div><label for="tn-before">開始の何分前</label><input type="number" inputmode="numeric" min="0" max="720" id="tn-before" data-tn="before" value="' + c.before + '"></div><div><label for="tn-none">時刻の無い日</label><input type="time" id="tn-none" data-tn="none" value="' + c.none + '"></div></div><label class="chkl u-mt8' + (c.on ? "" : " u-hide") + '" id="tnst"><input type="checkbox" data-tn="start"' + (c.start ? " checked" : "") + '>開始時刻にも</label>';
+  }
+  return { conf: conf, list: list, days: days, html: html };
+})();
+</script>
+<!-- /part:TrainNote -->
+<!-- part:PlanCal v202612302015 needs:Ui,Btn -->
 <style>
 .pc3{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 .pc3 .wh{font-size:var(--f3);color:var(--sub);text-align:center}
@@ -3261,7 +3609,7 @@ window.DayMenu = (function () {
 .pc3 .mk.done{color:var(--ok-t)}.pc3 .mk.part{color:var(--warn-t)}.pc3 .mk.miss{color:var(--bad-t)}
 </style>
 <script>
-/* PlanCal: 予定の3週間カレンダー(その日を含む週と前後1週)。過去の日=予定していたメニューの題名と達成(○△×)、その日と未来の日=予定のメニューの題名
+/* PlanCal: 計画の3週間カレンダー(その日を含む週と前後1週)。過去の日=計画していたメニューの題名と達成(○△×)、その日と未来の日=計画のメニューの題名
    PlanCal.html({wd:曜日名, days:[21日 {date, label, say:読み上げの日付, title, state:"done"|"part"|"miss"|"", past, today, sel}]}) … ボタンは data-day="日付" / PlanCal.MARK = {状態: 印} */
 window.PlanCal = (function () {
   var esc = Ui.esc, MARK = { done: "○", part: "△", miss: "×" };
@@ -3276,11 +3624,11 @@ window.PlanCal = (function () {
 })();
 </script>
 <!-- /part:PlanCal -->
-<!-- part:PlanView v202612300343 needs:Ui,Btn,Menus,Metric -->
+<!-- part:PlanView v202612302015 needs:Ui,Btn,Menus,Metric -->
 <script>
-/* PlanView: 予定の画面の、選んだ日の中身(トレーニング・繰り返し・食事・メモ)を文字(HTML)にする部品。データは受け取るだけで、書き換えも保存もしない。
+/* PlanView: 計画の画面の、選んだ日の中身(トレーニング・繰り返し・食事・メモ)を文字(HTML)にする部品。データは受け取るだけで、書き換えも保存もしない。
    ボタンは data-sa="やること"(data-i つき)、欄は data-sh="fp|tp"(data-i, data-sf)・data-rc="every|until"・#shset・#pt
-   PlanView.html({wd:曜日名, rec:{on:いまの繰り返し, text, own:この日だけの変更があるか, scope:"day"|"from", form:作りかけ}, fp, tp, pt, sets:セットの選択肢の HTML(無ければ空), day:その日のメニューを選ぶ所の HTML(DayMenu), menu:[[種目, 目安]…], kind(種目名)=記録の単位, pick:種目を足す所の HTML(ExPick)}) */
+   PlanView.html({wd:曜日名, rec:{on:いまの繰り返し, text, own:この日だけの変更があるか, scope:"day"|"from", form:作りかけ}, fp, tp, pt, sets:セットの選択肢の HTML(無ければ空), day:その日のメニューを選ぶ所の HTML(DayMenu), mark:その日の開始時刻と進みの HTML(TrainMark), menu:[[種目, 目安]…], kind(種目名)=記録の単位, pick:種目を足す所の HTML(ExPick)}) */
 window.PlanView = (function () {
   var esc = Ui.esc;
   function sb(label, attr, cls) { return Btn.html(label, { kind: "sub", size: "sm", icon: false, attr: attr, cls: cls }); }
@@ -3309,7 +3657,7 @@ window.PlanView = (function () {
   }
   function html(o) {
     var was = null;
-    return Ui.card(o.day + o.menu.map(function (x) { return '<div class="mnrow"><span>' + esc(x[0]) + "</span><span>" + esc(x[1]) + "</span></div>"; }).join("") +
+    return Ui.card(o.day + (o.mark || "") + o.menu.map(function (x) { return '<div class="mnrow"><span>' + esc(x[0]) + "</span><span>" + esc(x[1]) + "</span></div>"; }).join("") +
       o.tp.map(function (x, i) { var k = o.kind(x.ex), h = train(x, i, k, k !== was); was = k; return h; }).join("") + '<div class="u-mt10">' + o.pick + "</div>") +
       Ui.card(rec(o.rec, o.wd)) +
       Ui.card('<div class="sh-h u-mt0">食事</div>' + o.fp.map(function (x, i) {
@@ -3321,7 +3669,7 @@ window.PlanView = (function () {
 })();
 </script>
 <!-- /part:PlanView -->
-<!-- part:AnalView v202612272016 needs:Ui,Prog,Chart,Metric -->
+<!-- part:AnalView v202612302015 needs:Ui,Prog,Chart,Metric -->
 <script>
 /* AnalView: 分析の画面の図を文字(HTML)にする部品。数えるのは本体で、ここは受け取った数字を描くだけ
    AnalView.meter(名前, 数, 全体, 単位) / line(名前, [値か null…]) / volume / fatigue / mind / parts / lifts */
@@ -3371,7 +3719,7 @@ window.AnalView = (function () {
   function parts(rows, days) {
     var mx = 1; rows.forEach(function (r) { r.v.forEach(function (v) { if (v > mx) mx = v; }); });
     return rows.map(function (r) {
-      return '<div class="pw"><span>' + esc(r.name) + '</span><div class="cols">' + r.v.map(function (v, k) { return '<i class="' + (k === 5 ? "on" : "") + '" style="height:' + (v ? 4 + Math.round(28 * v / mx) : 2) + 'px" title="' + md(days[k]) + "〜 " + v + 'セット"></i>'; }).join("") + "</div><b>" + r.v[5] + '</b><span class="r">先週 ' + r.v[4] + "</span></div>";
+      return '<div class="pw"><span>' + esc(r.name) + '</span><div class="cols">' + r.v.map(function (v, k) { return '<i class="' + (k === 5 ? "on" : "") + '" style="height:' + (v ? 4 + Math.round(28 * v / mx) : 2) + 'px" title="' + md(days[k]) + "〜 " + v + 'セット"></i>'; }).join("") + "</div><b>" + r.v[5] + '</b><span class="r">先週 ' + r.v[4] + "</span>" + (r.guide ? '<span class="g">目安 ' + r.guide + "</span>" : "") + "</div>";
     }).join("") || Ui.empty("記録なし");
   }
   /* 種目の伸び: rows=[{name, k:記録の単位, kg, u, dec, pts[{x, y, date, k:その日の単位, top:その日の一番のセット}], fc}], to=見込みの日 */
@@ -3416,18 +3764,19 @@ window.CalView = (function () {
 })();
 </script>
 <!-- /part:CalView -->
-<!-- part:MealView v202612300343 needs:Ui,Btn,Prog,Amount -->
+<!-- part:MealView v202612302015 needs:Ui,Btn,Prog,Amount -->
 <style>
 .mr1{display:grid;grid-template-columns:104px 1fr;gap:var(--s1);align-items:center}
 .mr1 input[type=time]{padding:var(--s2) 4px}
 .mr2{display:grid;grid-template-columns:var(--tap) 1fr var(--tap) auto;gap:var(--s1);align-items:center;margin-top:var(--s1)}
 .mr2 .pm{background:var(--card2);border:0;border-radius:var(--r1);color:var(--acc-t);font-size:var(--f1);height:40px}
+.nur{display:grid;grid-template-columns:1fr 96px 38px;gap:var(--s1);align-items:center;margin-top:var(--s1)}
 .mr2 input{text-align:center;padding:var(--s2) 2px}
 .rate.good{color:var(--acc-t)}.rate.bad{color:var(--warn-t)}
 </style>
 <script>
 /* MealView: 食べたものの画面を文字(HTML)にする部品。数えるのも保存も本体
-   MealView.rows([{i, m:1品, open, name:見出しの名前(通称), sum, food:登録ずみの食べ物 {ug, u}(無ければ数字の欄を出す), nut(1品)=栄養の1行, info, slp, flags:[[名前, 表示, 選んでいるか]]}]) … 欄は data-ftm/food/fq/fk/fg/fa/cb/ffb と量のスライドバー data-aq、ボタンは data-qm/fdel/fo/fp/mslp/mfl/mreg
+   MealView.rows([{i, m:1品, open, name:見出しの名前(通称), sum, food:登録ずみの食べ物 {ug, u}(無ければ数字の欄を出す), nut(1品)=栄養の1行, info, slp, flags:[[名前, 表示, 選んでいるか]]}]) … 欄は data-ftm/food/fq/fk/fg/fa/cb/ffb と量のスライドバー data-aq、ボタンは data-qm/fdel/fo/fp/mslp/mfl/mreg。決まった欄の無い成分 m.nu=[{c, n}] は data-nui="品,番" data-nuf="c|n"・data-nux
    MealView.top({left:残りの kcal の文, leftP, kp, pp(進み%), kt, pt(色), rows:[[名前, 値, 右寄せ]]})(left が無ければプロフィールへのボタン)
    MealView.score([腹持ちのまとまり], 睡眠の点) / sleep(睡眠の点) / one({big:[[印, 名前, 品数]], again:[[印, 時刻, 名前]], chips:[HTML]}) / fit([{id, name, sub}]) */
 window.MealView = (function () {
@@ -3444,6 +3793,7 @@ window.MealView = (function () {
       '<div class="fi" data-fi="' + i + '">' + esc(x.info) + "</div>" +
       (x.food ? "" : '<div class="kg3 ml">' + num("kcal", "fk", i, m.k, 1) + num("たんぱく質 g", "fg", i, m.g) + num("脂質 g", "fa", i, m.fa) + "</div>" +
       '<div class="kg ml">' + num("炭水化物 g", "cb", i, m.cb) + num("食物繊維 g", "ffb", i, m.fb) + "</div>") +
+      (m.nu || []).map(function (y, k) { var at = 'data-nui="' + i + "," + k + '"'; return '<div class="nur"><input type="text" ' + at + ' data-nuf="c" value="' + esc(y.c) + '" placeholder="成分" aria-label="成分"><input type="number" inputmode="decimal" step="any" ' + at + ' data-nuf="n" value="' + esc(y.n) + '" placeholder="数値" aria-label="数値">' + raw(Btn.icon("trash"), 'data-nux="' + i + "," + k + '" aria-label="成分を消す"', "mv") + "</div>"; }).join("") +
       '<div class="seg">' + ["少なめ", "ふつう", "食べ過ぎ"].map(function (t, k) { return raw(t, 'data-fo="' + i + "," + (k + 1) + '"', m.o === k + 1 ? "on" : ""); }).join("") + "</div>" +
       '<div class="wrapb u-mt8">' + chip("たんぱく質", 'data-fp="' + i + '"', m.p) + chip("睡眠にプラス", 'data-mslp="' + i + '"', x.slp) + x.flags.map(function (f) { return chip(f[1], 'data-mfl="' + i + "," + f[0] + '"', f[2]); }).join("") + "</div>" +
       (x.food ? "" : Btn.html("食品名を登録", { kind: "add", size: "sm", wide: true, cls: "u-mt8", attr: 'data-mreg="' + i + '"' })) + "</details>";
@@ -3559,7 +3909,7 @@ window.Breath = (function () {
 })();
 </script>
 <!-- /part:Breath -->
-<!-- part:MindView v202612271435 needs:Ui,Btn,Breath -->
+<!-- part:MindView v202612302015 needs:Ui,Btn,Breath -->
 <style>
 .brr{display:grid;grid-template-columns:max-content minmax(44px,1fr) auto auto auto auto;gap:var(--s1);align-items:center;margin-top:var(--s1)}
 .brr:first-child{margin-top:0}
@@ -3584,7 +3934,7 @@ window.MindView = (function () {
   function kv(k, v) { return '<div class="tg"><span>' + k + "</span><b>" + v + "</b></div>"; }
   function len(x) { return x.min + " 分" + (x.sets ? "・" + esc(x.sets) + " セット" : ""); }
   function log(o) {
-    return o.rows.length ? kv("今日の合計", len(o)) + o.rows.map(function (x, i) { return kv(esc(x.tm) + " " + esc(x.kind), len(x) + " " + Btn.html("消す", { kind: "del", size: "sm", icon: false, cls: "u-ml8", attr: 'data-mnd="' + i + '"' })); }).join("") : "";
+    return o.rows.length ? kv("今日の合計", len(o)) + o.rows.map(function (x, i) { return kv(esc(x.tm) + " " + esc(x.kind === "呼吸" ? "ブレスワーク" : x.kind), len(x) + " " + Btn.html("消す", { kind: "del", size: "sm", icon: false, cls: "u-ml8", attr: 'data-mnd="' + i + '"' })); }).join("") : "";
   }
   function steps(a) {
     return a.map(function (x, i) {
@@ -3596,10 +3946,10 @@ window.MindView = (function () {
 })();
 </script>
 <!-- /part:MindView -->
-<!-- part:SetView v202612271124 needs:Ui,Btn,Pick -->
+<!-- part:SetView v202612302015 needs:Ui,Btn,Pick -->
 <script>
 /* SetView: 設定の欄を文字(HTML)にする部品
-   SetView.mets([{k, name, on}]) … data-met / goals([{k, name, v}]) … data-mt / metNow([{name, now, goal}]) / focus([{name, n:何番目か}]) … data-focus / csv([[キー, 名前]], 列の選択肢の HTML) … data-csvf, data-csv */
+   SetView.mets([{k, name, on}]) … data-met / goals([{k, name, v}]) … data-mt / metNow([{name, now, goal}]) / focus([{name, n:何番目か}]) … data-focus / shapes([{k, name, on}]) … data-shape / csv([[キー, 名前]], 列の選択肢の HTML) … data-csvf, data-csv */
 window.SetView = (function () {
   var esc = Ui.esc;
   function chip(label, attr, on) { return Btn.html(label, { kind: "raw", icon: false, cls: "pbtn" + (on ? " on" : ""), attr: attr + ' aria-pressed="' + !!on + '"' }); }
@@ -3607,11 +3957,12 @@ window.SetView = (function () {
   function goals(a) { return a.map(function (x) { return '<div class="tg"><span>' + x.name + ' 目標</span><input type="number" inputmode="decimal" step="any" data-mt="' + x.k + '" value="' + esc(x.v) + '" class="w90" aria-label="' + x.name + ' 目標"></div>'; }).join(""); }
   function metNow(a) { return a.map(function (x) { return '<div class="tg"><span>' + x.name + "</span><b>" + x.now + " / 目標 " + esc(x.goal) + "</b></div>"; }).join(""); }
   function focus(a) { return a.map(function (x) { return chip((x.n ? ["①", "②", "③"][x.n - 1] + " " : "") + x.name, 'data-focus="' + x.name + '"', x.n); }).join(""); }
+  function shapes(a) { return a.map(function (x) { return chip(x.name, 'data-shape="' + x.k + '"', x.on); }).join(""); }
   function csv(fields, opt) {
     return '<div class="grid3 g-2 u-mt8">' + fields.map(function (f) { return '<div><label class="f">' + f[1] + '</label><select data-csvf="' + f[0] + '" aria-label="' + f[1] + '">' + opt + "</select></div>"; }).join("") + "</div>" +
       Ui.btns(Btn.html("確認", { size: "sm", icon: false, attr: 'data-csv="check"' }) + Btn.html("やめる", { kind: "sub", size: "sm", icon: false, attr: 'data-csv="cancel"' })) + '<div id="csvpre"></div>';
   }
-  return { mets: mets, goals: goals, metNow: metNow, focus: focus, csv: csv };
+  return { mets: mets, goals: goals, metNow: metNow, focus: focus, shapes: shapes, csv: csv };
 })();
 </script>
 <!-- /part:SetView -->
@@ -3623,7 +3974,7 @@ window.SetView = (function () {
 </style>
 <script>
 /* FoodView: 食べ物の台帳とセットの画面を文字(HTML)にする部品。書き換えも保存もしない
-   FoodView.foods(台帳, 睡眠にプラスの印があるか(食べ物), 開いている行 {番号:true})。1行=通称(無ければ食品名)と栄養の1行と ✏(data-fded)。開くと欄(data-fd / data-ff)。成分表から来た食べ物は、栄養の数字の欄を出さない(1単位の g だけ直す)。ボタンは data-fddel / data-fslp
+   FoodView.foods(台帳, 睡眠にプラスの印があるか(食べ物), 開いている行 {番号:true})。1行=通称(無ければ食品名)と栄養の1行と 鉛筆(data-fded)。開くと欄(data-fd / data-ff)。成分表から来た食べ物は、栄養の数字の欄を出さない(1単位の g だけ直す)。ボタンは data-fddel / data-fslp
    FoodView.line(食べ物) = 栄養の1行
    FoodView.sets(セットの一覧, 合計の文(セット))。欄は data-sd / data-si / data-sif、ボタンは data-sddel / data-sidel / data-siadd */
 window.FoodView = (function () {
@@ -4061,7 +4412,7 @@ window.GCal = (function () {
 </style>
 <script>
 (function () {
-  var VER = "202612300343";
+  var VER = "202612302015";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -4159,7 +4510,7 @@ window.GCal = (function () {
   var run = null, runTimer = null, audio = null, wake = null, noise = null, noiseBuf = {};
   function mindMin(s) { var t = 0; ((s && s.mind) || []).forEach(function (x) { t += nz(x.min); }); return Math.round(t * 10) / 10; }
   function mindSets(s) { var t = 0; ((s && s.mind) || []).forEach(function (x) { t += nz(x.sets); }); return t; }
-  function mindName(s) { return ((s && s.mind) || []).some(function (x) { return x.kind === "瞑想"; }) ? "呼吸・瞑想" : "呼吸"; }
+  function mindName(s) { return ((s && s.mind) || []).some(function (x) { return x.kind === "瞑想"; }) ? "ブレスワーク・瞑想" : "ブレスワーク"; }
   function mindCfg() {
     var m = S.mindset || {};
     var steps = Breath.of(m), cyc = Breath.cycle(steps);
@@ -4347,11 +4698,11 @@ window.GCal = (function () {
   }
   /* 食事の通知(押すと食事の入力が開くもの)は、アプリ版では入力欄つきにする */
   function putFixed(ask) {
-    var P = plugin("BmQuick"), x = QuickKcal.split(Notices.fixed(S.notify, NBASE), function (n) { return !!P && n.extra.open === "add"; }), p = Notifier.put("fix", x.rest, ask);
+    var P = plugin("BmQuick"), x = QuickLog.split(Notices.fixed(S.notify, NBASE), function (n) { return !!P && n.extra.open === "add"; }), p = Notifier.put("fix", x.rest, ask);
     if (!P) return p;
     return p.then(function (r) {
       var L = plugin("LocalNotifications");
-      return QuickKcal.plan(P, x.quick).then(function () {
+      return QuickLog.plan(P, x.quick).then(function () {
         if (r === "denied" || !x.quick.length || x.rest.length || !L) return r;
         return L.checkPermissions().then(function (y) { return y.display !== "granted" && (ask === true || (ask === "once" && /^prompt/.test(y.display))) ? L.requestPermissions() : y; }).then(function (y) { return y.display === "granted" ? "ok" : "denied"; });
       });
@@ -4359,21 +4710,44 @@ window.GCal = (function () {
   }
   function quickPull() {
     var P = plugin("BmQuick"); if (!P) return;
-    QuickKcal.pull(P, function (k, at) {
-      var d = dstr(at), s = S.sessions[d] || (S.sessions[d] = newDay()); (s.food || (s.food = [])).push({ t: "", k: k, o: 2, p: false, tm: p2(at.getHours()) + ":" + p2(at.getMinutes()) });
-      saveNow();
+    function hm(at) { return p2(at.getHours()) + ":" + p2(at.getMinutes()); }
+    QuickLog.pull(P, {
+      food: function (a, at) {
+        var d = dstr(at), s = S.sessions[d] || (S.sessions[d] = newDay());
+        a.forEach(function (x) {
+          var bare = Object.keys(x).length === 1, m = bare && foodFind(x.t) ? mealFrom(foodFind(x.t).name, 1) : Object.assign({ o: 2, p: nz(x.g) >= 10 }, x);   // 食品の名前だけで、登録ずみなら、登録の数字
+          m.tm = hm(at); (s.food || (s.food = [])).push(m);
+        });
+        saveNow();
+      },
+      train: function (k, d, at) { setMark(d, k, hm(at)); saveNow(); }
     }).then(function (n) { if (n) { stale(); render(); } }).catch(function () {});
   }
   function syncNotify(ask) { var p = putFixed(ask); if (ask) ntfSay(p); else p.catch(function () {}); syncDay(false); }
 
-  /* ---- 文面を自動で作る通知: plan=その日の予定、left=まだ入れていないもの。文は、最後に触ったときの記録から先の30日分を作っておく ---- */
+  /* ---- トレの計画のリマインド(部品 TrainNote)。S.tnote={on,before,start,none}。先の14日分をアプリに渡す。ウィジェット『計画』も同じ中身 ---- */
+  var trSig = "";
+  function trainDays() { var o = [], t = dstr(new Date()); for (var i = 0; i < 14; i++) { var d = shiftDay(t, i), s = S.sessions[d] || {}, ts = trainState(d); o.push({ date: d, title: planTitle(d), names: planItems(d), tm: startTm(d), st: ts === "done" || ts === "part" ? ts : TrainMark.now(s.st), note: TrainMark.text(s.st) }); } return o; }
+  function syncTrain(ask) {
+    var P = plugin("BmQuick"), L = plugin("LocalNotifications"); if (!P || !P.train) return Promise.resolve("none");
+    var ds = trainDays(), x = { items: TrainNote.list(TrainNote.conf(S.tnote), ds, Date.now()), days: TrainNote.days(ds) }, g = JSON.stringify(x);
+    if (g === trSig && !ask) return Promise.resolve("ok");
+    return P.train(x).then(function () { trSig = g; return ask && x.items.length && L ? L.checkPermissions().then(function (y) { return y.display !== "granted" && (ask === true || /^prompt/.test(y.display)) ? L.requestPermissions() : y; }).then(function (y) { return y.display === "granted" ? "ok" : "denied"; }) : "ok"; });
+  }
+  $("tnote").addEventListener("change", function (ev) {
+    var t = ev.target, k = t.getAttribute("data-tn"); if (!k) return;
+    S.tnote = TrainNote.conf(S.tnote); S.tnote[k] = t.type === "checkbox" ? t.checked : t.value; S.tnote = TrainNote.conf(S.tnote);
+    show($("tnbox"), S.tnote.on); show($("tnst"), S.tnote.on); saveNow(); ntfSay(isNative() ? syncTrain(true) : Promise.resolve("none"));
+  });
+
+  /* ---- 文面を自動で作る通知: plan=その日の計画、left=まだ入れていないもの。文は、最後に触ったときの記録から先の30日分を作っておく ---- */
   function doneItems(date) {
     var got = {}; (((S.sessions[date] || {}).entries) || []).forEach(function (e) { if ((e.sets || []).some(Lift.done)) got[exName(e.ex)] = 1; });
     return planItems(date).filter(function (x) { return got[x]; }).length;
   }
   function dayMissing(date) {
     var s = S.sessions[date] || {}, n = planItems(date).length, d = doneItems(date), out = [];
-    if (n > d) out.push({ t: d ? "トレ あと" + (n - d) + "種目" : "トレ", open: "train" });
+    if (n > d && trainState(date) !== "done") out.push({ t: d ? "トレ あと" + (n - d) + "種目" : "トレ", open: "train" });
     if (!eaten(date).n) out.push({ t: "食事", open: "food" });
     if (s.sleep == null || s.sleep === "") out.push({ t: "睡眠", open: "fat" });
     if (!s.fatigue || !s.fm) out.push({ t: "疲労", open: "fat" });
@@ -4387,25 +4761,26 @@ window.GCal = (function () {
   function dayNote(kind, date) {
     if (kind === "left") { var m = dayMissing(date); return m.length ? { title: "まだ入れていないもの", body: m.map(function (x) { return x.t; }).join("・"), open: m[0].open } : null; }
     var n = planItems(date).length, pm = planMenu(date), fp = (planBox(date).fp || []).map(function (x) { return x && String(x.t || "").trim(); }).filter(Boolean);
-    return { title: "今日の予定 " + md(date) + "(" + WD[wdOf(date)] + ")",
+    return { title: "今日の計画 " + md(date) + "(" + WD[wdOf(date)] + ")",
       body: "トレ: " + (n ? (pm ? pm.name + " " : "") + n + "種目" : "なし") + " / 食事: " + (fp.length ? fp.slice(0, 3).join("・") + (fp.length > 3 ? " ほか" + (fp.length - 3) + "品" : "") : "計画なし"),
       open: n || !fp.length ? "train" : "food" };
   }
   function syncDay(ask) {
     clearTimeout(dayT); dayT = null; if (!isNative()) return Promise.resolve("none");
+    syncTrain(false).catch(function () {});
     var a = Notices.autos(S.notify), by = {}; a.forEach(function (x) { by[x.key] = x.item; });
     return Notifier.put("day", Notifier.days("day", { slots: a, make: function (key, date) { return autoNote(by[key], date); } }), ask);
   }
   function daySoon() { if (!isNative()) return; clearTimeout(dayT); dayT = setTimeout(function () { syncDay(false).catch(function () {}); }, 1500); }
   function renderNotify() {
     if (!NV) NV = NoticeView.mount($("ntf"), { list: function () { return S.notify; }, changed: ntfChanged, toast: Toast });
-    NV.render();
+    NV.render(); $("tnote").innerHTML = TrainNote.html(TrainNote.conf(S.tnote));
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { daySoon(); quickPull(); } else if (dayT) syncDay(false).catch(function () {}); });
   function ntfChanged() { saveNow(); if (ntfTimer) clearTimeout(ntfTimer); ntfTimer = setTimeout(function () { syncNotify(true); }, 700); }
 
   /* ---- Google ドライブとの同期(A の部品 DriveSync)。日ごとの記録は欄ごと、それ以外はまとまりごとに、新しく直した方が残る ---- */
-  var SYNC_NAMES = ["ledger", "menus", "week", "plan", "profile", "goal", "foods", "sets", "flows", "rec", "notify", "daynote", "mindset", "sleepfood", "gcalId", "todos", "combo", "ntfv"];
+  var SYNC_NAMES = ["ledger", "menus", "week", "plan", "profile", "goal", "foods", "sets", "flows", "rec", "notify", "daynote", "mindset", "sleepfood", "gcalId", "todos", "combo", "ntfv", "aims", "tnote"];
   var syncSnap = null, syncBusy = false, snapOk = false;
   function syncView() {
     var v = { days: S.sessions, mt: DriveSync.stamps(S) };
@@ -4447,20 +4822,23 @@ window.GCal = (function () {
     DriveSync.put("body_make_sync", dailyFiles()).then(dailyMark).catch(function () {}).then(function () { ddBusy = false; });
   }
   function dailyDriveSoon() { clearTimeout(ddT); ddT = setTimeout(dailyDrive, 15000); }
-  function driveSync() {
+  /* top=画面の上の雲のボタンから(結果は下の知らせに出す) */
+  function driveSync(top) {
     if (syncBusy) return;
-    if (!GAuth.ok()) { say("dsmsg", "クライアント ID を入れてください", true); return; }
+    function tell(m, bad, o) { say("dsmsg", m, bad); if (top) Toast.show(m, o); }
+    function busy(on) { Array.prototype.forEach.call(document.querySelectorAll("[data-cloud]"), function (b) { b.classList.toggle("busy", on); }); }
+    if (!GAuth.ok()) { if (top) showTab("set"); say("dsmsg", "クライアント ID を入れてください", true); return; }
     if (hasDummy() && !window.confirm("見本(ダミー)の記録も一緒に同期します。")) return;
-    saveNow(); syncBusy = true; say("dsmsg", "同期しています…", false);
+    saveNow(); syncBusy = true; busy(true); tell("同期しています…", false, { ms: 60000 });
     DriveSync.sync({ folder: "body_make_sync", file: "body_make_data.json", backup: "body_make_data_前回.json", app: "body_make", data: syncData, apply: syncApply, put: dailyFiles })
       .then(function (r) {
         dailyMark();
         syncSnap = DriveSync.snap(syncView(), SYNC_NAMES);
         if (r.merged) { nutUpgrade(); saveNow(); render(); syncNotify(false); }
-        say("dsmsg", "同期しました" + (r.merged ? "(取り込み " + r.merged + " 件)" : ""), false);
+        tell("同期しました" + (r.merged ? "(取り込み " + r.merged + " 件)" : ""), false, { ok: true });
       })
-      .catch(function (e) { say("dsmsg", "同期できませんでした: " + ((e && e.message) || e), true); })
-      .then(function () { syncBusy = false; });
+      .catch(function (e) { tell("同期できませんでした: " + ((e && e.message) || e), true, { ms: 8000 }); })
+      .then(function () { syncBusy = false; busy(false); });
   }
 
   /* ---- Google カレンダー(A の部品 GCal)。読むのはメインのカレンダー、書くのはこのアプリが作る body_make のカレンダーだけ ---- */
@@ -4506,7 +4884,7 @@ window.GCal = (function () {
       });
     });
   });
-  $("dsync").addEventListener("click", driveSync);
+  $("dsync").addEventListener("click", function () { driveSync(false); });
   $("gid").addEventListener("change", function () { GAuth.setClientId(this.value.replace(/\s/g, "")); });
   $("calon").addEventListener("change", function () {
     try { if (this.checked) localStorage.setItem(CKEY, "1"); else localStorage.removeItem(CKEY); } catch (e) {}
@@ -4515,7 +4893,7 @@ window.GCal = (function () {
   GAuth.preload();
 
   S = load();
-  function fixS() { S.menus = Menus.fix(S.menus); S.menus.forEach(function (m) { m.items.slice().forEach(function (x) { if (exName(x) !== x) Menus.rename(m, x, exName(x)); }); }); S.todos = Todo.fix(S.todos); S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.flows = FlowUI.fix(S.flows); S.rec = fixRec(S.rec); S.combo = Combo.fix(S.combo); S.daynote = S.daynote && typeof S.daynote === "object" && !Array.isArray(S.daynote) ? S.daynote : {}; S.mindset = S.mindset && typeof S.mindset === "object" ? S.mindset : {}; S.sleepfood = S.sleepfood && typeof S.sleepfood === "object" ? S.sleepfood : {};
+  function fixS() { S.menus = Menus.fix(S.menus); S.menus.forEach(function (m) { m.items.slice().forEach(function (x) { if (exName(x) !== x) Menus.rename(m, x, exName(x)); }); }); S.todos = Todo.fix(S.todos); S.aims = Aims.fix(S.aims); S.week = S.week || {}; S.plan = S.plan || {}; S.profile = S.profile || {}; S.goal = S.goal || {}; S.foods = Array.isArray(S.foods) ? S.foods : []; S.sets = Array.isArray(S.sets) ? S.sets : []; S.flows = FlowUI.fix(S.flows); S.rec = fixRec(S.rec); S.combo = Combo.fix(S.combo); S.daynote = S.daynote && typeof S.daynote === "object" && !Array.isArray(S.daynote) ? S.daynote : {}; S.mindset = S.mindset && typeof S.mindset === "object" ? S.mindset : {}; S.sleepfood = S.sleepfood && typeof S.sleepfood === "object" ? S.sleepfood : {};
     /* 前の版の一覧(押すと開く所が無い)には、朝・夜の通知と食事の4件をまとめて入れる。1回だけなので、消したものは戻らない */
     if (!S.ntfv || (Array.isArray(S.notify) && S.notify.some(function (n) { return n && !n.open; }))) { S.notify = Notices.start(S.notify, S.daynote); S.ntfv = 1; } else S.notify = Notices.fix(S.notify);
   }
@@ -4541,9 +4919,14 @@ window.GCal = (function () {
   var WD = ["日", "月", "火", "水", "木", "金", "土"];
   function wdOf(s) { var a = s.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]).getDay(); }
   function menuById(id) { for (var i = 0; i < S.menus.length; i++) if (S.menus[i].id === id) return S.menus[i]; return null; }
-  function planId(date) { if (S.plan[date] !== undefined) return S.plan[date]; return S.week[wdOf(date)] || ""; }
+  function planId(date) { if (S.plan[date] !== undefined) return S.plan[date]; return baseId(date); }
+  /* 目標とその期間の計画(部品 Aims。S.aims)。その日に目標があれば計画のサイクル、無ければ曜日の既定 */
+  function aimAt(date) { return Aims.at(S.aims, date); }
+  function baseId(date) { var a = aimAt(date); return a ? Aims.slot(a, wdOf(date), dayNum(date) - dayNum(a.from)) : S.week[wdOf(date)] || ""; }
+  /* 曜日 → メニューの並び。いまの目標が「何日かで1周」のときは null(曜日では決まらない) */
+  function weekMap() { var a = aimAt(cur); return !a ? S.week : a.cyc.type === "week" ? a.cyc.slots : null; }
   function planMenu(date) { var id = planId(date); return id ? menuById(id) : null; }
-  /* トレの達成: 予定の種目が全部できた=done、一部=part、できていない過去日=miss、これから=plan、予定なし=空 */
+  /* トレの達成: 計画の種目が全部できた=done、一部=part、できていない過去日=miss、これから=plan、計画なし=空 */
   function trainState(date) {
     var s = S.sessions[date];
     var doneNames = {}, anyDone = false;
@@ -4551,10 +4934,11 @@ window.GCal = (function () {
       if ((e.sets || []).some(Lift.done)) { doneNames[exName(e.ex)] = true; anyDone = true; }
     });
     var items = planItems(date);
-    if (!items.length) return anyDone ? "done" : "";
+    var mk = s && s.st && s.st.v;   // 通知・ウィジェット・計画の画面で押した『途中』『達成』
+    if (!items.length) return anyDone ? "done" : mk || "";
     var n = items.filter(function (x) { return doneNames[x]; }).length;
-    if (n === items.length) return "done";
-    if (n > 0 || anyDone) return "part";
+    if (n === items.length || mk === "done") return "done";
+    if (n > 0 || anyDone || mk === "part") return "part";
     return date < dstr(new Date()) ? "miss" : "plan";
   }
   /* 疲労: fatigue=肉体的(これまでの『疲労度』をそのまま肉体的として読む)、fm=精神的 */
@@ -4592,7 +4976,7 @@ window.GCal = (function () {
     return s;
   }
   function planList(s, k) { if (!Array.isArray(s[k])) s[k] = []; return s[k]; }
-  /* その日の予定の種目名: メニュー(曜日の既定を含む)+その日の計画入力(tp) */
+  /* その日の計画の種目名: メニュー(曜日の既定を含む)+その日の計画入力(tp) */
   /* 繰り返しの計画 S.rec[{id,from,until,rule:{type:week|days,days:[曜日],every},tp,fp,pt}]。その日だけの計画(own)が先、なければ繰り返し */
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function recList() { if (!Array.isArray(S.rec)) S.rec = []; return S.rec; }
@@ -4739,7 +5123,9 @@ window.GCal = (function () {
   /* ---- メニュー: 中身は部品 Menus、見た目は部品 MenuView。ここは操作と保存だけ ---- */
   var editId = "", newId = "", newName = "";
   function editing() { return menuById(editId); }
-  function menuDays(id) { return WD.filter(function (d, w) { return S.week[w] === id; }).join("・"); }
+  function menuDays(id) { var k = weekMap(), a = aimAt(cur); return k ? WD.filter(function (d, w) { return k[w] === id; }).join("・") : a.cyc.slots.map(function (x, i) { return x === id ? i + 1 : 0; }).filter(Boolean).map(function (n) { return n + "日目"; }).join("・"); }
+  /* メニューを消す。計画に入っている分も外す(戻り値を呼ぶと元に戻る) */
+  function dropMenu(id) { var a = Aims.drop(S.aims, id), b = Menus.remove(S.menus, id, S.week, S.plan); return b && function () { b(); a(); }; }
   function paintMenus() {
     $("menulist").innerHTML = MenuView.list({ menus: S.menus, days: menuDays, useLabel: md(cur) + " に入れる", tag: toolTag, kind: kindOf, memo: memoOf, load: menuLoad, open: function (id, x) { return !!openMf[id + "|" + x]; }, steps: stepsOf });
   }
@@ -4749,7 +5135,7 @@ window.GCal = (function () {
     var ix = lx();
     return S.ledger.map(function (l) { var a = ix[l.name]; return [l.name, a ? a[a.length - 1].date : ""]; }).filter(function (x) { return x[0] && skip.indexOf(x[0]) < 0; }).sort(function (a, b) { return a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0; }).map(function (x) { return x[0]; });
   }
-  /* 種目を足す所(部品 ExPick)。行き先 to = do(記録)/ menu(メニュー)/ plan(予定)。もう入っている種目 skip は出さない */
+  /* 種目を足す所(部品 ExPick)。行き先 to = do(記録)/ menu(メニュー)/ plan(計画)。もう入っている種目 skip は出さない */
   function exPick(to, skip) { var a = recentNames(skip); return ExPick.html(to, { recent: a.slice(0, 8), rest: a.slice(8) }); }
   function putEx(to, name) {
     if (to === "menu") { menuExAdd(name); return; }
@@ -4765,17 +5151,17 @@ window.GCal = (function () {
   }
   function paintMenuEdit() {
     var m = editing(); if (!m) { $("menuedit").innerHTML = ""; return; }
-    $("menuedit").innerHTML = MenuView.editor({ menu: m, hint: menuHint, pick: exPick("menu", m.items), week: S.week, wd: WD, tag: toolTag, kind: kindOf, memo: memoOf, load: menuLoad(m) });
+    $("menuedit").innerHTML = MenuView.editor({ menu: m, hint: menuHint, pick: exPick("menu", m.items), week: weekMap(), wd: WD, tag: toolTag, kind: kindOf, memo: memoOf, load: menuLoad(m) });
   }
   var menuBack = "menus", planFor = "", openMf = {};   // 編集を閉じたら戻る画面 / 新しいメニューを入れる日 / 手順を開いている種目
   function openMenu(id) { editId = id; old.menuedit = true; menuBack = tab === "plan" ? "plan" : "menus"; showTab("menuedit"); }
-  /* 予定の日から作ったメニューは、中身があれば、その日の予定にする */
+  /* 計画の日から作ったメニューは、中身があれば、その日の計画にする */
   function planNew() { var m = menuById(newId); if (planFor && m && m.items.length) S.plan[planFor] = m.id; planFor = ""; }
   /* 作りかけのまま何も入れずに離れた新しいメニューは残さない */
   function leaveMenu() {
     planNew();
     var m = menuById(newId);
-    if (m && !m.items.length && m.name === newName) { Menus.remove(S.menus, newId, S.week, S.plan); saveNow(); old.menus = true; old["do"] = true; }
+    if (m && !m.items.length && m.name === newName) { dropMenu(newId); saveNow(); old.menus = true; old["do"] = true; }
     newId = ""; saveNow();
   }
   function newMenu(name) { var m = Menus.make(S.menus, Menus.freeName(S.menus, name)); newId = m.id; newName = m.name; return m; }
@@ -4788,11 +5174,11 @@ window.GCal = (function () {
     newId = ""; saveNow(); stale(); openMenu(m.id);
     var q = $("mname"); if (q) { q.focus(); q.select(); }
   }
-  /* 「この日に入れる」: その日の予定をこのメニューにする。今日と前の日は、記録の欄にも種目を入れる(もう入っている種目は変えない) */
+  /* 「この日に入れる」: その日の計画をこのメニューにする。今日と前の日は、記録の欄にも種目を入れる(もう入っている種目は変えない) */
   function useMenu(id) {
     var m = menuById(id); if (!m) return;
     S.plan[cur] = id;
-    if (cur > dstr(new Date())) { saveNow(); render(); Toast.show(md(cur) + " の予定にしました"); return; }
+    if (cur > dstr(new Date())) { saveNow(); render(); Toast.show(md(cur) + " の計画にしました"); return; }
     var n = 0;
     m.items.forEach(function (x) {
       var mr = Menus.row(m, x), t = tpFind(cur, x) || {};
@@ -4817,13 +5203,13 @@ window.GCal = (function () {
     if (a === "copy") { Menus.copy(S.menus, id); }
     else if (a === "up" || a === "down") { if (!Menus.move(S.menus, Menus.index(S.menus, id), a === "up" ? -1 : 1)) return; }
     else if (a === "del") {
-      var back = Menus.remove(S.menus, id, S.week, S.plan); if (!back) return;
+      var back = dropMenu(id); if (!back) return;
       saveNow(); stale("menus"); paintMenus(); Toast.show("消しました", { undo: function () { back(); saveNow(); render(); } }); return;
     } else {
       if (!m) return;
       if (a === "xup" || a === "xdown") { if (!Menus.move(m.items, i, a === "xup" ? -1 : 1)) return; }
       else if (a === "xdel") Menus.drop(m, i);
-      else if (a === "wd") S.week[i] = S.week[i] === m.id ? "" : m.id;
+      else if (a === "wd") { var wm = weekMap(), wa = aimAt(cur); wm[i] = wm[i] === m.id ? "" : m.id; if (wa && wa.menus.indexOf(m.id) < 0) wa.menus.push(m.id); }
       saveNow(); stale("menuedit"); paintMenuEdit(); return;
     }
     saveNow(); stale("menus"); paintMenus();
@@ -4922,7 +5308,8 @@ window.GCal = (function () {
     exName0 = exName(name);
     if (!XE) XE = ExEdit.mount($("exsheet"), {
       parts: ["胸", "背中", "肩", "腕", "脚", "腹"],
-      get: function () { var l = exL(), m = musclesOf(l); return { l: l, kind: Metric.get(l.kind).id, main: m.main, sub: m.sub, act: actsOf(l).join("・"), part: l.part ? Combo.split(l.part) : Combo.split(partAuto(l)), rest: restSec(l.name), tag: toolTag(l.name), cmb: l.cmb ? Combo.name(ctab(), l.cmb) : "" }; },
+      get: function () { var l = exL(), m = musclesOf(l); return { l: l, kind: Metric.get(l.kind).id, main: m.main, sub: m.sub, act: actsOf(l).join("・"), part: l.part ? Combo.split(l.part) : Combo.split(partAuto(l)), rest: restSec(l.name), tag: toolTag(l.name), cmb: l.cmb ? Combo.name(ctab(), l.cmb) : "", aims: Aims.names(S.aims, FOCI), aim: aimOf(l) }; },
+      aim: function (n, on) { tagAim(exL(), n, on); saveNow(); },
       set: function (k, v) { var l = exL(); if (k === "vol") {} else if (k === "rest") l.rest = v === "" ? "" : Math.max(0, Math.min(1800, Math.round(+v) || 0)); else if ((k === "mv" || k === "part") && !v) delete l[k]; else Ledger.set(l, k, v); saveSoon(); },
       mus: function (a, b) { var l = exL(); if (!a) { delete l.mm; delete l.ms; } else { l.mm = a.join("・") || "なし"; l.ms = b.join("・") || "なし"; } saveNow(); },
       kind: function (k) { setKind(exL(), k); saveNow(); },
@@ -5004,7 +5391,7 @@ window.GCal = (function () {
     if (!list.length) { Toast.show("手順がありません"); return; }
     closeSheets(); Rest.stop(); soundReady(); StepTimer.start(name, list);
   }
-  /* 予定の種目(無ければ前回のトレと同じ種目)を入れる */
+  /* 計画の種目(無ければ前回のトレと同じ種目)を入れる */
   function lastTrain() { var ks = Object.keys(S.sessions).sort(); for (var i = ks.length - 1; i >= 0; i--) if (ks[i] < cur && (S.sessions[ks[i]].entries || []).some(function (e) { return e.sets.some(Lift.done); })) return ks[i]; return ""; }
   function fillPlan() { var n = 0; planItems(cur).forEach(function (x) { var r = tpFind(cur, x); if (addEntry(x, r && Object.assign({}, r, { r: r.reps }))) n++; }); return n; }
   function dockState() {
@@ -5243,6 +5630,7 @@ window.GCal = (function () {
       }
       return;
     }
+    if (t.getAttribute("data-nui") != null) { var nw = t.getAttribute("data-nui").split(","), nm0 = sess(true).food[+nw[0]]; if (nm0 && nm0.nu && nm0.nu[+nw[1]]) { nm0.nu[+nw[1]][t.getAttribute("data-nuf")] = t.value; saveSoon(); } return; }
     if (t.getAttribute("data-food") != null) {
       var fm = sess(true).food[+t.getAttribute("data-food")];
       if (fm) {
@@ -5292,6 +5680,11 @@ window.GCal = (function () {
   $("date").addEventListener("change", function () { if (this.value) { cur = this.value; render(); } });
   document.addEventListener("change", function (ev) {
     var t = ev.target;
+    if (t.getAttribute("data-nui") != null) {   // 決まった欄のある成分(カロリー・たんぱく質など)になったら、その欄に移す
+      var nv0 = t.getAttribute("data-nui").split(","), nmm = sess(true).food[+nv0[0]], nx0 = nmm && nmm.nu && nmm.nu[+nv0[1]], nk = nx0 && QuickLog.nut(nx0.c);
+      if (nk && num0(nx0.n) != null) { nmm[nk] = r1(nz(nmm[nk]) + num0(nx0.n)); nmm.nu.splice(+nv0[1], 1); if (!nmm.nu.length) delete nmm.nu; if (nk === "g" && nz(nmm.g) >= 10) nmm.p = true; saveNow(); render(); }
+      return;
+    }
     if (t.getAttribute("data-food") != null) {
       var fci = +t.getAttribute("data-food"), fcm = sess(true).food[fci];
       if (fcm) { applyUnit(fcm, fci, false); saveSoon(); }
@@ -5340,6 +5733,7 @@ window.GCal = (function () {
     var b = ev.target.closest("button"); if (!b) return;
     var s;
     if (b.getAttribute("data-dm") != null) { s = b.getAttribute("data-dm"); if (s === "__def") delete S.plan[cur]; else S.plan[cur] = s; saveNow(); render(); return; }
+    if (b.getAttribute("data-cloud")) { driveSync(true); return; }
     if (b.getAttribute("data-mback")) { showTab(menuBack); return; }
     if (b.getAttribute("data-fc")) { focOff = b.getAttribute("data-fc") === "all"; paint2do(); return; }
     if (b.getAttribute("data-exi") != null) { openDetail(b.getAttribute("data-exi")); return; }
@@ -5376,6 +5770,7 @@ window.GCal = (function () {
       if (mi >= 0) ma.splice(mi, 1); else ma.push(mk);
       saveNow(); renderMet(); return;
     }
+    if (b.getAttribute("data-shape")) { setShape(b.getAttribute("data-shape")); return; }
     if (b.getAttribute("data-focus")) {
       var fo = b.getAttribute("data-focus"), fa2 = S.goal.focus = S.goal.focus || [], fi = fa2.indexOf(fo);
       say("setmsg", "", false);
@@ -5395,6 +5790,7 @@ window.GCal = (function () {
     if (b.getAttribute("data-siadd") != null) { var sa = S.sets[+b.getAttribute("data-siadd")]; if (sa) { sa.items.push({ f: "", q: 1 }); saveNow(); renderFoods(); } return; }
     if (b.getAttribute("data-sidel") != null) { var sd2 = b.getAttribute("data-sidel").split(","), sb = S.sets[+sd2[0]]; if (sb) { sb.items.splice(+sd2[1], 1); saveNow(); renderFoods(); } return; }
     if (b.getAttribute("data-fddel") != null) { openFd = {}; S.foods.splice(+b.getAttribute("data-fddel"), 1); saveNow(); render(); return; }
+    if (b.getAttribute("data-nux")) { var nq = b.getAttribute("data-nux").split(","), nr0 = sess(true).food[+nq[0]]; if (nr0 && nr0.nu) { nr0.nu.splice(+nq[1], 1); if (!nr0.nu.length) delete nr0.nu; saveNow(); render(); } return; }
     if (b.getAttribute("data-fdel") != null) { s = sess(true); s.food.splice(+b.getAttribute("data-fdel"), 1); openMeals = {}; saveNow(); render(); return; }
     if (b.getAttribute("data-fatm")) { s = sess(true); var vm = +b.getAttribute("data-fatm"); s.fm = s.fm === vm ? 0 : vm; saveNow(); render(); return; }
     if (b.getAttribute("data-fat")) { s = sess(true); var v = +b.getAttribute("data-fat"); s.fatigue = s.fatigue === v ? 0 : v; saveNow(); render(); return; }
@@ -5479,7 +5875,7 @@ window.GCal = (function () {
   FilePick.bind("nutfile", function (files) { nutImport(files[0].text); });
   $("dummy").addEventListener("click", function () { putDummy(); saveNow(); render(); say("setmsg", "ダミーを入れました", false); });
   $("wipe").addEventListener("click", function () {
-    syncSnap = null; S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [], flows: [], rec: [], notify: [], daynote: {}, mindset: {}, sleepfood: {}, todos: [] }; fixS(); syncInit(); saveNow(); render(); syncNotify(false); say("setmsg", "全部消しました", false);
+    syncSnap = null; S = { ledger: [], sessions: {}, menus: [], week: {}, plan: {}, profile: {}, goal: {}, foods: [], sets: [], flows: [], rec: [], notify: [], daynote: {}, mindset: {}, sleepfood: {}, todos: [], aims: [] }; fixS(); syncInit(); saveNow(); render(); syncNotify(false); say("setmsg", "全部消しました", false);
   });
   $("copy").addEventListener("click", function () {
     var rows = rowsFor(dateList()); var txt = toTSV(rows);
@@ -5562,6 +5958,7 @@ window.GCal = (function () {
     var g = S.goal || {}, dir = g.dir || "維持", slim = dir === "減量" && g.pace === "slim";
     var rt = dir === "増量" ? [1.05, 1.12] : slim ? [0.70, 0.78] : dir === "減量" ? [0.82, 0.90] : [0.97, 1.03];
     var pr = dir === "減量" ? (slim ? [2.0, 2.4] : [1.8, 2.2]) : [1.6, 2.0];
+    pr = ShapeGoal.protein(shapeOn(), dir) || pr;
     var lo = r50(Math.max(bmr, tdee * rt[0])), hi = Math.max(r50(tdee * rt[1]), lo + 100);
     return { kLo: gk || lo, kHi: gk || hi, pLo: gp || Math.round(w * pr[0]), pHi: gp || Math.round(w * pr[1]), tol: gk ? gk * 0.05 : 0 };
   }
@@ -5574,8 +5971,8 @@ window.GCal = (function () {
     return { k: [Math.max(0, T.kLo - E.k), Math.max(0, T.kHi - E.k)], p: [Math.max(0, T.pLo - E.g), Math.max(0, T.pHi - E.g)] };
   }
 
-  /* ---- 予定の画面(選んだ日に入る) ---- */
-  /* 予定の画面を離れるときに、名前が空の行を除く */
+  /* ---- 計画の画面(選んだ日に入る) ---- */
+  /* 計画の画面を離れるときに、名前が空の行を除く */
   function leavePlan() {
     function clean(b) {
       if (!b) return;
@@ -5597,24 +5994,88 @@ window.GCal = (function () {
     else if (k === "until") o.until = DRE.test(t.value) && t.value >= (o.from || cur) ? t.value : "";
     saveSoon();
   }
-  /* その日の予定の題名: メニューの名前。メニューでない予定は「繰り返し」か、その日の呼び名 */
+  /* その日の計画の題名: メニューの名前。メニューでない計画は「繰り返し」か、その日の呼び名 */
   function planTitle(d) { var m = planMenu(d), s = S.sessions[d] || {}; return m ? m.name || "名前なし" : planItems(d).length ? (planSrc(d) === "rec" ? "繰り返し" : s.menu || "トレ") : trainState(d) ? s.menu || "トレ" : ""; }
   function dayMenu(add) {
-    var dm = S.week[wdOf(cur)] ? menuById(S.week[wdOf(cur)]) : null, pm = planMenu(cur);
+    var dm = baseId(cur) ? menuById(baseId(cur)) : null, pm = planMenu(cur);
     return DayMenu.html({ date: md(cur) + "(" + WD[wdOf(cur)] + ")", name: pm ? pm.name || "名前なし" : planTitle(cur), id: add && pm ? pm.id : "", add: add,
-      items: (dm ? [["__def", "曜日の既定: " + dm.name, S.plan[cur] === undefined]] : []).concat(S.menus.length ? [["", "休み", dm ? S.plan[cur] === "" : !planMenu(cur)]] : [], S.menus.map(function (m) { return [m.id, m.name || "名前なし", S.plan[cur] === m.id]; })) });
+      items: (dm ? [["__def", (aimAt(cur) ? "計画どおり: " : "曜日の既定: ") + dm.name, S.plan[cur] === undefined]] : []).concat(S.menus.length ? [["", "休み", dm ? S.plan[cur] === "" : !planMenu(cur)]] : [], S.menus.map(function (m) { return [m.id, m.name || "名前なし", S.plan[cur] === m.id]; })) });
   }
+  /* 計画の画面の日: その週と前後1週 */
+  function threeWeeks() { var t = dstr(new Date()), mid = Math.abs(dayNum(weekDates(cur)[0]) - dayNum(weekDates(t)[0])) > 7 ? cur : t; return [-7, 0, 7].reduce(function (a, k) { return a.concat(weekDates(shiftDay(mid, k))); }, []); }
   function paintPlan() {
+    var a = aimAt(cur), none = !a && !threeWeeks().some(function (d) { return aimAt(d) || planItems(d).length || realRows(planBox(d).fp, "t") || String(planBox(d).pt || "").trim(); });
+    $("aimbar").innerHTML = AimBar.html(a && { id: a.id, name: a.name, days: md(a.from) + "〜" + md(a.until) });
+    show($("plancal"), !none); show($("planbox"), !none); if (none) { show($("calbox"), false); return; }
     lists(); renderCalBox();
-    var s = planBox(cur), r = recAt(cur), pm = planMenu(cur), t = dstr(new Date()), mid = Math.abs(dayNum(weekDates(cur)[0]) - dayNum(weekDates(t)[0])) > 7 ? cur : t;   // 真ん中の週=今日の週(離れた日を見ているときは、その日の週)
-    $("plancal").innerHTML = PlanCal.html({ wd: WD, days: [-7, 0, 7].reduce(function (a, k) { return a.concat(weekDates(shiftDay(mid, k))); }, []).map(function (d) {
-      return { date: d, label: d.slice(8) === "01" || d === weekDates(shiftDay(mid, -7))[0] ? md(d) : String(+d.slice(8)), say: md(d) + "(" + WD[wdOf(d)] + ")", title: planTitle(d), state: trainState(d), past: d < t, today: d === t, sel: d === cur };
+    var s = planBox(cur), r = recAt(cur), pm = planMenu(cur), t = dstr(new Date()), ds = threeWeeks();   // 真ん中の週=今日の週(離れた日を見ているときは、その日の週)
+    $("plancal").innerHTML = PlanCal.html({ wd: WD, days: ds.map(function (d) {
+      return { date: d, label: d.slice(8) === "01" || d === ds[0] ? md(d) : String(+d.slice(8)), say: md(d) + "(" + WD[wdOf(d)] + ")", title: planTitle(d), state: trainState(d), past: d < t, today: d === t, sel: d === cur };
     }) });
     $("planbox").innerHTML = PlanView.html({ wd: WD, rec: { on: r, text: r ? ruleText(r) : "", own: hasOwnPlan(S.sessions[cur]), scope: planScope, form: recForm }, fp: s.fp || [], tp: s.tp || [], pt: s.pt || "", sets: S.sets.length ? setOpts() : "", kind: kindOf, pick: exPick("plan", (s.tp || []).map(function (x) { return x ? exName(x.ex) : ""; })),
-      day: dayMenu(true),
+      day: dayMenu(true), mark: planItems(cur).length ? TrainMark.html({ mark: (S.sessions[cur] || {}).st, tm: (S.sessions[cur] || {}).ptm, def: a ? a.tm : "" }) : "",
       menu: S.menus.length && pm ? pm.items.map(function (x) { return [x, Menus.rowText(pm, x, kindOf(x))]; }) : [] });
   }
-  /* 予定に種目を足す。セット数・目安・前回の重さは、最初から入れておく */
+  /* ---- 目標 → メニュー → 計画(画面は部品 GoalFlow、中身は部品 Aims)。押すと、その目標に役立つタスク(種目)からメニューを組み、いつ・どんなサイクルでこなすかを決める ---- */
+  var GF = null;
+  function aimTasks(name) {
+    var ns = recentNames([]), sh = ShapeGoal.find(name);
+    return ns.map(function (n) {
+      var l = ledFind(n), ps = partsOf(n), w = sh ? Math.max.apply(null, ps.map(function (p) { return ShapeGoal.weight([sh.k], p); })) : 1;
+      return { name: n, hit: Aims.fits(name, { aim: l.aim, parts: ps, aero: Metric.aero(kindOf(n)) }), w: w, n: (nz(l.n) || (Metric.aero(kindOf(n)) ? 1 : 3)) + (w > 1.2 ? 1 : 0) };
+    }).sort(function (a, b) { return b.w - a.w; });
+  }
+  function aimLoad(ms, name) {
+    var o = {}, g = shapeGuide(name); if (!g.length) return "";
+    ms.forEach(function (m) {
+      var x = m.id && menuById(m.id), its = x ? x.items.map(function (e) { return { ex: e, n: nz(Menus.row(x, e).n) || nz(menuHint(e).n) }; }) : m.items;
+      its.forEach(function (e) { if (!Metric.aero(kindOf(e.ex))) partsOf(e.ex).forEach(function (p) { o[p] = (o[p] || 0) + nz(e.n) * m.times; }); });
+    });
+    Object.keys(o).forEach(function (p) { o[p] = Math.round(o[p]); });
+    return Ui.card('<div class="sh-h u-mt0">1週間のセット数</div>' + ShapeGoal.html(g, o));
+  }
+  function openAim(id) {
+    if (!GF) GF = GoalFlow.mount($("aimbox"), {
+      names: function () { return Aims.names(S.aims, FOCI); }, tasks: aimTasks, tag: toolTag, wd: WD, load: aimLoad, toast: Toast.show,
+      saved: function () { return S.menus.map(function (m) { return { id: m.id, name: m.name || "名前なし" }; }); },
+      info: function (id) { return ((menuById(id) || {}).items || []).join("、"); },
+      add: function (name, aim) { var l = newEx(name); if (!Aims.fits(aim, { aim: l.aim, parts: partsOf(l.name), aero: Metric.aero(l.kind) })) tagAim(l, aim, true); saveNow(); return { name: l.name, n: nz(l.n) || 3 }; },
+      combo: function (then) { newCombo(function (n) { saveNow(); then(n); }); },
+      close: function () { showTab("plan"); }, save: saveAim,
+      del: function (id) { var was = S.aims.slice(); S.aims = S.aims.filter(function (x) { return x.id !== id; }); saveNow(); stale(); showTab("plan"); Toast.show("消しました", { undo: function () { S.aims = was; saveNow(); stale(); render(); } }); }
+    });
+    var a = id && S.aims.filter(function (x) { return x.id === id; })[0], d;
+    if (a) {
+      var ms = a.menus.concat(a.cyc.slots).filter(function (x, i, all) { return x && all.indexOf(x) === i && menuById(x); });
+      d = { id: a.id, name: a.name, from: a.from, until: a.until, step: 0, mi: 0, menus: ms.map(function (x) { return { id: x, name: menuById(x).name || "名前なし", items: [] }; }), cyc: { type: a.cyc.type, slots: a.cyc.slots.map(function (x) { return ms.indexOf(x) + 1; }) }, tm: a.tm };
+      if (!ms.length) d.menus.push({ id: "", name: "", items: [] });
+    } else d = GF.start(cur, shiftDay(cur, 55));
+    showTab("aim"); GF.open(d);
+  }
+  function saveAim(d) {
+    var ids = d.menus.map(function (m) {
+      if (m.id) return m.id;
+      var x = Menus.make(S.menus, Menus.freeName(S.menus, String(m.name || "").trim() || d.name)); m.items.forEach(function (e) { Menus.add(x, e.ex, { n: e.n }); }); return x.id;
+    });
+    Aims.put(S.aims, Aims.fix([{ id: d.id || Aims.id(), name: d.name, from: d.from, until: d.until, menus: ids, cyc: { type: d.cyc.type, slots: d.cyc.slots.map(function (n) { return n ? ids[n - 1] : ""; }) }, tm: d.tm }])[0], function (x) { return shiftDay(x, -1); });
+    if (cur < d.from || cur > d.until) cur = d.from;
+    saveNow(); stale(); showTab("plan"); Toast.show("計画を決めました", { ok: true });
+  }
+  /* 種目の『役立つ目標』: 台帳の行の aim=[目標の名前]。付けていないときは、部位からの見立て */
+  function aimOf(l) { return Aims.names(S.aims, FOCI).filter(function (n) { return Aims.fits(n, { aim: l.aim, parts: partsOf(l.name), aero: Metric.aero(l.kind) }); }); }
+  function tagAim(l, name, on) { var a = aimOf(l).filter(function (n) { return n !== name; }); if (on) a.push(name); l.aim = a; }
+  /* その日の開始時刻(その日だけの時刻 → 計画の開始時刻)と、進み(これから・途中・達成) */
+  function startTm(d) { var s = S.sessions[d] || {}, a = aimAt(d); return s.ptm || (a ? a.tm : "") || ""; }
+  function setMark(d, k, hm) { var s = S.sessions[d] || (S.sessions[d] = newDay()); s.st = TrainMark.put(s.st, k, hm); }
+  $("aimbar").addEventListener("click", function (ev) { var b = ev.target.closest("[data-aim]"); if (b) openAim(b.getAttribute("data-id")); });
+  $("planbox").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-tst]"); if (!b) return;
+    var k = b.getAttribute("data-tst"), s = sess(true), n = new Date();
+    if (TrainMark.now(s.st) === k) { if (k === "go" || !s.st.go) delete s.st; else s.st = { go: s.st.go }; } else setMark(cur, k, p2(n.getHours()) + ":" + p2(n.getMinutes()));
+    saveNow(); render();
+  });
+  $("planbox").addEventListener("change", function (ev) { if (ev.target.getAttribute("data-ptm")) { var s = sess(true), a = aimAt(cur); if (ev.target.value === (a ? a.tm : "")) delete s.ptm; else s.ptm = ev.target.value; saveNow(); stale("plan"); } });
+  /* 計画に種目を足す。セット数・目安・前回の重さは、最初から入れておく */
   function planExAdd(name) {
     var tp = planList(planBoxW(), "tp"), l = ledFind(name) || newEx(name), x = { ex: name, n: nz(l.n) ? l.n : "", r: l.hint || "", w: "" };
     if (tp.some(function (y) { return y && exName(y.ex) === name; })) { Toast.show("入っています"); return; }
@@ -5666,9 +6127,9 @@ window.GCal = (function () {
   $("sheetbg").addEventListener("click", closeSheets);
 
   /* ---- 画面 ---- */
-  var VIEWS = ["home", "do", "eat", "train", "food", "anal", "set", "flow", "mind", "menus", "menuedit", "plan", "combo"];
+  var VIEWS = ["home", "do", "eat", "train", "food", "anal", "set", "flow", "mind", "menus", "menuedit", "plan", "combo", "aim"];
   /* 下の4つのどれの中か(書いていない画面は、そのまま) */
-  var NAV = { "do": "home", eat: "home", mind: "home", flow: "plan", menuedit: "plan", menus: "plan", train: "plan", combo: "plan" }, backTo = "";
+  var NAV = { "do": "home", eat: "home", mind: "home", flow: "plan", menuedit: "plan", menus: "plan", train: "plan", combo: "plan", aim: "plan" }, backTo = "";
   function showTab(t) {
     if (tab === "menuedit" && t !== "menuedit") { leaveMenu(); stale(); }
     if (tab === "plan" && t !== "plan") { leavePlan(); stale(); }
@@ -5901,6 +6362,7 @@ window.GCal = (function () {
     var a = [];
     if (nz(m.k)) a.push(fmt(m.k) + " kcal");
     if (nz(m.g)) a.push("P " + r1(+m.g) + " g");
+    if (!a.length) a = (m.nu || []).map(function (y) { return [y.c, y.n].filter(function (z) { return !isBlank(z); }).join(" "); }).filter(Boolean).slice(0, 2);
     return a.join("・");
   }
 
@@ -6093,7 +6555,7 @@ window.GCal = (function () {
     });
     box.innerHTML = CalView.week({ done: nDone, plan: nPlan, vol: fmt(vol), food: nFood, bars: bars });
   }
-  /* 「今日やること」: その日の予定の種目(無ければ、記録した種目)。開くと、メニューを作ったときの設定が出る。値が空の所は前回の値 */
+  /* 「今日やること」: その日の計画の種目(無ければ、記録した種目)。開くと、メニューを作ったときの設定が出る。値が空の所は前回の値 */
   function todayRows() {
     var s = S.sessions[cur] || {}, es = s.entries || [], its = planItems(cur), did = {};
     es.forEach(function (e) { if ((e.sets || []).some(Lift.done)) did[exName(e.ex)] = 1; });
@@ -6166,6 +6628,8 @@ window.GCal = (function () {
     Seg.mount("paceseg", "pace", [["normal", "ふつう"], ["slim", "一気に痩身"]]); Seg.set("paceseg", "pace", slim ? "slim" : "normal");
     $("slimwarn").textContent = slim ? "筋量が落ちやすく、リバウンドもしやすい進め方です。" : "";
     $("focusbox").innerHTML = SetView.focus(FOCI.map(function (f) { return { name: f, n: (g.focus || []).indexOf(f) + 1 }; }));
+    $("shapebox").innerHTML = SetView.shapes(ShapeGoal.LIST.map(function (x) { return { k: x.k, name: x.name, on: shapeOn().indexOf(x.k) >= 0 }; }));
+    $("shapeguide").innerHTML = ShapeGoal.html(shapeGuide(), null);
     renderSetInfo();
     $("g-tk").value = g.tk == null ? "" : g.tk; $("g-tp").value = g.tp == null ? "" : g.tp;
     var sf = S.sleepfood || {}, c = slpCfg();
@@ -6233,7 +6697,7 @@ window.GCal = (function () {
       if (s && s.food && s.food.length) nF++;
       if (mindMin(s)) nM++;
     });
-    $("an-sum").innerHTML = AnalView.meter("トレ達成", nD, nP, "日") + AnalView.meter("食事の記録", nF, ds.length, "日") + AnalView.meter("呼吸", nM, ds.length, "日");
+    $("an-sum").innerHTML = AnalView.meter("トレ達成", nD, nP, "日") + AnalView.meter("食事の記録", nF, ds.length, "日") + AnalView.meter("ブレスワーク", nM, ds.length, "日");
     function ser(f) { return ds.map(function (d) { var s = S.sessions[d], v = s ? nz(s[f]) : 0; return v ? v : null; }); }
     $("an-aero").innerHTML = AnalView.line("VO2Max", ser("vo2")) + AnalView.line("安静時心拍", ser("rhr")) + AnalView.line("HRV", ser("hrv"));
     /* トレのボリューム: 週ごと(6週)と、台帳に部位があれば部位ごと */
@@ -6278,13 +6742,24 @@ window.GCal = (function () {
     });
     return o;
   }
+  /* 体型の目標: S.goal.shape=[k…](設定で選んだもの)+今日の目標(S.aims)が体型の目標なら、それも */
+  function shapeOn(extra) { var a = (S.goal.shape || []).slice(), n = extra ? { name: extra } : aimAt(dstr(new Date())), x = n && ShapeGoal.find(n.name); if (x && a.indexOf(x.k) < 0) a.push(x.k); return a; }
+  /* 部位ごとの、直近8週でいちばん多かった週のセット数 */
+  function bestSets() { var o = {}, t = dstr(new Date()), sun = shiftDay(t, -wdOf(t)); for (var i = 0; i < 8; i++) { var v = partSets(shiftDay(sun, -7 * i)); Object.keys(v).forEach(function (p) { if (v[p] > (o[p] || 0)) o[p] = v[p]; }); } return o; }
+  function shapeGuide(extra) { var k = shapeOn(extra); return k.length ? ShapeGoal.guide(k, bestSets()) : []; }
+  function setShape(k) {
+    var a = S.goal.shape = S.goal.shape || [], i = a.indexOf(k), was = clone(S.goal), x = ShapeGoal.find(k);
+    if (i >= 0) a.splice(i, 1); else { a.push(k); S.goal.dir = x.dir; if (x.dir !== "減量") delete S.goal.pace; }
+    function go() { saveNow(); stale(); renderSet(); renderFood(); renderHome(); }
+    go(); if (i < 0) Toast.show("食事の方向: " + x.dir, { undo: function () { S.goal = was; go(); } });
+  }
   function renderParts() {
     var t = dstr(new Date()), sun = shiftDay(t, -wdOf(t)), wk = [], all = {}, i;
     for (i = 5; i >= 0; i--) wk.push({ d: shiftDay(sun, -7 * i), v: partSets(shiftDay(sun, -7 * i)) });
     wk.forEach(function (w) { Object.keys(w.v).forEach(function (p) { all[p] = (all[p] || 0) + w.v[p]; }); });
-    var order = PARTS.map(function (x) { return x[0]; });
+    var order = PARTS.map(function (x) { return x[0]; }), gd = {}; shapeGuide().forEach(function (x) { gd[x.part] = x; if (!all[x.part]) all[x.part] = 0; });
     $("an-part").innerHTML = AnalView.parts(Object.keys(all).sort(function (a, b) { return (a === "部位なし") - (b === "部位なし") || (wk[5].v[b] || 0) - (wk[5].v[a] || 0) || all[b] - all[a] || order.indexOf(a) - order.indexOf(b); })
-      .map(function (p) { return { name: p, v: wk.map(function (w) { return w.v[p] || 0; }) }; }), wk.map(function (w) { return w.d; }));
+      .map(function (p) { return { name: p, v: wk.map(function (w) { return w.v[p] || 0; }), guide: gd[p] ? ShapeGoal.text(gd[p]) : "" }; }), wk.map(function (w) { return w.d; }));
   }
   /* 種目の伸び: 直近12週。重さのある種目は推定の1回最大 kg、重さなしは最多回数。足りる記録があれば4週間後の見込みも出す */
   function liftSeries(name, days) {
@@ -6307,6 +6782,8 @@ window.GCal = (function () {
     var ds = anMode === "week" && weekAt ? weekDates(weekAt).filter(function (d) { return d <= dstr(new Date()); }) : lastDays(anDays), g = S.goal || {}, dir = g.dir || "維持", slim = dir === "減量" && g.pace === "slim", L = [];
     L.push("次の記録を見て、トレ・食事・疲労の傾向と、来週の調整案を、方針と重点に合わせて出してください。");
     L.push("方針: " + dir + (slim ? "(一気に痩身)" : ""));
+    if (shapeOn().length) L.push("体型の目標: " + shapeOn().map(function (k) { return ShapeGoal.find(k).name; }).join("、"));
+    var am0 = aimAt(dstr(new Date())); if (am0) L.push("いまの目標: " + am0.name + "(" + md(am0.from) + "〜" + md(am0.until) + ")");
     L.push("重点: " + ((g.focus || []).length ? g.focus.join("、") : "なし"));
     if ($("aiprof").checked) {
       var p = S.profile || {}, T = targets(), pt = [];
@@ -6333,7 +6810,7 @@ window.GCal = (function () {
       var fo = s.food || [];
       if (fo.length) {
         var E = eaten(d);
-        parts.push("食事: " + fo.map(function (m) { return (m.t || "食事") + (nz(m.k) ? " " + m.k + "kcal" : "") + (nz(m.g) ? " たんぱく質" + m.g + "g" : "") + (nz(m.fa) ? " 脂質" + m.fa + "g" : "") + (nz(m.cb) ? " 炭水化物" + m.cb + "g" : "") + (m.o ? "(" + ["少なめ", "ふつう", "食べ過ぎ"][m.o - 1] + ")" : "") + (useFd && foodFind(m.t) ? "[目安: " + foodInfo(foodFind(m.t)) + "]" : ""); }).join("、") + "(合計 " + fmt(E.k) + " kcal・たんぱく質 " + fmt(E.g) + " g" + (E.f ? "・脂質 " + fmt(E.f) + " g" : "") + (E.c ? "・炭水化物 " + fmt(E.c) + " g" : "") + ")");
+        parts.push("食事: " + fo.map(function (m) { return (m.t || "食事") + (nz(m.k) ? " " + m.k + "kcal" : "") + (nz(m.g) ? " たんぱく質" + m.g + "g" : "") + (nz(m.fa) ? " 脂質" + m.fa + "g" : "") + (nz(m.cb) ? " 炭水化物" + m.cb + "g" : "") + (m.nu || []).map(function (y) { return " " + y.c + y.n; }).join("") + (m.o ? "(" + ["少なめ", "ふつう", "食べ過ぎ"][m.o - 1] + ")" : "") + (useFd && foodFind(m.t) ? "[目安: " + foodInfo(foodFind(m.t)) + "]" : ""); }).join("、") + "(合計 " + fmt(E.k) + " kcal・たんぱく質 " + fmt(E.g) + " g" + (E.f ? "・脂質 " + fmt(E.f) + " g" : "") + (E.c ? "・炭水化物 " + fmt(E.c) + " g" : "") + ")");
         if (useFd) { var FD = foodDayTxt(foodDay(d)); if (FD.length) parts.push("食事の目安: " + FD.join("、")); var MG = mealGroups(fo); if (MG.length) parts.push("食事のまとまり: " + MG.map(function (g) { return g.tm + " 腹持ち" + g.score + "点" + (g.left != null ? "(就寝まで" + g.left + "時間、評価" + g.eval + "点)" : "") + (g.sugar ? "・" + g.sugar : ""); }).join("、")); }
         var SL = sleepScore(d); if (SL.n) parts.push("睡眠の食事点: " + signTxt(SL.score));
         if (s.bed) parts.push("寝た時刻 " + s.bed);
@@ -6510,22 +6987,23 @@ window.GCal = (function () {
   /* ウィジェット・アイコンの長押し・住所の後ろ(#breath・#mind など)・bodymake://breath から、その画面を開く */
   function openTo(v, date) {
     if (v === "breath") v = "mind";   // 呼吸への入口(A から呼ぶ。住所は変えない)
-    if (["mind", "train", "food", "anal", "fat", "add", "home"].indexOf(v) < 0) return false;
+    if (["mind", "train", "food", "anal", "fat", "add", "home", "plan"].indexOf(v) < 0) return false;
     var t = dstr(new Date());
     closeSheets();
-    if (date) { cur = date === shiftDay(t, -1) ? date : t; render(); }   // 通知から: その日(夜の通知を日が変わってから押したら前の日)
+    if (v === "plan" && DRE.test(date || "")) { cur = date; render(); }   // 計画の『修正』: その日の計画
+    else if (date) { cur = date === shiftDay(t, -1) ? date : t; render(); }   // 通知から: その日(夜の通知を日が変わってから押したら前の日)
     if (v === "fat") dockAct("go-fat"); else showTab({ train: "do", food: "eat", add: "eat" }[v] || v);
     if (v === "add") openAdd();
     return true;
   }
   function openHash() { var v = location.hash.slice(1); if (!openTo(v)) return false; try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} return true; }
-  function openNative() { var P = plugin("BmOpen"); if (P) P.get().then(function (r) { openTo(r && r.open, r && r.open === "add" ? dstr(new Date()) : ""); }).catch(function () {}); }
+  function openNative() { var P = plugin("BmOpen"); if (P) P.get().then(function (r) { openTo(r && r.open, r && r.open === "add" ? dstr(new Date()) : (r && r.date) || ""); }).catch(function () {}); }
   Btn.decorate();
   Theme.apply();
   stale();
   if (!openHash()) showTab("home");
   window.addEventListener("hashchange", openHash);
-  (window.requestIdleCallback || function (f) { setTimeout(f, 800); })(function () { ensureSnap(); ensureNut(); if (isNative()) { syncDay("once").catch(function () {}); putFixed("once").catch(function () {}); } dailyDriveSoon(); }, { timeout: 3000 });
+  (window.requestIdleCallback || function (f) { setTimeout(f, 800); })(function () { ensureSnap(); ensureNut(); if (isNative()) { syncDay("once").catch(function () {}); putFixed("once").then(function () { return syncTrain("once"); }).catch(function () {}); } dailyDriveSoon(); }, { timeout: 3000 });
   openNative(); quickPull();
   if (plugin("BmQuick") && plugin("BmQuick").addListener) plugin("BmQuick").addListener("quick", quickPull);
   if (plugin("BmOpen") && plugin("BmOpen").addListener) plugin("BmOpen").addListener("open", openNative);

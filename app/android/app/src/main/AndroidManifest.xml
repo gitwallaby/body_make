@@ -23,7 +23,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- ほかのアプリ(A のホームの固定ボタン)から呼吸の画面を直接開く: bodymake://breath。この住所は変えない -->
+            <!-- ほかのアプリ(A のホームの固定ボタン)からブレスワークの画面を直接開く: bodymake://breath。この住所は変えない -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -34,7 +34,7 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
-        <!-- ホーム画面のウィジェット『呼吸を始める』 -->
+        <!-- ホーム画面のウィジェット『ブレスワーク』 -->
         <receiver android:name=".BreathWidget" android:exported="false" android:label="@string/widget_breath">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -57,6 +57,22 @@
             android:launchMode="singleTask"
             android:taskAffinity=""
             android:theme="@style/KcalDialog" />
+
+        <!-- ホーム画面のウィジェット『計画』(これから・途中・達成・修正)と、計画のリマインド通知 -->
+        <receiver android:name=".PlanWidget" android:exported="false" android:label="@string/widget_plan">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_plan_info" />
+        </receiver>
+        <receiver android:name=".TrainReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!-- 食事の通知の入力欄。再起動・時刻の変更・アプリの更新のあとは予約を組み直す -->
         <receiver android:name=".KcalReceiver" android:exported="false">
@@ -82,9 +98,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- 呼吸ガイドと瞑想の振動 -->
+    <!-- ブレスワークの振動 -->
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- 再起動のあとに、食事の通知の予約を組み直す -->
+    <!-- 再起動のあとに、食事と計画の通知の予約を組み直す -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 決めた時刻ちょうどに知らせる(Android 13 以上は自動で許可) -->

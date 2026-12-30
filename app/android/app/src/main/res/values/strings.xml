@@ -4,13 +4,31 @@
     <string name="title_activity_main">body_make</string>
     <string name="package_name">com.gitwallaby.bodymake</string>
     <string name="custom_url_scheme">com.gitwallaby.bodymake</string>
-    <string name="widget_breath">呼吸を始める</string>
+    <string name="widget_breath">ブレスワーク</string>
     <string name="widget_food">食事記録</string>
-    <string name="kcal_action">カロリーを入れる</string>
-    <string name="kcal_label">kcal</string>
-    <string name="kcal_done">%1$d kcal 記録しました</string>
-    <string name="kcal_bad">数字だけで入れてください</string>
-    <string name="kcal_save">記録</string>
+    <string name="widget_plan">計画</string>
+    <string name="kcal_action">食事を入れる</string>
+    <string name="kcal_label">食品 数値 成分</string>
+    <string name="kcal_food">食品</string>
+    <string name="kcal_num">数値</string>
+    <string name="kcal_nut">成分</string>
+    <string name="kcal_done">記録しました</string>
+    <string name="kcal_bad">記録できませんでした</string>
+    <string name="kcal_add">追加</string>
+    <string name="kcal_send">送信</string>
+    <string-array name="kcal_nuts">
+        <item>カロリー</item>
+        <item>たんぱく質</item>
+        <item>脂質</item>
+        <item>炭水化物</item>
+        <item>食物繊維</item>
+    </string-array>
+    <string name="plan_go">これから</string>
+    <string name="plan_part">途中</string>
+    <string name="plan_done">達成</string>
+    <string name="plan_fix">修正</string>
+    <string name="plan_started">開始</string>
+    <string name="plan_none">計画なし</string>
     <string name="kcal_close">閉じる</string>
     <string name="note_channel">body_make の通知</string>
     <string name="sc_train">トレ</string>

@@ -7,7 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 
-/** ホーム画面の『呼吸を始める』。押すとアプリの呼吸の画面を開くだけ(記録や数字は持たない)。 */
+/** ホーム画面の『ブレスワーク』。押すとアプリのブレスワークの画面を開くだけ(記録や数字は持たない)。 */
 public class BreathWidget extends AppWidgetProvider {
 
     @Override

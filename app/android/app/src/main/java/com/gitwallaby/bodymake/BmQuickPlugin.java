@@ -11,9 +11,10 @@ import java.util.List;
 import org.json.JSONArray;
 
 /**
- * 通知・ウィジェットから入れたカロリーをページに渡す部品。
- * take() → { items: [{ id, k, at }] }(まだ消さない) / done({ ids }) = 記録し終えた分を消す / plan({ items: [{ id, h, m, wd, title, body }] }) = 入力欄つきの通知の予約。
- * アプリが動いている間に数字が入ったら "quick" の知らせを出す。
+ * 通知・ウィジェットから入れた食事と計画の進みをページに渡す部品。
+ * take() → { items: [QuickKcal の1件…] }(まだ消さない) / done({ ids }) = 記録し終えた分を消す / plan({ items: [{ id, h, m, wd, title, body }] }) = 入力欄つきの食事の通知の予約
+ * train({ items: [{ id, at, date, title, body }], days: [{ date, title, body, st, note }] }) = トレの計画のリマインドの予約と、ウィジェット『計画』の中身(TrainNote)。
+ * アプリが動いている間に入ったら "quick" の知らせを出す。
  */
 @CapacitorPlugin(name = "BmQuick")
 public class BmQuickPlugin extends Plugin {
@@ -50,6 +51,14 @@ public class BmQuickPlugin extends Plugin {
     public void plan(PluginCall call) {
         JSArray a = call.getArray("items");
         KcalNote.plan(getContext(), a == null ? new JSONArray() : a);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void train(PluginCall call) {
+        JSArray a = call.getArray("items");
+        JSArray d = call.getArray("days");
+        TrainNote.plan(getContext(), a == null ? new JSONArray() : a, d == null ? new JSONArray() : d);
         call.resolve();
     }
 }
