@@ -7,14 +7,23 @@
     <string name="widget_breath">ブレスワーク</string>
     <string name="widget_food">食事記録</string>
     <string name="kcal_action">食事を入れる</string>
-    <string name="kcal_label">食品 数値 成分</string>
+    <string name="kcal_label">食品 数値 単位 成分</string>
     <string name="kcal_food">食品</string>
     <string name="kcal_num">数値</string>
+    <string name="kcal_unit">単位</string>
     <string name="kcal_nut">成分</string>
     <string name="kcal_done">記録しました</string>
     <string name="kcal_bad">記録できませんでした</string>
     <string name="kcal_add">追加</string>
     <string name="kcal_send">送信</string>
+    <string-array name="kcal_units">
+        <item>g</item>
+        <item>mg</item>
+        <item>kcal</item>
+        <item>ml</item>
+        <item>個</item>
+        <item>杯</item>
+    </string-array>
     <string-array name="kcal_nuts">
         <item>カロリー</item>
         <item>たんぱく質</item>

@@ -10,6 +10,8 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import org.json.JSONArray;
@@ -17,44 +19,58 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * 食事記録の小さな窓(ウィジェット『食事記録』と、食事の通知を押したとき)。欄は 食品・数値・成分 の3つ。どれか1つ入れると『追加』『送信』が出る。
- * 『追加』= いまの分をためて、同じ食品の次の数値・成分を入れる。『送信』= ためた分を全部入れて閉じる(アプリ本体は開かない)。欠けている欄があってもよい。
+ * 食事記録の小さな窓(ウィジェット『食事記録』と、食事の通知を押したとき)。1行 = 食品・数値・単位・成分 の4つ。どれか1つ入れると『追加』『送信』が出る。
+ * 『追加』= 同じ形の行を1行まるごと増やす(食品は前の行の名前が入り、そのまま打てば変わる)。『送信』= 全部の行を入れて閉じる(アプリ本体は開かない)。欠けている欄があってもよい。
+ * 単位と成分の候補は、アプリの選択肢(QuickKcal.choices)。候補に無い言葉もそのまま打てる。
  */
 public class KcalActivity extends Activity {
     private static final String ROWS = "rows";
-    private EditText food;
-    private EditText num;
-    private AutoCompleteTextView nut;
-    private TextView list;
-    private JSONArray rows = new JSONArray();
+    private LinearLayout box;
+    private ScrollView scroll;
+    private String[] units;
+    private String[] nuts;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_kcal);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-        food = findViewById(R.id.kcal_food);
-        num = findViewById(R.id.kcal_num);
-        nut = findViewById(R.id.kcal_nut);
-        list = findViewById(R.id.kcal_list);
+        box = findViewById(R.id.kcal_rows);
+        scroll = findViewById(R.id.kcal_scroll);
+        units = QuickKcal.choices(this, QuickKcal.UNITS, R.array.kcal_units);
+        nuts = QuickKcal.choices(this, QuickKcal.NUTS, R.array.kcal_nuts);
+        JSONArray old = new JSONArray();
         if (state != null) {
             try {
-                rows = new JSONArray(state.getString(ROWS, "[]"));
+                old = new JSONArray(state.getString(ROWS, "[]"));
             } catch (JSONException e) {
-                rows = new JSONArray();
+                old = new JSONArray();
             }
         }
-        nut.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.kcal_nuts)));
-        nut.setThreshold(1);
-        nut.setOnFocusChangeListener((v, on) -> {
-            if (on && nut.length() == 0 && !isFinishing()) nut.post(this::suggest);
-        });
-        nut.setOnClickListener(v -> suggest());
-        nut.setOnEditorActionListener((v, action, event) -> {
-            if (action != EditorInfo.IME_ACTION_DONE) return false;
-            send();
-            return true;
-        });
+        for (int i = 0; i < old.length(); i++) if (old.optJSONObject(i) != null) row(old.optJSONObject(i));
+        if (box.getChildCount() == 0) row(new JSONObject());
+        findViewById(R.id.kcal_add).setOnClickListener(v -> more());
+        findViewById(R.id.kcal_send).setOnClickListener(v -> send());
+        findViewById(R.id.kcal_close).setOnClickListener(v -> finish());
+        last().findViewById(R.id.kcal_food).requestFocus();
+        paint();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        JSONArray a = new JSONArray();
+        for (int i = 0; i < box.getChildCount(); i++) a.put(read(box.getChildAt(i)));
+        out.putString(ROWS, a.toString());
+    }
+
+    private View last() {
+        return box.getChildAt(box.getChildCount() - 1);
+    }
+
+    /** 1行足す。中身は x から */
+    private void row(JSONObject x) {
+        View r = getLayoutInflater().inflate(R.layout.row_kcal, box, false);
         TextWatcher w = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -67,80 +83,109 @@ public class KcalActivity extends Activity {
                 paint();
             }
         };
-        food.addTextChangedListener(w);
-        num.addTextChangedListener(w);
-        nut.addTextChangedListener(w);
-        findViewById(R.id.kcal_add).setOnClickListener(v -> more());
-        findViewById(R.id.kcal_send).setOnClickListener(v -> send());
-        findViewById(R.id.kcal_close).setOnClickListener(v -> finish());
-        food.requestFocus();
-        paint();
+        fill(r, R.id.kcal_food, x.optString("t"), w);
+        fill(r, R.id.kcal_num, x.optString("n"), w);
+        fill(r, R.id.kcal_unit, x.optString("u"), w);
+        fill(r, R.id.kcal_nut, x.optString("c"), w);
+        suggest(r.findViewById(R.id.kcal_unit), units);
+        AutoCompleteTextView nut = r.findViewById(R.id.kcal_nut);
+        suggest(nut, nuts);
+        nut.setOnEditorActionListener((v, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_DONE) return false;
+            send();
+            return true;
+        });
+        box.addView(r);
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        out.putString(ROWS, rows.toString());
+    /* 行ごとに同じ番号の欄が並ぶので、画面を作り直すときの中身は自分で戻す */
+    private static void fill(View r, int id, String s, TextWatcher w) {
+        EditText e = r.findViewById(id);
+        e.setSaveEnabled(false);
+        e.setText(s);
+        e.addTextChangedListener(w);
     }
 
-    /* 成分の候補は、欄が空なら全部出す */
-    private void suggest() {
-        if (!isFinishing() && nut.hasFocus() && nut.getWindowToken() != null) nut.showDropDown();
+    /* 候補は、欄が空なら全部出す */
+    private void suggest(AutoCompleteTextView v, String[] list) {
+        v.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, list));
+        v.setThreshold(1);
+        v.setOnFocusChangeListener((x, on) -> {
+            if (on && v.length() == 0 && !isFinishing()) v.post(() -> open(v));
+        });
+        v.setOnClickListener(x -> open(v));
     }
 
-    private static String text(TextView v) {
-        return v.getText().toString().trim();
+    private void open(AutoCompleteTextView v) {
+        if (!isFinishing() && v.hasFocus() && v.getWindowToken() != null) v.showDropDown();
     }
 
-    private boolean filled() {
-        return text(food).length() + text(num).length() + text(nut).length() > 0;
+    private static String text(View r, int id) {
+        return ((TextView) r.findViewById(id)).getText().toString().trim();
     }
 
-    /** いまの3欄をためる。同じ食品の名前だけが残っているときは、ためない */
-    private void keep() {
-        String t = text(food);
-        String n = text(num);
-        String c = text(nut);
-        if (n.isEmpty() && c.isEmpty()) {
-            if (t.isEmpty()) return;
-            for (int i = 0; i < rows.length(); i++) if (t.equals(rows.optJSONObject(i).optString("t"))) return;
-        }
+    private static JSONObject read(View r) {
+        JSONObject x = new JSONObject();
         try {
-            rows.put(new JSONObject().put("t", t).put("n", n).put("c", c));
+            x.put("t", text(r, R.id.kcal_food)).put("n", text(r, R.id.kcal_num)).put("c", text(r, R.id.kcal_nut));
+            if (!text(r, R.id.kcal_unit).isEmpty()) x.put("u", text(r, R.id.kcal_unit));
         } catch (JSONException e) {
             // 文字だけなので起きない
         }
+        return x;
+    }
+
+    /** 送る行。何も入っていない行と、ほかの行と同じ食品の名前だけの行は除く */
+    private JSONArray rows() {
+        JSONArray a = new JSONArray();
+        for (int i = 0; i < box.getChildCount(); i++) {
+            JSONObject x = read(box.getChildAt(i));
+            boolean bare = x.optString("n").isEmpty() && x.optString("c").isEmpty();
+            if (bare && (x.optString("t").isEmpty() || same(x.optString("t"), i))) continue;
+            if (x.optString("n").isEmpty()) x.remove("u");
+            a.put(x);
+        }
+        return a;
+    }
+
+    /* 同じ食品が、数値か成分のある行か、前の行にあるか */
+    private boolean same(String t, int me) {
+        for (int i = 0; i < box.getChildCount(); i++) {
+            View r = box.getChildAt(i);
+            if (i == me || !t.equals(text(r, R.id.kcal_food))) continue;
+            if (i < me || text(r, R.id.kcal_num).length() + text(r, R.id.kcal_nut).length() > 0) return true;
+        }
+        return false;
     }
 
     private void more() {
-        keep();
-        num.setText("");
-        nut.setText("");
-        num.requestFocus();
+        JSONObject x = new JSONObject();
+        try {
+            x.put("t", text(last(), R.id.kcal_food));
+        } catch (JSONException e) {
+            // 文字だけなので起きない
+        }
+        row(x);
+        EditText food = last().findViewById(R.id.kcal_food);
+        food.requestFocus();
+        food.selectAll();
+        scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
         paint();
     }
 
     private void paint() {
-        StringBuilder s = new StringBuilder();
-        for (int i = 0; i < rows.length(); i++) {
-            JSONObject x = rows.optJSONObject(i);
-            if (s.length() > 0) s.append('\n');
-            s.append((x.optString("t") + "  " + x.optString("n") + "  " + x.optString("c")).trim());
-        }
-        list.setText(s);
-        list.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
-        boolean on = filled() || rows.length() > 0;
-        findViewById(R.id.kcal_add).setVisibility(on ? View.VISIBLE : View.INVISIBLE);
-        findViewById(R.id.kcal_send).setVisibility(on ? View.VISIBLE : View.INVISIBLE);
+        int show = rows().length() > 0 ? View.VISIBLE : View.INVISIBLE;
+        findViewById(R.id.kcal_add).setVisibility(show);
+        findViewById(R.id.kcal_send).setVisibility(show);
     }
 
     private void send() {
         if (isFinishing()) return; // 2回押しても1回だけ
-        keep();
-        if (rows.length() == 0) return;
+        JSONArray a = rows();
+        if (a.length() == 0) return;
         boolean ok;
         try {
-            ok = QuickKcal.add(this, new JSONObject().put(ROWS, rows));
+            ok = QuickKcal.add(this, new JSONObject().put(ROWS, a));
         } catch (JSONException e) {
             ok = false;
         }
