@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** 計画のリマインドの裏方: 時刻が来たら通知を出す / 『これから』『途中』『達成』を記録する / 再起動・時刻の変更・更新のあとに予約を組み直す */
+/** 計画のリマインドの裏方: 時刻が来たら通知を出す / 『これから』『まだ途中』『達成』を記録する / 再起動・時刻の変更・更新のあとに予約を組み直す */
 public class TrainReceiver extends BroadcastReceiver {
 
     @Override
@@ -19,7 +19,6 @@ public class TrainReceiver extends BroadcastReceiver {
             if (date != null && st != null) TrainNote.marked(c, date, st);
         } else {
             TrainNote.arm(c);
-            PlanWidget.refresh(c);
         }
     }
 }

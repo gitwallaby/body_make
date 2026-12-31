@@ -13,7 +13,7 @@ import org.json.JSONArray;
 /**
  * 通知・ウィジェットから入れた食事と計画の進みをページに渡す部品。
  * take() → { items: [QuickKcal の1件…] }(まだ消さない) / done({ ids }) = 記録し終えた分を消す / plan({ items: [{ id, h, m, wd, title, body }] }) = 入力欄つきの食事の通知の予約
- * train({ items: [{ id, at, date, title, body }], days: [{ date, title, body, st, note }] }) = トレの計画のリマインドの予約と、ウィジェット『計画』の中身(TrainNote)。
+ * train({ items: [{ id, at, date, title, body, once }], days: [{ date, title, st }] }) = トレの計画のリマインドの予約(TrainNote)。
  * アプリが動いている間に入ったら "quick" の知らせを出す。
  */
 @CapacitorPlugin(name = "BmQuick")

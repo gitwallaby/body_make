@@ -2,10 +2,10 @@
 
 筋トレ・食事・疲労管理のアプリ(動く試作)。
 
-- 現在の版: 202612302015
+- 現在の版: 202612311328
 - ホーム: 今日やること(その日の種目。押すと、重さ・回数・セット数・関節の動きなどが開く)と「メニューを順に進める」(記録の画面)・これまでの積み重ね・下に「トレ開始」「食事記録」
 - トレ: 計画(最初に開く)・メニュー・種目(種目の一覧と組み合わせの表)の順
-- 計画: まだ計画の無い期間は「次に達成する目標を設定」だけが出る。目標(目指す自分)→ その目標に役立つタスク(種目)からメニューを組む → いつ・どんなサイクル(曜日ごと/何日かで1周)でこなすか、の順に決める。決めた期間は、上に目標、その下にその日を含む週と前後1週の3週間のカレンダー。過去の日は計画していたメニューの題名と達成(○△×)、今日と先の日は計画のメニューの題名。その日の開始時刻と『これから』『途中』『達成』も付けられる。日付を押すと、その日のメニューを選ぶ・編集する・新しく作る
+- 計画: まだ計画の無い期間は「次に達成する目標を設定」だけが出る。目標(目指す自分。いくつでも選べる)→ その目標に役立つタスク(種目)からメニューを組む → いつ・どんなサイクル(曜日ごと/何日かで1周)でこなすか、の順に決める。決めた期間は、上に目標、その下にその日を含む週と前後1週の3週間のカレンダー。過去の日は計画していたメニューの題名と達成(○△×)、今日と先の日は計画のメニューの題名。その日の開始時刻・終了時刻と『これから』『まだ途中』『達成』も付けられる。日付を押すと、その日のメニューを選ぶ・編集する・新しく作る
 - 集中モード: 今日のトレ中は、いまの種目のいまのセットだけを大きく出す。「全部」でいつもの画面、「集中モード」で戻る
 - 食事: 事前のセット。よく食べるもの・セット・自分の成分表
 - Garmin(アプリ版だけ): 歯車の Garmin の欄に、Garmin Connect の個人用キー(Personal API)を貼ると、睡眠時間・安静時心拍・HRV・VO2Max を確認してから取り込む。キーはアプリの中だけに置き、バックアップ・同期・書き出しに入れない
@@ -22,7 +22,8 @@
 - 記録: 前回の重さと回数が最初から入る・下の大きなボタンで1セットずつ済みにする・休憩タイマー(種目ごとの秒数)・自己ベストの印・計画と繰り返し・トレーニングの流れ(手順の箱)
 - 食事の入力: 数字(たんぱく質・カロリーと印。「食品名を登録」で次から呼び出せる)/食べ物(登録したもの・前に食べたもの・成分表から。食品名でも通称でも見つかる。量はスライドバーで、数字は比率で計算)/Gemini(質問文をコピーし、返ってきた答えを貼り付ける)
 - 今日の食事: 計画どおり・昨日と同じ・セット・よく食べるものを1回で入れる・残りの kcal とたんぱく質に合う食べ物の候補・食品データ(成分表)の検索・炭水化物の評価(べジプロの後=高評価・そうでない=低評価・就寝前は無条件で低評価)・腹持ち(寝る時刻が近いと評価が下がる。暫定)と血糖値の概算・睡眠のための食事の点
-- 計画のリマインド(アプリ版): 開始の15分前と開始時刻(設定で変えられる。時刻の無い日は朝8時)に知らせ、『これから』『途中』『達成』をアプリを開かずに記録する。通知そのものを押すと、その日の計画を直す画面。ホーム画面のウィジェット『計画』も同じ(4つ目が『修正』)
+- 計画のリマインド(アプリ版): 計画の開始時刻と終了時刻ちょうどに1回ずつ知らせる。時刻の無い計画は 9:00・11:00・13:00・15:00・17:00(5つとも設定で変えられる)に、『達成』を押すまで知らせる。開始の何分前にも足せる。通知を広げると『これから』『まだ途中』『達成』『計画修正』の4つのボタン(前の3つはアプリを開かずに記録)。通知そのものを押すと、その日の計画を直す画面
+- 目標の階層: 目標は抽象度の段(はじめは大目標・中目標・小目標)に分かれ、上の段を開くと下の段が出る。鉛筆で、段の名前と数・目標の名前・並び・置く段を直し、足す・消すができる。名前を変えると、計画と種目の『役立つ目標』も変わる
 - 体型の目標: 部位のバランス・鋭角のV字・絞りとセパレーション。選ぶと、食事の方向と、部位ごとの週のセット数の目安に入る(確かめられていない数字には『未確認』の印)
 - アプリを開かない食事記録(アプリ版): 食事の通知の入力欄(「食品 数値 成分」を空白で区切る。数字だけならカロリー)か、通知・ホーム画面のウィジェット『食事記録』を押して出る小窓(食品・数値・成分の3つの欄。『追加』で同じ食品の次の成分)に入れる。次に開いたとき、入れた日と時刻で記録に入る
 - 日ごとの記録: ドライブ同期のフォルダ(body_make_sync)に body_make_daily.json を置く(形は body_make_daily_v1)。一度同期したあとは、変わった分を自動で置き直す
@@ -36,5 +37,5 @@
 - 公開ページ自体には個人の記録も食品データも入っていない
 - 公開ページ: https://gitwallaby.github.io/body_make/ (GitHub Pages を有効にしたあと)
 - 方針: 公開ページには画面だけを置き、体の数字・実際の記録・個人のメニューは置かない(データは端末内かスプレッドシートに持つ)。
-- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Menus・MenuView・Lift・Trend・Chart・Entries・EntryView・Ledger・LedgerView・Todo・Notices・NoticeView・TodayView・Gains・Satiety・MealAsk・MealSheet・Combo・ComboPick・ComboEdit・Pick・ExPick・Tile・CalView・MealView・WeekView・MindView・SetView・DayImport・Garmin・GarminView・Metric・ExEdit・PlanView・AnalView・FoodView・BodyMap・Breath・Volume・VolumeEdit・Steps・StepEdit・StepTimer・StepView・FocusView・PlanCal・DayMenu・Amount・QuickKcal は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
+- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Menus・MenuView・Lift・Trend・Chart・Entries・EntryView・Ledger・LedgerView・Todo・Notices・NoticeView・TodayView・Gains・Satiety・MealAsk・MealSheet・Combo・ComboPick・ComboEdit・Pick・ExPick・Tile・CalView・MealView・WeekView・MindView・SetView・DayImport・Garmin・GarminView・Metric・ExEdit・PlanView・AnalView・FoodView・BodyMap・Breath・Volume・VolumeEdit・Steps・StepEdit・StepTimer・StepView・FocusView・PlanCal・DayMenu・Amount・QuickLog・ShapeGoal・Aims・AimBar・GoalFlow・GoalTree・GoalPick・GoalEdit・TrainMark・TrainNote は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
 - 版は YYYYMMDDhhmm で表す。

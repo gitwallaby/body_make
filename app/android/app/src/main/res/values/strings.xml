@@ -6,7 +6,6 @@
     <string name="custom_url_scheme">com.gitwallaby.bodymake</string>
     <string name="widget_breath">ブレスワーク</string>
     <string name="widget_food">食事記録</string>
-    <string name="widget_plan">計画</string>
     <string name="kcal_action">食事を入れる</string>
     <string name="kcal_label">食品 数値 成分</string>
     <string name="kcal_food">食品</string>
@@ -24,11 +23,11 @@
         <item>食物繊維</item>
     </string-array>
     <string name="plan_go">これから</string>
-    <string name="plan_part">途中</string>
+    <string name="plan_part">まだ途中</string>
     <string name="plan_done">達成</string>
-    <string name="plan_fix">修正</string>
+    <string name="plan_fix">計画修正</string>
     <string name="plan_started">開始</string>
-    <string name="plan_none">計画なし</string>
+    <string name="plan_title">計画</string>
     <string name="kcal_close">閉じる</string>
     <string name="note_channel">body_make の通知</string>
     <string name="sc_train">トレ</string>

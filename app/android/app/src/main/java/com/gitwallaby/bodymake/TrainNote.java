@@ -8,9 +8,10 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
+import android.view.View;
+import android.widget.RemoteViews;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -19,9 +20,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * トレの計画のリマインド通知と、その『これから』『途中』『達成』『修正』。中身(いつ・何を)はページの部品 TrainNote が作り、BmQuick.train() で渡す。
- * items = 通知の予約 [{ id, at(ミリ秒), date, title, body }] / days = 日ごとの計画 [{ date, title, body, st(進み), note(進みの文) }](ウィジェット『計画』も使う)
- * Android の通知に並ぶボタンは3つまでなので、『これから』『途中』『達成』をボタンにし、通知そのものを押すと『修正』(アプリのその日の計画)が開く。
+ * トレの計画のリマインド通知と、その『これから』『まだ途中』『達成』『計画修正』。中身(いつ・何を)はページの部品 TrainNote が作り、BmQuick.train() で渡す。
+ * items = 通知の予約 [{ id, at(ミリ秒), date, title, body, once }](once = 『これから』『まだ途中』を押したあとは出さない。どの通知も『達成』のあとは出さない) / days = 日ごとの計画 [{ date, title, st(進み) }]
+ * Android が用意しているボタンは3つまでなので、広げたときと画面の上に出たときの中身(note_plan.xml)を自分で作り、4つ並べる。たたんだときは題と文だけで、通知そのものを押すと『計画修正』と同じ所が開く。
  */
 final class TrainNote {
     static final String FIRE = "com.gitwallaby.bodymake.TRAIN_FIRE";
@@ -60,12 +61,8 @@ final class TrainNote {
         return null;
     }
 
-    static String today() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-    }
-
     /** その日の計画。渡されていない日は null */
-    static JSONObject day(Context c, String date) {
+    private static JSONObject day(Context c, String date) {
         return find(read(c, DAYS), DATE, date);
     }
 
@@ -79,7 +76,6 @@ final class TrainNote {
         }
         pref(c).edit().putString(ITEMS, items.toString()).putString(DAYS, days.toString()).commit();
         arm(c);
-        PlanWidget.refresh(c);
     }
 
     /** まだ来ていない時刻の予約を、全部組み直す */
@@ -103,29 +99,30 @@ final class TrainNote {
         return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** 『これから』『途中』『達成』を押したとき。from = 通知とウィジェットで分ける(出したときの日付が混ざらないように) */
-    static PendingIntent mark(Context c, String from, String date, String st) {
-        Intent i = new Intent(c, TrainReceiver.class).setAction(MARK).setData(Uri.parse("bmtrain://mark/" + from + "/" + date + "/" + st)).putExtra(DATE, date).putExtra(ST, st);
+    /** 『これから』『まだ途中』『達成』を押したとき */
+    private static PendingIntent mark(Context c, String date, String st) {
+        Intent i = new Intent(c, TrainReceiver.class).setAction(MARK).setData(Uri.parse("bmtrain://mark/" + date + "/" + st)).putExtra(DATE, date).putExtra(ST, st);
         return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** 『修正』: アプリの、その日の計画の画面 */
-    static PendingIntent fix(Context c, String date) {
+    /** 『計画修正』: アプリの、その日の計画の画面 */
+    private static PendingIntent fix(Context c, String date) {
         Intent i = new Intent(c, MainActivity.class).setAction("com.gitwallaby.bodymake.PLAN." + date).putExtra(BmOpenPlugin.EXTRA, "plan").putExtra(BmOpenPlugin.DATE, date).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, 5, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** 時刻が来た。もう『これから』『途中』『達成』のどれかを押した日は出さない */
+    /** 時刻が来た。『達成』を押した日は出さない。開始の知らせ(once)は、『これから』『まだ途中』を押したあとも出さない */
     static void fired(Context c, int id) {
         JSONObject x = find(read(c, ITEMS), ID, String.valueOf(id));
         if (x == null) return; // 予約を消したあとに届いた分
         String date = x.optString(DATE);
         JSONObject d = day(c, date);
-        if (d != null && d.optString(ST).length() > 0) return;
+        String st = d == null ? "" : d.optString(ST);
+        if (DONE.equals(st) || (st.length() > 0 && x.optBoolean("once"))) return;
         show(c, date, x.optString("title"), x.optString("body"), true);
     }
 
-    /** 押したものを置き場に入れる(次にアプリを開いたときに記録に入る)。通知とウィジェットの表示も合わせる */
+    /** 押したものを置き場に入れる(次にアプリを開いたときに記録に入る)。通知の表示も合わせる */
     static void marked(Context c, String date, String st) {
         try {
             if (!QuickKcal.add(c, new JSONObject().put("type", "train").put(DATE, date).put(ST, st))) return;
@@ -134,13 +131,13 @@ final class TrainNote {
         }
         String label = c.getString(GO.equals(st) ? R.string.plan_started : DONE.equals(st) ? R.string.plan_done : R.string.plan_part);
         String note = label + " " + new SimpleDateFormat("HH:mm", Locale.US).format(new Date());
-        String title = c.getString(R.string.widget_plan);
+        String title = c.getString(R.string.plan_title);
         synchronized (TrainNote.class) {
             JSONArray a = read(c, DAYS);
             JSONObject d = find(a, DATE, date);
             if (d != null) {
                 try {
-                    d.put(ST, st).put("note", note);
+                    d.put(ST, st);
                 } catch (JSONException e) {
                     return;
                 }
@@ -151,7 +148,6 @@ final class TrainNote {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (DONE.equals(st)) nm.cancel(TAG + date, 1);
         else if (showing(nm, date)) show(c, date, title, note, false);
-        PlanWidget.refresh(c);
     }
 
     private static boolean showing(NotificationManager nm, String date) {
@@ -159,8 +155,17 @@ final class TrainNote {
         return false;
     }
 
-    private static Notification.Action act(Context c, String date, String st, int label) {
-        return new Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_stat_bm), c.getString(label), mark(c, "n", date, st)).build();
+    /** 題・文と4つのボタン。body が空なら、文の行を出さない */
+    private static RemoteViews view(Context c, String date, String title, String body) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.note_plan);
+        v.setTextViewText(R.id.note_title, title);
+        v.setTextViewText(R.id.note_body, body);
+        v.setViewVisibility(R.id.note_body, body.length() > 0 ? View.VISIBLE : View.GONE);
+        v.setOnClickPendingIntent(R.id.note_go, mark(c, date, GO));
+        v.setOnClickPendingIntent(R.id.note_part, mark(c, date, PART));
+        v.setOnClickPendingIntent(R.id.note_done, mark(c, date, DONE));
+        v.setOnClickPendingIntent(R.id.note_fix, fix(c, date));
+        return v;
     }
 
     private static void show(Context c, String date, String title, String body, boolean alert) {
@@ -173,9 +178,9 @@ final class TrainNote {
                 .setContentIntent(fix(c, date))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(!alert)
-                .addAction(act(c, date, GO, R.string.plan_go))
-                .addAction(act(c, date, PART, R.string.plan_part))
-                .addAction(act(c, date, DONE, R.string.plan_done))
+                .setStyle(new Notification.DecoratedCustomViewStyle())
+                .setCustomBigContentView(view(c, date, title, body))
+                .setCustomHeadsUpContentView(view(c, date, title, "")) // 高さが足りないので、題とボタンだけ
                 .build());
     }
 }

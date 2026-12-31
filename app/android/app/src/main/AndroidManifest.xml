@@ -58,13 +58,7 @@
             android:taskAffinity=""
             android:theme="@style/KcalDialog" />
 
-        <!-- ホーム画面のウィジェット『計画』(これから・途中・達成・修正)と、計画のリマインド通知 -->
-        <receiver android:name=".PlanWidget" android:exported="false" android:label="@string/widget_plan">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_plan_info" />
-        </receiver>
+        <!-- 計画のリマインドの通知(これから・まだ途中・達成・計画修正) -->
         <receiver android:name=".TrainReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

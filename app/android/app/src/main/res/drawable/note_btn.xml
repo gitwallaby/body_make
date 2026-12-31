@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ウィジェット『計画』のボタン(いまの進み) -->
+<!-- 計画の通知のボタン -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#66FFFFFF">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#FFFFFFFF" />
+            <solid android:color="@color/bm_blue" />
             <corners android:radius="12dp" />
         </shape>
     </item>
