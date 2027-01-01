@@ -29,7 +29,7 @@ window.Theme = (function () {
 })();
 /* /part:Theme */
 </script>
-<title>body_make 版 202701011637</title>
+<title>body_make 版 202701011639</title>
 <style>
 :root{--r0:4px;--f1:22px;--f2:15px;--f3:12px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tap:44px;--navh:58px;
 color-scheme:dark;--page:#080b0f;--bg:#0f1419;--card:#18202a;--card2:#212c3a;--line:#2e3b4d;--txt:#e8eef5;--sub:#9dafc4;--acc:#2f6fed;--on-acc:#fff;--acc-t:#8ab8ff;--mark:#4b8bf5;--ok:#35c98f;--on-ok:#04200f;--ok-t:#5bdba8;--warn:#f5a524;--warn-t:#f8bd5c;--bad:#e5484d;--on-bad:#fff;--bad-t:#ff9ea1;--off:#46566c;--soft:#15263f;--soft-t:#d3e4ff;--shade:rgba(0,0,0,.55);--lift:0 4px 18px rgba(0,0,0,.45);--orb1:rgba(75,139,245,.14);--orb2:rgba(75,139,245,.42);--t1:#b79cff;--t2:#f58ac0;--t3:#4fd0e6;--t4:#d6c34a;--t5:#a8b3c2;--t6:#d19a74}
@@ -260,7 +260,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">版 202701011637</span></span><span class="hr"><button class="gear" data-cloud="1" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></span></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">版 202701011639</span></span><span class="hr"><button class="gear" data-cloud="1" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></span></h1></header>
 <div class="daybar u-hide" id="daybar">
   <button class="mv" id="dprev" data-ico="back" aria-label="前の日"></button>
   <input type="date" id="date">
@@ -915,7 +915,7 @@ window.Choice = (function () {
 })();
 </script>
 <!-- /part:Choice -->
-<!-- part:Units v202701011637 needs:(なし) -->
+<!-- part:Units v202701011639 needs:(なし) -->
 <script>
 /* Units: 量の単位の計算だけの部品(画面も保存も知らない)。同じ種類(重さ・量・熱量)の単位は直して合計し、個・杯などは、食品の登録に 1個=◯g があるときだけ直す
    Units.BASE = はじめの選択肢 / norm(字) = 決まった書き方 / kind(単位) = mass(重さ)・vol(量)・heat(熱量)・""(個・杯・自分で足した単位) / is(字, 選択肢) = 単位か
@@ -1375,7 +1375,7 @@ window.Notices = (function () {
 })();
 </script>
 <!-- /part:Notices -->
-<!-- part:QuickLog v202701011637 needs:Units -->
+<!-- part:QuickLog v202701011639 needs:Units -->
 <script>
 /* QuickLog: アプリを開かずに入れたもの(食事=通知の入力欄・ウィジェット『食事記録』の小窓 / 計画の進み=通知・ウィジェット『計画』)を受け取る部品。アプリ版だけ。画面・保存は知らない
    1件 = 食事 {id, at, rows:[{t:食品, n:数値, u:単位, c:成分}]} か {id, at, text:"食品 成分 数値 単位"} か 前の版の {id, at, k:カロリーの数字} / 計画 {id, at, type:"train", date, st:"go"|"part"|"done"}
@@ -2768,7 +2768,7 @@ window.Amount = (function () {
 })();
 </script>
 <!-- /part:Amount -->
-<!-- part:Satiety v202701011637 needs:(なし) -->
+<!-- part:Satiety v202701011639 needs:(なし) -->
 <script>
 /* Satiety: 腹持ちと血糖値の概算(暫定。画面も保存も知らない)。食べた時刻が近いもの(60分以内)をまとめて数字にする。
    腹持ち 100点 = たんぱく質 30g で 30点 + 脂質 20g で 20点 + 食物繊維 4g で 20点 + 固形物 300g で 30点(それぞれ上限まで)。
@@ -4546,7 +4546,7 @@ window.MindView = (function () {
 })();
 </script>
 <!-- /part:MindView -->
-<!-- part:SetView v202701011637 needs:Ui,Btn,Pick,Choice -->
+<!-- part:SetView v202701011639 needs:Ui,Btn,Pick,Choice -->
 <script>
 /* SetView: 設定の欄を文字(HTML)にする部品
    SetView.mets([{k, name, on}]) … data-met / goals([{k, name, v, own:自分で足した指標か, now}]) … data-mt, data-mnow / choices([[種類, 名前]]) = 選択肢を直す所 / one([[食品, 名前]], 選んでいる食品, 量のスライドバーの HTML) … data-fone / metNow([{name, now, goal}]) / focus([{name, n:何番目か}]) … data-focus / shapes([{k, name, on}]) … data-shape / csv([[キー, 名前]], 列の選択肢の HTML) … data-csvf, data-csv */
@@ -5015,7 +5015,7 @@ window.GCal = (function () {
 </style>
 <script>
 (function () {
-  var VER = "202701011637";
+  var VER = "202701011639";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -5329,11 +5329,18 @@ window.GCal = (function () {
   function nutKey(name) { if (!NUT || foodRow(name)) return ""; for (var i = 0; i < NUT.items.length; i++) if (NUT.items[i][1] === name) return String(i); return ""; }
   /* 食品だけ入れたときの量(1単位の何倍か)。食品ごと(foods[].dq)→ 全部の食品(S.fone.q)→ 1 */
   function oneQ(f) { return nz(f && f.dq) || nz((S.fone || {}).q) || 1; }
-  /* 量 q 単位分の数字を、まだ空いている欄にだけ入れる(入力した数字が優先) */
+  /* 量 q 単位分の数字を、まだ空いている欄にだけ入れる(入力した数字が優先。直せない単位で入れた成分の欄も、空けておく) */
   function nuFill(m, q) {
-    var a = mealMake({ name: m.t, key: nutKey(m.t), q: q });
-    Object.keys(a).forEach(function (k) { if (k === "t" || k === "q" || isBlank(m[k]) || (k === "p" && a.p)) m[k] = a[k]; });
+    var a = mealMake({ name: m.t, key: nutKey(m.t), q: q }), own = !isBlank(m.g), not = {};
+    (m.nu || []).forEach(function (y) { var k = QuickLog.nut(y.c); if (k && !isBlank(y.n)) not[k] = 1; });
+    Object.keys(a).forEach(function (k) { if (not[k]) return; if (k === "t" || k === "q" || isBlank(m[k]) || (k === "p" && a.p && !own && !not.g)) m[k] = a[k]; });
+    if (m.nu) m.nu = m.nu.filter(function (y) { var k = QuickLog.nut(y.c); return !(k && isBlank(y.n) && !isBlank(m[k])); });   // 名前だけ入れた成分は、数字が入ったら要らない
     if (m.nu && !m.nu.length) delete m.nu;
+  }
+  /* 食品ごとの1品(QuickLog.meals)の数字を埋める。量があればその量、無ければ単位量。数字の分からない食品(前に食べただけのもの)は、食品だけのときに前の数字を使う */
+  function nuOne(m, bare) {
+    if (nuAmount(m) || (m.nu || []).some(function (y) { return !y.c; })) return;   // 直せない単位の量があるときは、単位量を入れない
+    if (bare || foodFind(m.t) || nutKey(m.t) !== "") nuFill(m, oneQ(foodFind(m.t)));
   }
   /* 食べた量(成分の無い 2個・200g など)を、食品の数字に直す。単位が空なら、その食品の単位。直せない単位は、そのまま残す(合計に入れない) */
   function nuAmount(m) {
@@ -5360,7 +5367,7 @@ window.GCal = (function () {
         w.unit.forEach(function (u) { Choice.add(S.opts, "unit", CH.unit.base(), u); }); w.nut.forEach(function (c) { Choice.add(S.opts, "nut", CH.nut.base(), c); });
         a.forEach(function (x) {
           var bare = x.one || Object.keys(x).length === 1, m = Object.assign({ o: 2, p: nz(x.g) >= 10 }, x); delete m.one;
-          if (!m.t) m.t = Satiety.NONE; else if (!nuAmount(m) && bare && !(m.nu || []).some(function (y) { return !y.c; })) nuFill(m, oneQ(foodFind(m.t)));   // 食品だけなら、単位量の数字。ほかの行に入れた数字が優先
+          if (!m.t) m.t = Satiety.NONE; else nuOne(m, bare);
           m.tm = hm(at); (s.food || (s.food = [])).push(m); FX = null;
         });
         saveNow(); quickLists();   // 受け取り終えたと伝える前に、候補を渡す
