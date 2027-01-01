@@ -14,7 +14,7 @@ import org.json.JSONArray;
  * 通知・ウィジェットから入れた食事と計画の進みをページに渡す部品。
  * take() → { items: [QuickKcal の1件…] }(まだ消さない) / done({ ids }) = 記録し終えた分を消す / plan({ items: [{ id, h, m, wd, title, body }] }) = 入力欄つきの食事の通知の予約
  * train({ items: [{ id, at, date, title, body, once }], days: [{ date, title, st }] }) = トレの計画のリマインドの予約(TrainNote)。
- * lists({ units: [単位…], nuts: [成分…] }) = 食事記録の小窓に出す候補。
+ * lists({ foods: [食品…], units: [単位…], nuts: [成分…] }) = 食事記録の小窓に出す候補。
  * アプリが動いている間に入ったら "quick" の知らせを出す。
  */
 @CapacitorPlugin(name = "BmQuick")
@@ -57,8 +57,10 @@ public class BmQuickPlugin extends Plugin {
 
     @PluginMethod
     public void lists(PluginCall call) {
+        JSArray f = call.getArray("foods");
         JSArray u = call.getArray("units");
         JSArray n = call.getArray("nuts");
+        if (f != null) QuickKcal.setChoices(getContext(), QuickKcal.FOODS, f);
         if (u != null) QuickKcal.setChoices(getContext(), QuickKcal.UNITS, u);
         if (n != null) QuickKcal.setChoices(getContext(), QuickKcal.NUTS, n);
         call.resolve();

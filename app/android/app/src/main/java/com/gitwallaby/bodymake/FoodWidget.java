@@ -7,7 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 
-/** ホーム画面の『食事記録』。押すと 食品・数値・単位・成分 の小さな窓(KcalActivity)が出る。アプリ本体は開かない。 */
+/** ホーム画面の『食事記録』。押すと 食品・成分・数値・単位 の小さな窓(KcalActivity)が出る。アプリ本体は開かない。 */
 public class FoodWidget extends AppWidgetProvider {
 
     @Override

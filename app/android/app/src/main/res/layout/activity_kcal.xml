@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 食事記録の窓: 見出しと、食品・数値・単位・成分の行(row_kcal。『追加』で増える)。下に 閉じる・追加・送信 -->
+<!-- 食事記録の窓: 見出しと、食品・成分・数値・単位の行(row_kcal)。下に 食品を追加・成分を追加・送信・閉じる -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/kcal_scroll"
     android:layout_width="match_parent"
@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -26,6 +26,13 @@
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="5"
+                android:text="@string/kcal_nut"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="3"
                 android:text="@string/kcal_num"
                 android:textSize="13sp" />
@@ -35,13 +42,6 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="3"
                 android:text="@string/kcal_unit"
-                android:textSize="13sp" />
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="5"
-                android:text="@string/kcal_nut"
                 android:textSize="13sp" />
         </LinearLayout>
 
@@ -58,27 +58,62 @@
             android:orientation="horizontal">
 
             <Button
-                android:id="@+id/kcal_close"
-                style="@android:style/Widget.DeviceDefault.Button.Borderless"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:text="@string/kcal_close" />
-
-            <Button
                 android:id="@+id/kcal_add"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
-                android:layout_weight="1"
+                android:layout_weight="6"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
                 android:text="@string/kcal_add" />
+
+            <Button
+                android:id="@+id/kcal_more"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="6"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/kcal_more" />
 
             <Button
                 android:id="@+id/kcal_send"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
-                android:layout_weight="1"
+                android:layout_weight="4"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
                 android:text="@string/kcal_send"
                 android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/kcal_close"
+                style="@android:style/Widget.DeviceDefault.Button.Borderless"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="4"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeStepGranularity="0.5sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/kcal_close" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

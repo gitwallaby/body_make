@@ -7,7 +7,6 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
-import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -19,26 +18,31 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * 食事記録の小さな窓(ウィジェット『食事記録』と、食事の通知を押したとき)。1行 = 食品・数値・単位・成分 の4つ。どれか1つ入れると『追加』『送信』が出る。
- * 『追加』= 同じ形の行を1行まるごと増やす(食品は前の行の名前が入り、そのまま打てば変わる)。『送信』= 全部の行を入れて閉じる(アプリ本体は開かない)。欠けている欄があってもよい。
- * 単位と成分の候補は、アプリの選択肢(QuickKcal.choices)。候補に無い言葉もそのまま打てる。
+ * 食事記録の小さな窓(ウィジェット『食事記録』と、食事の通知を押したとき)。1行 = 食品・成分・数値・単位 の4つ。欠けている欄があってもよい。
+ * 下のボタン: 『食品を追加』= 空の行を1つ増やす / 『成分を追加』= 食品の欄が無い行を増やす(すぐ上の食品と同じ食品の分) / 『送信』= 全部の行を入れて閉じる(アプリ本体は開かない。何か入れるまで押せない) / 『閉じる』。
+ * 食品だけの行は、その食品の単位量の数字を、次に開いたページが入れる。食品が空の行は、栄養素だけの記録になる。
+ * 候補(QuickKcal.choices)= ページから受け取ったもの + まだページに渡していない行の言葉。候補に無い言葉もそのまま打てて、次から候補に出る。
  */
 public class KcalActivity extends Activity {
     private static final String ROWS = "rows";
+    private static final String SUB = "s"; // 『成分を追加』で増えた行の印(窓の中だけ)
     private LinearLayout box;
     private ScrollView scroll;
-    private String[] units;
+    private String[] foods;
     private String[] nuts;
+    private String[] units;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_kcal);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE | WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        getWindow().setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
         box = findViewById(R.id.kcal_rows);
         scroll = findViewById(R.id.kcal_scroll);
-        units = QuickKcal.choices(this, QuickKcal.UNITS, R.array.kcal_units);
+        foods = QuickKcal.choices(this, QuickKcal.FOODS, 0);
         nuts = QuickKcal.choices(this, QuickKcal.NUTS, R.array.kcal_nuts);
+        units = QuickKcal.choices(this, QuickKcal.UNITS, R.array.kcal_units);
         JSONArray old = new JSONArray();
         if (state != null) {
             try {
@@ -49,10 +53,11 @@ public class KcalActivity extends Activity {
         }
         for (int i = 0; i < old.length(); i++) if (old.optJSONObject(i) != null) row(old.optJSONObject(i));
         if (box.getChildCount() == 0) row(new JSONObject());
-        findViewById(R.id.kcal_add).setOnClickListener(v -> more());
+        findViewById(R.id.kcal_add).setOnClickListener(v -> more(false));
+        findViewById(R.id.kcal_more).setOnClickListener(v -> more(true));
         findViewById(R.id.kcal_send).setOnClickListener(v -> send());
         findViewById(R.id.kcal_close).setOnClickListener(v -> finish());
-        last().findViewById(R.id.kcal_food).requestFocus();
+        last().findViewById(sub(last()) ? R.id.kcal_nut : R.id.kcal_food).requestFocus();
         paint();
     }
 
@@ -60,7 +65,7 @@ public class KcalActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         JSONArray a = new JSONArray();
-        for (int i = 0; i < box.getChildCount(); i++) a.put(read(box.getChildAt(i)));
+        for (int i = 0; i < box.getChildCount(); i++) a.put(read(box.getChildAt(i), true));
         out.putString(ROWS, a.toString());
     }
 
@@ -68,9 +73,15 @@ public class KcalActivity extends Activity {
         return box.getChildAt(box.getChildCount() - 1);
     }
 
+    /** 『成分を追加』で増えた行(食品の欄が無い)か */
+    private static boolean sub(View r) {
+        return r.findViewById(R.id.kcal_food).getVisibility() != View.VISIBLE;
+    }
+
     /** 1行足す。中身は x から */
     private void row(JSONObject x) {
         View r = getLayoutInflater().inflate(R.layout.row_kcal, box, false);
+        if (x.optBoolean(SUB)) r.findViewById(R.id.kcal_food).setVisibility(View.INVISIBLE); // 場所は残して、上の行と欄の位置をそろえる
         TextWatcher w = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -84,13 +95,14 @@ public class KcalActivity extends Activity {
             }
         };
         fill(r, R.id.kcal_food, x.optString("t"), w);
+        fill(r, R.id.kcal_nut, x.optString("c"), w);
         fill(r, R.id.kcal_num, x.optString("n"), w);
         fill(r, R.id.kcal_unit, x.optString("u"), w);
-        fill(r, R.id.kcal_nut, x.optString("c"), w);
-        suggest(r.findViewById(R.id.kcal_unit), units);
-        AutoCompleteTextView nut = r.findViewById(R.id.kcal_nut);
-        suggest(nut, nuts);
-        nut.setOnEditorActionListener((v, action, event) -> {
+        suggest(r.findViewById(R.id.kcal_food), foods, false);
+        suggest(r.findViewById(R.id.kcal_nut), nuts, true);
+        AutoCompleteTextView unit = r.findViewById(R.id.kcal_unit);
+        suggest(unit, units, true);
+        unit.setOnEditorActionListener((v, action, event) -> {
             if (action != EditorInfo.IME_ACTION_DONE) return false;
             send();
             return true;
@@ -106,77 +118,73 @@ public class KcalActivity extends Activity {
         e.addTextChangedListener(w);
     }
 
-    /* 候補は、欄が空なら全部出す */
-    private void suggest(AutoCompleteTextView v, String[] list) {
-        v.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, list));
+    /* 候補。打つと絞り込む。欄を押すと全部出す。auto = 空の欄に来ただけでも出す(食品は、開いてすぐ下が隠れないように、押すか打つまで出さない) */
+    private void suggest(AutoCompleteTextView v, String[] list, boolean auto) {
+        v.setAdapter(new KcalWords(this, list));
         v.setThreshold(1);
         v.setOnFocusChangeListener((x, on) -> {
-            if (on && v.length() == 0 && !isFinishing()) v.post(() -> open(v));
+            if (auto && on && v.length() == 0 && !isFinishing()) v.post(() -> open(v));
         });
         v.setOnClickListener(x -> open(v));
     }
 
     private void open(AutoCompleteTextView v) {
-        if (!isFinishing() && v.hasFocus() && v.getWindowToken() != null) v.showDropDown();
+        if (isFinishing() || !v.hasFocus() || v.getWindowToken() == null) return;
+        ((KcalWords) v.getAdapter()).reset();
+        if (v.getAdapter().getCount() > 0) v.showDropDown();
     }
 
     private static String text(View r, int id) {
         return ((TextView) r.findViewById(id)).getText().toString().trim();
     }
 
-    private static JSONObject read(View r) {
+    private static JSONObject read(View r, boolean keep) {
         JSONObject x = new JSONObject();
         try {
-            x.put("t", text(r, R.id.kcal_food)).put("n", text(r, R.id.kcal_num)).put("c", text(r, R.id.kcal_nut));
+            x.put("t", sub(r) ? "" : text(r, R.id.kcal_food)).put("n", text(r, R.id.kcal_num)).put("c", text(r, R.id.kcal_nut));
             if (!text(r, R.id.kcal_unit).isEmpty()) x.put("u", text(r, R.id.kcal_unit));
+            if (keep && sub(r)) x.put(SUB, true);
         } catch (JSONException e) {
             // 文字だけなので起きない
         }
         return x;
     }
 
-    /** 送る行。何も入っていない行と、ほかの行と同じ食品の名前だけの行は除く */
+    /** 送る行。『成分を追加』の行には、すぐ上の食品の名前を付ける。何も入っていない行は除く */
     private JSONArray rows() {
         JSONArray a = new JSONArray();
+        String food = "";
         for (int i = 0; i < box.getChildCount(); i++) {
-            JSONObject x = read(box.getChildAt(i));
+            View r = box.getChildAt(i);
+            JSONObject x = read(r, false);
+            if (!sub(r)) food = x.optString("t");
             boolean bare = x.optString("n").isEmpty() && x.optString("c").isEmpty();
-            if (bare && (x.optString("t").isEmpty() || same(x.optString("t"), i))) continue;
+            if (bare && (sub(r) || food.isEmpty())) continue;
             if (x.optString("n").isEmpty()) x.remove("u");
-            a.put(x);
+            try {
+                a.put(x.put("t", food));
+            } catch (JSONException e) {
+                // 文字だけなので起きない
+            }
         }
         return a;
     }
 
-    /* 同じ食品が、数値か成分のある行か、前の行にあるか */
-    private boolean same(String t, int me) {
-        for (int i = 0; i < box.getChildCount(); i++) {
-            View r = box.getChildAt(i);
-            if (i == me || !t.equals(text(r, R.id.kcal_food))) continue;
-            if (i < me || text(r, R.id.kcal_num).length() + text(r, R.id.kcal_nut).length() > 0) return true;
-        }
-        return false;
-    }
-
-    private void more() {
+    private void more(boolean nut) {
         JSONObject x = new JSONObject();
         try {
-            x.put("t", text(last(), R.id.kcal_food));
+            x.put(SUB, nut);
         } catch (JSONException e) {
-            // 文字だけなので起きない
+            // 起きない
         }
         row(x);
-        EditText food = last().findViewById(R.id.kcal_food);
-        food.requestFocus();
-        food.selectAll();
+        last().findViewById(nut ? R.id.kcal_nut : R.id.kcal_food).requestFocus();
         scroll.post(() -> scroll.fullScroll(View.FOCUS_DOWN));
         paint();
     }
 
     private void paint() {
-        int show = rows().length() > 0 ? View.VISIBLE : View.INVISIBLE;
-        findViewById(R.id.kcal_add).setVisibility(show);
-        findViewById(R.id.kcal_send).setVisibility(show);
+        findViewById(R.id.kcal_send).setEnabled(rows().length() > 0);
     }
 
     private void send() {

@@ -1,16 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 食事記録の窓の1行: 食品・数値・単位・成分 -->
+<!-- 食事記録の窓の1行: 食品・成分・数値・単位 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal">
 
-    <EditText
+    <AutoCompleteTextView
         android:id="@+id/kcal_food"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="5"
         android:contentDescription="@string/kcal_food"
+        android:dropDownWidth="260dp"
+        android:importantForAutofill="no"
+        android:imeOptions="actionNext"
+        android:inputType="text"
+        android:maxLines="1"
+        android:minHeight="52dp"
+        android:selectAllOnFocus="true"
+        android:textSize="17sp" />
+
+    <AutoCompleteTextView
+        android:id="@+id/kcal_nut"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="5"
+        android:contentDescription="@string/kcal_nut"
+        android:dropDownWidth="160dp"
         android:importantForAutofill="no"
         android:imeOptions="actionNext"
         android:inputType="text"
@@ -39,21 +55,6 @@
         android:layout_height="wrap_content"
         android:layout_weight="3"
         android:contentDescription="@string/kcal_unit"
-        android:dropDownWidth="160dp"
-        android:importantForAutofill="no"
-        android:imeOptions="actionNext"
-        android:inputType="text"
-        android:maxLines="1"
-        android:minHeight="52dp"
-        android:selectAllOnFocus="true"
-        android:textSize="17sp" />
-
-    <AutoCompleteTextView
-        android:id="@+id/kcal_nut"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="5"
-        android:contentDescription="@string/kcal_nut"
         android:dropDownWidth="160dp"
         android:importantForAutofill="no"
         android:imeOptions="actionDone"
