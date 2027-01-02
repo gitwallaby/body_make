@@ -23,6 +23,7 @@ import org.json.JSONException;
 /**
  * アプリの中で Google(ドライブ・カレンダー)の許可を取る部品。ページの埋め込み画面では Google のログイン小窓が使えないので、
  * 端末の Google アカウントの許可画面(Authorization API)を使う。authorize({scopes:[...]}) → { accessToken }。
+ * silent:true のときは、許可画面がいる場合に画面を出さずに断る(開いたときの自動の同期用)。
  * Google Cloud に「OAuth クライアント(Android)」=パッケージ名+署名の指紋 SHA-1 の登録が要る。秘密の値はこのコードにもページにも入れない。
  */
 @CapacitorPlugin(name = "BmAuth", requestCodes = { 9401 })
@@ -46,8 +47,12 @@ public class BmAuthPlugin extends Plugin {
             call.reject("scopes が空です");
             return;
         }
-        pending = call;
         AuthorizationRequest req = AuthorizationRequest.builder().setRequestedScopes(scopes).build();
+        if (Boolean.TRUE.equals(call.getBoolean("silent", false))) {
+            quiet(call, req);
+            return;
+        }
+        pending = call;
         Identity.getAuthorizationClient(getActivity())
                 .authorize(req)
                 .addOnSuccessListener(new OnSuccessListener<AuthorizationResult>() {
@@ -73,6 +78,25 @@ public class BmAuthPlugin extends Plugin {
                 });
     }
 
+    /** 許可画面を出さずに取る。手で押した許可の途中(pending)には触らない */
+    private void quiet(final PluginCall call, AuthorizationRequest req) {
+        Identity.getAuthorizationClient(getActivity())
+                .authorize(req)
+                .addOnSuccessListener(new OnSuccessListener<AuthorizationResult>() {
+                    @Override
+                    public void onSuccess(AuthorizationResult res) {
+                        if (res.hasResolution()) call.reject("Google の許可がいります");
+                        else answer(call, res);
+                    }
+                })
+                .addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(Exception e) {
+                        call.reject("Google の許可を始められませんでした: " + e.getMessage());
+                    }
+                });
+    }
+
     @Override
     protected void handleOnActivityResult(int requestCode, int resultCode, Intent data) {
         super.handleOnActivityResult(requestCode, resultCode, data);
@@ -90,7 +114,10 @@ public class BmAuthPlugin extends Plugin {
     private void done(AuthorizationResult res) {
         PluginCall c = pending;
         pending = null;
-        if (c == null) return;
+        if (c != null) answer(c, res);
+    }
+
+    private void answer(PluginCall c, AuthorizationResult res) {
         String tok = res.getAccessToken();
         if (tok == null || tok.length() == 0) {
             c.reject("アクセスの許可は出ましたが、鍵(トークン)が空でした");

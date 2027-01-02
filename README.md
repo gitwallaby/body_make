@@ -2,7 +2,7 @@
 
 筋トレ・食事・疲労管理のアプリ(動く試作)。
 
-- 現在の版: 202701021723
+- 現在の版: 202701022231
 - ホーム: 今日のタスク(その日のタスク。押すと、重さ・回数・セット数・関節の動きなどが開く)と「メニューを順に進める」(記録の画面)・これまでの積み重ね・『Garmin』の欄(取り込み・最後の日時・その日の数字)・下に「トレ開始」「食事記録」
 - トレ: 目標・計画(最初に開く)・メニュー・タスク(タスクの一覧と選択肢)の4つ
 - 言葉: 目標=最終的に達成したいこと(階層になる)/計画=いつ・どれだけやるか/メニュー=タスクの組み合わせ/タスク=1回の作業(ベンチプレスなど。前の版の「種目」)
@@ -11,7 +11,8 @@
 - 集中モード: 今日のトレ中は、いまのタスクのいまのセットだけを大きく出す。「全部」でいつもの画面、「集中モード」で戻る
 - 食事: 事前のセット。よく食べるもの・セット・自分の成分表
 - Garmin(アプリ版だけ): 歯車の Garmin の欄に、Garmin Connect の個人用キー(Personal API)を貼ると、睡眠時間・安静時心拍・HRV・VO2Max・ストレスを確認してから取り込む。ホームを開くと1日1回、直近7日を自動で取り込む(日の変わり目は朝4時。失敗は欄に小さく出し、1時間あけてまた試す。手で入れた数字は変えない)。『取り込む』でいつでも取り込める。手で入れる欄は歯車の『睡眠・心拍』。キーはアプリの中だけに置き、バックアップ・同期・書き出しに入れない
-- タスクを作る窓(1つだけ): 区分(筋トレ・有酸素・プライオ。いくつでも。スポーツは有酸素の中)を選ぶと、合う言葉だけが出る。道具・角度・幅・高さ・握り・向き・程度・部位・種目を選ぶか、名前を直接入れる。名前・鍛える筋肉・関節の動きは自動(どちらも暫定)。言葉・合う合わない・筋肉・動きは「選択肢」で足す・名前を変える・消す・並べ替える。使っているものを消すときは、タスクに残すかだけを確かめる
+- タスクを作る窓(1つだけ): 区分(筋トレ・有酸素・プライオ。いくつでも。スポーツは有酸素の中)を選ぶと、合う言葉だけが出る。道具・角度・幅・高さ・握り・向き・程度・部位・種目を選ぶか、名前を直接入れる。名前・鍛える筋肉・関節の動きは自動(どちらも暫定)。名前は、選んだ言葉を『原則の順番』(欄の並び)につないだもの。『名前の順番』で言葉を押すと、そのタスクだけ前後を入れ替えられる(入れ替えた並びが優先。順番を変えても、前からある名前と記録は変わらない)。『欄を足す』で欄(言葉のまとまり)も足せる。使っているものを消すときは、タスクに残すかだけを確かめる
+- 欄と名前の順番(トレのタスクの『選択肢』か、歯車の『選択肢』から): 欄(道具・角度・種目など)が番号つきで並び、上からの並びが名前の原則の順番。つまみか矢印で動かす。欄を押すと、欄の名前(『種目』も変えられる)・名前に入れるか・言葉を足す・言葉の一覧(押すと名前・ボリューム・区分・並び・消す)。『種目』は区分で絞れる
 - ボリューム(タスクごと): 指標(自重・重さ・速度・距離・高さ・心拍数・強度・時間・秒数・回数。自分で足せる)を4つまで選び、全部「×」でつなぐ(例: 10km/h × 3分)。指標ごとに『デフォルト』を書ける(前の版の標準をそのまま、標準が空なら達成を引き継ぐ。達成のデータは消さない)。記録・メニュー・計画の欄も、選んだ指標のとおりに変わる。セット数と休憩は別の欄。前の「記録の単位」「標準の回数」「達成したこと」は、そのままボリュームとして読む
 - 手順(タスクごと): 準備・動作(両側)・動作(右)・動作(左)・休憩・片付けのブロックを、足す・消す・並べ替える・複製する。名前・秒数・コツと注意点を書ける。ひな形は 準備→動作(両側)→休憩→片付け
 - タイマー: 手順とボリュームのとおりに、ブロックを順に進める(時間の無い動作は「次へ」か記録の ✓ で進む)。一時停止・開き直しても続きから。アプリ版は画面を消していても通知で知らせる
@@ -31,6 +32,7 @@
 - 単位と合計: 重さ・量・熱量の同じ種類の単位は直して合計する。個・杯などは、食品の登録に「1個=◯g」があれば直し、無ければ『単位が違うので合計に入れない』に分けて出す
 - 選択肢: 部位・ギア・指標・目標の候補・タスクの項目・重点・体の指標・成分・単位は、選ぶ所のそばの鉛筆か設定の『選択肢』で、足す・名前を変える・並べる・消す・はじめに戻す(計算とつながるものは名前を変えない)
 - 日ごとの記録: ドライブ同期のフォルダ(body_make_sync)に body_make_daily.json を置く(形は body_make_daily_v1)。一度同期したあとは、変わった分を自動で置き直す
+- 開いたときの自動の同期: 一度手で同期した端末では、開いたとき(画面に戻ったとき)に1回だけ同期する。前の同期から5分以内は飛ばし、編集中は終わるまで待つ。できなかったときは、雲のボタンに小さく『未同期』と出るだけ(確認の窓や許可の画面は出さない)。歯車でオフにできる。2台で組み合わせの表を別々に直したときは、新しい方に、古い方だけにある自分で足した言葉と欄を足す
 - 分析: 週の振り返り(トレ・食事・睡眠・疲労を1画面)・部位別の週のセット数・タスクの伸びの図と、実際の記録から計算した4週間後の見込み・AI に渡す文章・CSV の取り込み
 - ブレスワークの型: 吸う・止める・吐くを自由に足す・消す・並べ替え、動作ごとに秒数(0.5秒きざみ)を決め、名前を付けて保存できる(箱呼吸・生理的ため息つき)。円・音・振動は動作ごとに合わせる
 - アイコン: 肩幅が広く腰が細い逆三角形(原本は icon.svg)
@@ -41,5 +43,5 @@
 - 公開ページ自体には個人の記録も食品データも入っていない
 - 公開ページ: https://gitwallaby.github.io/body_make/ (GitHub Pages を有効にしたあと)
 - 方針: 公開ページには画面だけを置き、体の数字・実際の記録・個人のメニューは置かない(データは端末内かスプレッドシートに持つ)。
-- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Menus・MenuView・Lift・Trend・Chart・Entries・EntryView・Ledger・LedgerView・Todo・Notices・NoticeView・TodayView・Gains・Satiety・MealAsk・MealSheet・Combo・ComboPick・ComboEdit・Pick・ExPick・Tile・CalView・MealView・WeekView・MindView・SetView・DayImport・Garmin・GarminView・Metric・ExEdit・PlanView・AnalView・FoodView・BodyMap・Breath・Volume・VolumeEdit・Steps・StepEdit・StepTimer・StepView・FocusView・PlanCal・DayMenu・Amount・QuickLog・ShapeGoal・Aims・AimBar・GoalFlow・GoalTree・GoalPick・GoalAsk・MenuAsk・AskPage・DragRow・Choice・Units・GoalEdit・TrainMark・TrainNote は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
+- ドライブ同期・Google カレンダー(予定を読む・計画を書き出す)。部品 Ui・Btn・FilePick・Seg・Prog・FlowUI・GAuth・DriveSync・GCal は gitwallaby/accomplish の写し(このうち Btn・Seg・Prog・FlowUI は、大きさと色を変数に直した)。Theme・Toast・Dock・Rest・Notifier・FileOut・Menus・MenuView・Lift・Trend・Chart・Entries・EntryView・Ledger・LedgerView・Todo・Notices・NoticeView・TodayView・Gains・Satiety・MealAsk・MealSheet・Combo・ComboPick・ComboEdit・Pick・ExPick・Tile・CalView・MealView・WeekView・MindView・SetView・DayImport・Garmin・GarminView・Metric・ExEdit・PlanView・AnalView・FoodView・BodyMap・Breath・Volume・VolumeEdit・Steps・StepEdit・StepTimer・StepView・AutoSync・FocusView・PlanCal・DayMenu・Amount・QuickLog・ShapeGoal・Aims・AimBar・GoalFlow・GoalTree・GoalPick・GoalAsk・MenuAsk・AskPage・DragRow・Choice・Units・GoalEdit・TrainMark・TrainNote は body_make で作った部品。色・文字・余白は index.html の先頭の :root の変数だけで決める。Android アプリ版は app/(作り方は app/README.md)。
 - 版は YYYYMMDDhhmm で表す。
