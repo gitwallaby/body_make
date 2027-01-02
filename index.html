@@ -29,7 +29,7 @@ window.Theme = (function () {
 })();
 /* /part:Theme */
 </script>
-<title>body_make 版 202701021116</title>
+<title>body_make 版 202701021723</title>
 <style>
 :root{--r0:4px;--f1:22px;--f2:15px;--f3:12px;--s1:6px;--s2:10px;--s3:16px;--r1:10px;--r2:14px;--tap:44px;--navh:58px;
 color-scheme:dark;--page:#080b0f;--bg:#0f1419;--card:#18202a;--card2:#212c3a;--line:#2e3b4d;--txt:#e8eef5;--sub:#9dafc4;--acc:#2f6fed;--on-acc:#fff;--acc-t:#8ab8ff;--mark:#4b8bf5;--ok:#35c98f;--on-ok:#04200f;--ok-t:#5bdba8;--warn:#f5a524;--warn-t:#f8bd5c;--bad:#e5484d;--on-bad:#fff;--bad-t:#ff9ea1;--off:#46566c;--soft:#15263f;--soft-t:#d3e4ff;--shade:rgba(0,0,0,.55);--lift:0 4px 18px rgba(0,0,0,.45);--orb1:rgba(75,139,245,.14);--orb2:rgba(75,139,245,.42);--t1:#b79cff;--t2:#f58ac0;--t3:#4fd0e6;--t4:#d6c34a;--t5:#a8b3c2;--t6:#d19a74}
@@ -258,7 +258,7 @@ input[type=checkbox]{width:22px;height:22px}
 </head>
 <body>
 <div id="app">
-<header class="top"><h1><span>body_make<span class="ver">版 202701021116</span></span><span class="hr"><button class="gear" data-cloud="1" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></span></h1></header>
+<header class="top"><h1><span>body_make<span class="ver">版 202701021723</span></span><span class="hr"><button class="gear" data-cloud="1" data-ico="cloud" aria-label="ドライブ同期"></button><button class="gear" data-tab="set" aria-label="設定" data-ico="gear"></button></span></h1></header>
 <div class="daybar u-hide" id="daybar">
   <button class="mv" id="dprev" data-ico="back" aria-label="前の日"></button>
   <input type="date" id="date">
@@ -284,13 +284,6 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="card u-hide u-mt10" id="hmet"></div>
   <div class="card u-mt10" id="gmhome">
     <div id="gmh"></div>
-    <details id="gmhand"><summary>手で入れる</summary><div class="grid3 g-2">
-      <div><label class="f" for="sleep">睡眠(時間)</label><input type="number" id="sleep" inputmode="decimal" step="0.1"></div>
-      <div><label class="f" for="rhr">安静時心拍</label><input type="number" id="rhr" inputmode="numeric" placeholder="bpm"></div>
-      <div><label class="f" for="hrv">HRV</label><input type="number" id="hrv" inputmode="numeric" placeholder="ms"></div>
-      <div><label class="f" for="stress">ストレス</label><input type="number" id="stress" inputmode="numeric" min="0" max="100"></div>
-      <div><label class="f" for="vo2">VO2Max</label><input type="number" id="vo2" inputmode="decimal"></div>
-    </div></details>
   </div>
   <div class="card u-hide u-mt10" id="fatpanel">
     <label class="f">精神的疲労</label>
@@ -523,6 +516,16 @@ input[type=checkbox]{width:22px;height:22px}
   <div class="u-hide" id="gmbox">
     <h2>Garmin</h2>
     <div class="card"><div id="gm"></div><div class="msg" id="gmmsg"></div></div>
+  </div>
+  <h2>睡眠・心拍</h2>
+  <div class="card">
+    <details id="gmhand"><summary id="gmhd"></summary><div class="grid3 g-2">
+      <div><label class="f" for="sleep">睡眠(時間)</label><input type="number" id="sleep" inputmode="decimal" step="0.1"></div>
+      <div><label class="f" for="rhr">安静時心拍</label><input type="number" id="rhr" inputmode="numeric" placeholder="bpm"></div>
+      <div><label class="f" for="hrv">HRV</label><input type="number" id="hrv" inputmode="numeric" placeholder="ms"></div>
+      <div><label class="f" for="stress">ストレス</label><input type="number" id="stress" inputmode="numeric" min="0" max="100"></div>
+      <div><label class="f" for="vo2">VO2Max</label><input type="number" id="vo2" inputmode="decimal"></div>
+    </div></details>
   </div>
   <h2>選択肢</h2>
   <div class="card" id="choices"></div>
@@ -1730,31 +1733,39 @@ window.GarminView = (function () {
 })();
 </script>
 <!-- /part:GarminView -->
-<!-- part:GarminCard v202701021116 needs:Ui,Btn -->
+<!-- part:GarminCard v202701021723 needs:Ui,Btn -->
 <style>
 .gmt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2);align-items:center}
 .gmt b,.gmt span{display:block}
+.gmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1)}
+.gmg>div{border:1px solid var(--line);border-radius:var(--r1);background:var(--card2);padding:var(--s1) var(--s2);min-width:0}
+.gmg span{font-size:var(--f3);color:var(--sub)}
+.gmg div>span:first-child{display:block;white-space:nowrap}
+.gmg b{font-size:var(--f1);font-variant-numeric:tabular-nums}
 .gmv{display:flex;flex-wrap:wrap;gap:var(--s1)}
 .gmv:empty{display:none}
 .gmv span{border:1px solid var(--line);border-radius:var(--r1);background:var(--card2);padding:2px var(--s2);font-size:var(--f3);color:var(--sub);white-space:nowrap}
 .gmv b{color:var(--txt);font-size:var(--f2);font-variant-numeric:tabular-nums}
 </style>
 <script>
-/* GarminCard: ホームの『Garmin』の欄。押すと取り込み、最後に取り込んだ日時と、その日に入っている数字を小さく出す。画面の文字だけを作る(取り込みは本体と部品 Garmin)
-   GarminCard.html({key:"on"(キーあり)|"off"(アプリでキーなし)|""(ブラウザ=取り込めない), busy, at:最後に取り込んだ日時の文, day:数字の日付(選んだ日と違うときだけ), vals}) … ボタンは data-gmh="pull|key"
-   GarminCard.vals(その日の記録) = [[項目, 名前, 数, 単位]](入っているものだけ) / chips(vals) = 数字の並びの HTML / HAND = 項目の一覧
+/* GarminCard: ホームの『Garmin』の欄(同期が主)。『取り込む』・最後に取り込んだ日時・数字・失敗の小さな文。キーが無いときは『キーを設定』だけ。手で入れる欄は歯車の中。画面の文字だけを作る(取り込みは本体と部品 Garmin)
+   GarminCard.html({key:"on"(キーあり)|"off"(アプリでキーなし)|""(ブラウザ=取り込めない), busy, at:最後に取り込んだ日時の文, day:数字の日付(選んだ日と違うときだけ), err:失敗の文, vals}) … ボタンは data-gmh="pull|key"
+   GarminCard.vals(その日の記録) = [[項目, 名前, 数, 単位]](入っているものだけ) / chips(vals) = 数字の並びの HTML / HAND = 項目の一覧 / due(いま, 最後に取り込んだ時, 最後に失敗した時) = 自動で取り込んでよいか(1日1回。日の変わり目は朝4時=寝る前に開いても、起きてからの分が取れる。失敗のあとは1時間あける)
    GarminCard.open(その日の記録) = 取り込みで書いてよい欄を空けた写し(手で入れた数字は残す。前に Garmin から入れたままの数字は、新しい数字に替える。s.gm = 前に入れた数字) */
 window.GarminCard = (function () {
   var HAND = [["sleep", "睡眠", "h"], ["hrv", "HRV", "ms"], ["rhr", "安静時心拍", ""], ["stress", "ストレス", ""], ["vo2", "VO2Max", ""]];
   function vals(s) { return HAND.filter(function (x) { return s && s[x[0]] !== "" && s[x[0]] != null; }).map(function (x) { return [x[0], x[1], s[x[0]], x[2]]; }); }
   function chips(a) { return a.map(function (x) { return "<span>" + x[1] + " <b>" + Ui.esc(x[2]) + "</b>" + x[3] + "</span>"; }).join(""); }
+  function tiles(a) { return a.length ? '<div class="gmg u-mt8">' + a.map(function (x) { return "<div><span>" + x[1] + "</span><b>" + Ui.esc(x[2]) + "</b>" + (x[3] && " <span>" + x[3] + "</span>") + "</div>"; }).join("") + "</div>" : ""; }
   function html(o) {
-    return '<div class="gmt"><div><b>Garmin</b><span class="sub">' + Ui.esc([o.at && "最後 " + o.at, o.day].filter(Boolean).join("・")) + "</span></div>" +
-      (o.key === "on" ? Btn.html(o.busy ? "取り込み中" : "取り込む", { size: "sm", icon: false, attr: 'data-gmh="pull"' + (o.busy ? " disabled" : "") }) : o.key === "off" ? Btn.html("キーを設定", { kind: "soft", size: "sm", icon: false, attr: 'data-gmh="key"' }) : "") + "</div>" +
-      '<div class="gmv u-mt8">' + chips(o.vals) + "</div>";
+    var off = o.key === "off", sub = off ? "" : [o.at && "最後 " + o.at, o.day].filter(Boolean).join("・");
+    return '<div class="gmt"><div><b>Garmin</b>' + (sub ? '<span class="sub">' + Ui.esc(sub) + "</span>" : "") + "</div>" +
+      (o.key === "on" ? Btn.html(o.busy ? "取り込み中" : "取り込む", { size: "sm", icon: false, attr: 'data-gmh="pull"' + (o.busy ? " disabled" : "") }) : off ? Btn.html("キーを設定", { kind: "soft", size: "sm", icon: false, attr: 'data-gmh="key"' }) : "") + "</div>" +
+      (off ? "" : tiles(o.vals) + (o.key && o.err ? '<div class="sub u-mt8" data-gme>' + Ui.esc(o.err) + "</div>" : ""));
   }
+  function due(now, at, bad) { function day(x) { return new Date(x - 4 * 36e5).toDateString(); } return !(at && day(at) === day(now)) && !(bad && Math.abs(now - bad) < 36e5); }
   function open(s) { var o = Object.assign({}, s || {}), g = o.gm || {}; HAND.forEach(function (x) { if (g[x[0]] != null && Number(o[x[0]]) === Number(g[x[0]])) o[x[0]] = ""; }); return o; }
-  return { HAND: HAND, vals: vals, chips: chips, html: html, open: open };
+  return { HAND: HAND, vals: vals, chips: chips, html: html, open: open, due: due };
 })();
 </script>
 <!-- /part:GarminCard -->
@@ -3563,7 +3574,7 @@ window.BodyMap = (function () {
 })();
 </script>
 <!-- /part:BodyMap -->
-<!-- part:Contrib v202701021116 needs:Ui,Btn -->
+<!-- part:Contrib v202701021723 needs:Ui,Btn -->
 <style>
 .ctr{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin-top:var(--s2);font-size:var(--f2)}
 .ctr>span{overflow-wrap:anywhere}
@@ -3574,7 +3585,7 @@ window.BodyMap = (function () {
    台帳の行 l の aim=[役立つ目標の名前](前からある)と ct={目標の名前: 1〜5}(極小・小・中・大・極大)。目標とは名前でつながる(まだ無い目標の名前=『目標の候補』でもよい)
    Contrib.of(l) = {名前: 大きさ}(付けたものだけ) / put(l, 名前の並び, いま足した名前) = 役立つ目標を選び直す(足したものの大きさは 中) / set(l, 名前, 1〜5) / rename(l, 前, 後) / drop(l, 名前)
    Contrib.list(台帳, 目標の名前) = その目標に寄与しているタスク [{name, n}](大きい順) / sum(台帳の行の並び) = 目標ごとの [{name, sum:合計, max:いちばん大きい寄与}](合計の大きい順)
-   Contrib.rows(名前の並び, l, 属性(名前, 大きさ)) = 大きさを選ぶ欄の HTML / total(sum の答え) = 合計の HTML */
+   Contrib.rows(名前の並び, l, 属性(名前, 大きさ), 順位(名前)) = 大きさを選ぶ欄の HTML / total(sum の答え, 順位(名前)) = 合計の HTML(どちらも、もらった並びのまま。順位が 0 なら付けない) */
 window.Contrib = (function () {
   var SIZE = ["極小", "小", "中", "大", "極大"], MID = 3, esc = Ui.esc;
   function of(l) { var o = {}, c = l && l.ct && typeof l.ct === "object" ? l.ct : {}; (l && Array.isArray(l.aim) ? l.aim : []).forEach(function (n) { var v = Math.round(+c[n]); if (v >= 1 && v <= 5) o[n] = v; }); return o; }
@@ -3585,13 +3596,14 @@ window.Contrib = (function () {
   function drop(l, name) { if (Array.isArray(l.aim)) put(l, l.aim.filter(function (n) { return n !== name; })); }
   function list(led, name) { return led.filter(function (l) { return Array.isArray(l.aim) && l.aim.indexOf(name) >= 0; }).map(function (l) { return { name: l.name, n: of(l)[name] || 0 }; }).sort(function (a, b) { return b.n - a.n; }); }
   function sum(ls) { var by = {}; ls.forEach(function (l) { var c = of(l); Object.keys(c).forEach(function (n) { var x = by["$" + n] || (by["$" + n] = { name: n, sum: 0, max: 0 }); x.sum += c[n]; x.max = Math.max(x.max, c[n]); }); }); return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.sum - a.sum || b.max - a.max; }); }
-  function rows(names, l, attr) { var c = of(l); return names.map(function (n) { return '<div class="ctr"><span>' + esc(n) + '</span><div class="seg">' + SIZE.map(function (t, i) { var on = c[n] === i + 1; return Btn.html(t, { kind: "raw", icon: false, cls: on ? "on" : "", attr: attr(n, i + 1) + ' aria-pressed="' + on + '"' }); }).join("") + "</div></div>"; }).join(""); }
-  function total(a) { return a.map(function (x) { return '<div class="tg"><span>' + esc(x.name) + "</span><b>" + x.sum + '<span class="sub"> 最大 ' + SIZE[x.max - 1] + "</span></b></div>"; }).join(""); }
+  function no(rank, n) { var k = rank ? rank(n) : 0; return k ? '<span class="sub">' + k + "位</span> " : ""; }
+  function rows(names, l, attr, rank) { var c = of(l); return names.map(function (n) { return '<div class="ctr"><span>' + no(rank, n) + esc(n) + '</span><div class="seg">' + SIZE.map(function (t, i) { var on = c[n] === i + 1; return Btn.html(t, { kind: "raw", icon: false, cls: on ? "on" : "", attr: attr(n, i + 1) + ' aria-pressed="' + on + '"' }); }).join("") + "</div></div>"; }).join(""); }
+  function total(a, rank) { return a.map(function (x) { return '<div class="tg"><span>' + no(rank, x.name) + esc(x.name) + "</span><b>" + x.sum + '<span class="sub"> 最大 ' + SIZE[x.max - 1] + "</span></b></div>"; }).join(""); }
   return { SIZE: SIZE, MID: MID, of: of, put: put, set: set, rename: rename, drop: drop, list: list, sum: sum, rows: rows, total: total };
 })();
 </script>
 <!-- /part:Contrib -->
-<!-- part:ExEdit v202701021116 needs:Ui,Btn,Pick,Metric,Combo,VolumeEdit,Steps,StepEdit,BodyMap,GoalPick,Contrib,Choice -->
+<!-- part:ExEdit v202701021723 needs:Ui,Btn,Pick,Metric,Combo,VolumeEdit,Steps,StepEdit,BodyMap,GoalTree,GoalPick,Contrib,Choice -->
 <style>
 .memo{display:block;width:100%;background:none;border:0;border-left:2px solid var(--mark);padding:var(--s1) 0 var(--s1) var(--s2);min-height:34px;margin-top:var(--s1);text-align:left;font-size:var(--f3);line-height:1.5;color:var(--txt);white-space:pre-wrap;overflow-wrap:anywhere}
 .memo.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -3652,7 +3664,7 @@ window.ExEdit = (function () {
       aim: function (x, n) {
         var all = GoalTree.names(x.tree), cs = o.cands().filter(function (c) { return all.indexOf(c) < 0; }), mine = x.aim.filter(function (a) { return all.indexOf(a) >= 0; }), rest = x.aim.filter(function (a) { return all.indexOf(a) < 0; });
         return '<label class="f">' + n + "</label>" + GoalPick.html({ tree: x.tree, sel: mine, open: gopen, attr: function (v) { return 'data-xg="' + esc(v) + '"'; } }) + '<div class="gp-l">目標の候補</div>' + chips(cs, rest, "data-xg") + Choice.pen("cand", "目標の候補") +
-          Contrib.rows(x.aim, x.l, function (a, k) { return 'data-xs="' + k + '" data-n="' + esc(a) + '"'; });
+          Contrib.rows(GoalTree.sort(x.tree, x.aim), x.l, function (a, k) { return 'data-xs="' + k + '" data-n="' + esc(a) + '"'; }, function (a) { return all.indexOf(a) + 1; });
       }
     };
     function draw() {
@@ -3816,14 +3828,14 @@ window.Aims = (function () {
 })();
 </script>
 <!-- /part:Aims -->
-<!-- part:GoalTree v202701021116 needs:ShapeGoal -->
+<!-- part:GoalTree v202701021723 needs:ShapeGoal -->
 <script>
 /* GoalTree: 目標の階層(抽象度の段)の中身だけを扱う部品。画面も保存も知らない。目標は名前で見分ける(計画・種目には名前で入る)
    段の数に上限は無い。木 = {lv:[段の名前(上から)。足りない段は「5段目」], nodes:[{id, name, up:上の目標の id か 空, b:はじめの名前(名前を変えても、体型の目標などの決まりが効くように), cond:達成の条件, due:期限 YYYY-MM-DD, miss:達成できなければどうなるか, good:自分への前向きな印象}]}(並び=nodes の順=優先順位。cond から後は、書いたものだけ)
    GoalTree.base(体型の目標, 重点の名前, ほかに使っている名前) = はじめの木 / fix(木) = 直した木か null / kids(木, 上の id) / depth(木, id) = 0〜 / byName(木, 名前) / key(木, 名前) = はじめの名前
    GoalTree.ups(木, 名前) = 上の目標の名前 / downs(木, 名前) = 下の目標の名前 / names(木) = 上から順の名前 / open(木, 名前の並び) = {開いておく id:1}
-   GoalTree.add(木, 名前, 上の id)・rename(木, id, 名前)・move(木, id, ±1)・place(木, id, 上の id)・drop(木, id)(下の目標も)・places(木, id) = 移せる所 [[上の id, 文]] … できなければ false / lvName(木, 段 0〜) = 段の名前 / rank(木, id) = 同じ階層の中の優先順位 1〜
-   GoalTree.can(木, id, 相手, "in"|"before"|"after")・put(同じ) = 相手の下位か、相手の前後に移せるか・移す(段の間も) / note(目標, 欄, 文) = 欄を書く / lack(目標) = 必ず書く欄(miss・good)のうち空のもの
+   GoalTree.add(木, 名前, 上の id)・rename(木, id, 名前)・move(木, id, ±1)・place(木, id, 上の id)・drop(木, id)(下の目標も)・places(木, id) = 移せる所 [[上の id, 文]] … できなければ false / lvName(木, 段 0〜) = 段の名前 / rank(木, id) = 優先順位 1〜(木を上から順にたどった通しの番号。上の大目標の中の目標は、必ず下の大目標より上) / order(木) = {id:優先順位} / sort(木, 名前の並び) = 優先順位の順(木に無い名前は後ろ)
+   GoalTree.can(木, id, 相手, "in"|"before"|"after")・put(同じ) = 相手の下位か、相手の前後に移せるか・移す(段の間も) / note(目標, 欄, 文) = 欄を書く
    GoalTree.shown(木, 選んだ名前) = 印の付く名前(選んだものと、その上の目標) / pick(木, 選んだ名前, 名前, 付けるだけか) = 選び直した並び(印の付いた目標を外すと、その下の目標も外れる) */
 window.GoalTree = (function () {
   var LV = ["大目標", "中目標", "小目標"], NOTE = ["cond", "due", "miss", "good"], SEED = { balance: ["胸", "脚", "腕"], v: ["肩", "背中"], cut: ["腹"] };
@@ -3859,7 +3871,6 @@ window.GoalTree = (function () {
     return o;
   }
   function note(x, k, v) { v = typeof v === "string" ? trim(v) : ""; if (k === "due" && !/^\d{4}-\d{2}-\d{2}$/.test(v)) v = ""; if (x && NOTE.indexOf(k) >= 0) { if (v) x[k] = v; else delete x[k]; } }
-  function lack(x) { return x ? ["miss", "good"].filter(function (k) { return !x[k]; }) : []; }
   function names(t) { return (function walk(up) { return kids(t, up).reduce(function (a, x) { return a.concat(x.name, walk(x.id)); }, []); })(""); }
   function key(t, name) { var x = byName(t, name); return x && x.b || name; }
   function ups(t, name) { var a = [], x = byName(t, name); while (x && x.up) { x = get(t, x.up); if (x) a.push(x.name); } return a; }
@@ -3890,9 +3901,11 @@ window.GoalTree = (function () {
     no = [name].concat(downs(t, name)); return sel.filter(function (x) { return no.indexOf(x) < 0; });
   }
   function drop(t, k) { var no = [get(t, k)].concat(below(t, k)); if (!no[0]) return false; t.nodes = t.nodes.filter(function (x) { return no.indexOf(x) < 0; }); return no.map(function (x) { return x.name; }); }
-  /* 同じ上の目標を持つ目標の中で、上から何番目か(1〜)=優先順位 */
-  function rank(t, k) { var x = get(t, k); return x ? kids(t, x.up).indexOf(x) + 1 : 0; }
-  return { base: base, fix: fix, get: get, byName: byName, kids: kids, depth: depth, key: key, ups: ups, downs: downs, names: names, open: open, add: add, rename: rename, move: move, places: places, place: place, can: can, put: put, note: note, lack: lack, shown: shown, pick: pick, drop: drop, lvName: lvName, rank: rank };
+  /* 優先順位。保存はせず、いつも並びから数える(動かしても足しても、番号は崩れない) */
+  function order(t) { var o = {}, n = 0; (function walk(up) { kids(t, up).forEach(function (x) { o[x.id] = ++n; walk(x.id); }); })(""); return o; }
+  function rank(t, k) { return order(t)[k] || 0; }
+  function sort(t, ns) { var a = names(t); function at(n) { var i = a.indexOf(n); return i < 0 ? a.length : i; } return ns.map(function (n, i) { return [n, at(n), i]; }).sort(function (x, y) { return x[1] - y[1] || x[2] - y[2]; }).map(function (x) { return x[0]; }); }
+  return { base: base, fix: fix, get: get, byName: byName, kids: kids, depth: depth, key: key, ups: ups, downs: downs, names: names, open: open, add: add, rename: rename, move: move, places: places, place: place, can: can, put: put, note: note, shown: shown, pick: pick, drop: drop, lvName: lvName, rank: rank, order: order, sort: sort };
 })();
 </script>
 <!-- /part:GoalTree -->
@@ -3928,7 +3941,7 @@ window.GoalPick = (function () {
 })();
 </script>
 <!-- /part:GoalPick -->
-<!-- part:GoalEdit v202701021116 needs:Ui,Btn,GoalTree,GoalPick(見た目 .gp .gp-k),DragRow,Contrib -->
+<!-- part:GoalEdit v202701021723 needs:Ui,Btn,GoalTree,GoalPick(見た目 .gp .gp-k),DragRow,Contrib -->
 <style>
 .gel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s1);margin-bottom:var(--s1)}
 .gel input{min-width:0;padding:0 var(--s1)}
@@ -3938,13 +3951,11 @@ window.GoalPick = (function () {
 .gd>.pbtn{grid-column:3;border-radius:var(--r1)}
 .gd:first-child{border-top:0}
 .gd .pbtn>span{display:block;font-size:var(--f3);font-weight:400;color:var(--sub);margin-top:2px}
-.gd .pbtn>span.no{color:var(--warn-t)}
 .gd .rk{font-size:var(--f3);color:var(--acc-t);font-weight:700;white-space:nowrap;text-align:center;line-height:1.25}
 .gd .rk small{display:block;font-size:10px;font-weight:400;color:var(--sub)}
-.geb .no{border-color:var(--warn)}
 </style>
 <script>
-/* GoalEdit: 目標の画面。主な役目は優先順位を決めること=同じ階層の中で上にあるほど優先(何位かを行に出す)。行をつかんで行の間に落とすと順位が変わり、別の目標の上に落とすとその下位になる。段の数に上限は無い(3段目より下は、はじめは畳んでおく)
+/* GoalEdit: 目標の画面。主な役目は優先順位を決めること=上にあるほど優先(上から通しの番号を行に出す。畳んだ中の目標も数える)。行をつかんで行の間に落とすと順位が変わり、別の目標の上に落とすとその下位になる。段の数に上限は無い(3段目より下は、はじめは畳んでおく)
    目標を押すと、名前・上の目標・達成の条件・期限・達成できなければどうなるか・自分への前向きな印象を直せる。その目標に寄与しているタスクも小さく出す
    GoalEdit.mount(要素, {tree()=木, tasks(目標の名前)=[{name, n:寄与の大きさ 1〜5(無ければ 0)}], changed()=保存, renamed(前の名前, 新しい名前), undoable(する, 文)=木を直して『元に戻す』を出す, make(上の id)=新しい目標の質問へ, toast(文)}) = {open(開いておく id), draw()} */
 window.GoalEdit = (function () {
@@ -3957,22 +3968,22 @@ window.GoalEdit = (function () {
       var ts = o.tasks(x.name);
       return '<div class="geb"><input type="text" data-genm="' + esc(x.id) + '" value="' + esc(x.name) + '" aria-label="目標の名前">' +
         '<div class="gem">' + Btn.mv("up", 'data-geu="' + esc(x.id) + '"') + Btn.mv("down", 'data-ged="' + esc(x.id) + '"') + '<select data-gep="' + esc(x.id) + '" aria-label="上の目標">' + Ui.opts(GoalTree.places(t, x.id), x.up) + "</select>" + Btn.html(Btn.icon("trash"), { kind: "raw", icon: false, cls: "mv", attr: 'data-gex="' + esc(x.id) + '" aria-label="' + esc(x.name) + 'を消す"' }) + "</div>" +
-        F.map(function (f) { var at2 = ' data-gef="' + f[0] + '" id="ge-' + f[0] + '"' + (/miss|good/.test(f[0]) && !x[f[0]] ? ' class="no"' : ""); return '<label class="f" for="ge-' + f[0] + '">' + f[1] + "</label>" + (f[0] === "due" ? '<input type="date"' + at2 + ' value="' + esc(x.due) + '">' : '<textarea rows="1"' + at2 + ">" + esc(x[f[0]]) + "</textarea>"); }).join("") +
+        F.map(function (f) { var at2 = ' data-gef="' + f[0] + '" id="ge-' + f[0] + '"'; return '<label class="f" for="ge-' + f[0] + '">' + f[1] + "</label>" + (f[0] === "due" ? '<input type="date"' + at2 + ' value="' + esc(x.due) + '">' : '<textarea rows="1"' + at2 + ">" + esc(x[f[0]]) + "</textarea>"); }).join("") +
         (ts.length ? '<label class="f">寄与しているタスク</label><div class="wrapb u-mt0">' + ts.map(function (y) { return Btn.html(esc(y.name) + (y.n ? ' <span class="sub">' + Contrib.SIZE[y.n - 1] + "</span>" : ""), { kind: "raw", icon: false, cls: "pbtn", attr: 'data-exi="' + esc(y.name) + '"' }); }).join("") + "</div>" : "") +
         Btn.html("下の" + esc(GoalTree.lvName(t, d + 1)) + "を足す", { kind: "add", wide: true, cls: "u-mt8", attr: 'data-gea="' + esc(x.id) + '"' }) + "</div>";
     }
     function shown(x, d) { return x.id in fold ? fold[x.id] : d < DEEP; }
-    function level(t, up, d) {
-      return GoalTree.kids(t, up).map(function (x, i) {
+    function level(t, up, d, no) {
+      return GoalTree.kids(t, up).map(function (x) {
         var n = GoalTree.kids(t, x.id).length, un = n && shown(x, d), op = at === x.id;
-        return '<div class="gp gd" data-dg="' + esc(x.id) + '"><button type="button" class="dgg" aria-label="' + esc(x.name) + 'をつかむ"></button><span class="rk">' + (i + 1) + "位" + (d > 3 ? "<small>" + esc(GoalTree.lvName(t, d)) + "</small>" : "") + "</span>" + Btn.html(esc(x.name) + (op ? "" : lines(x)), { kind: "raw", icon: false, cls: "pbtn", attr: 'data-geo="' + esc(x.id) + '" aria-expanded="' + op + '"' }) +
-          (n ? Btn.html(Btn.icon("next"), { kind: "raw", icon: false, cls: "mv", attr: 'data-gec="' + esc(x.id) + '" data-on="' + (un ? 1 : "") + '" aria-expanded="' + !!un + '" aria-label="' + esc(x.name) + 'の下の目標"' }) : "") + "</div>" + (op ? box(t, x, d) : "") + (un ? '<div class="gp-k">' + level(t, x.id, d + 1) + "</div>" : "");
+        return '<div class="gp gd" data-dg="' + esc(x.id) + '"><button type="button" class="dgg" aria-label="' + esc(x.name) + 'をつかむ"></button><span class="rk">' + no[x.id] + "位" + (d > 3 ? "<small>" + esc(GoalTree.lvName(t, d)) + "</small>" : "") + "</span>" + Btn.html(esc(x.name) + (op ? "" : lines(x)), { kind: "raw", icon: false, cls: "pbtn", attr: 'data-geo="' + esc(x.id) + '" aria-expanded="' + op + '"' }) +
+          (n ? Btn.html(Btn.icon("next"), { kind: "raw", icon: false, cls: "mv", attr: 'data-gec="' + esc(x.id) + '" data-on="' + (un ? 1 : "") + '" aria-expanded="' + !!un + '" aria-label="' + esc(x.name) + 'の下の目標"' }) : "") + "</div>" + (op ? box(t, x, d) : "") + (un ? '<div class="gp-k">' + level(t, x.id, d + 1, no) + "</div>" : "");
       }).join("");
     }
     function reveal(k) { var t = o.tree(), x = GoalTree.get(t, k), n = 0; while (x && x.up && n++ < t.nodes.length) { fold[x.up] = true; x = GoalTree.get(t, x.up); } }
     function draw() {
       var t = o.tree(), lv = [], i; for (i = 0; i < Math.max(3, t.lv.length); i++) lv.push(GoalTree.lvName(t, i));
-      el.innerHTML = Ui.card(level(t, "", 0) + Btn.html("新しい目標", { kind: "add", wide: true, cls: "u-mt8", attr: 'data-gea=""' })) + Ui.card('<label class="f u-mt0">段の名前</label><div class="gel">' + lv.map(function (n, i) { return '<input type="text" data-gelv="' + i + '" value="' + esc(n) + '" aria-label="' + (i + 1) + '段目の名前">'; }).join("") + "</div>");
+      el.innerHTML = Ui.card(level(t, "", 0, GoalTree.order(t)) + Btn.html("新しい目標", { kind: "add", wide: true, cls: "u-mt8", attr: 'data-gea=""' })) + Ui.card('<label class="f u-mt0">段の名前</label><div class="gel">' + lv.map(function (n, i) { return '<input type="text" data-gelv="' + i + '" value="' + esc(n) + '" aria-label="' + (i + 1) + '段目の名前">'; }).join("") + "</div>");
     }
     function done() { o.changed(); draw(); }
     DragRow.mount(el, { name: function (k) { return (GoalTree.get(o.tree(), k) || {}).name || ""; }, can: function (k, to, w) { return GoalTree.can(o.tree(), k, to, w); },
@@ -3989,28 +4000,25 @@ window.GoalEdit = (function () {
     });
     el.addEventListener("change", function (ev) {
       var x = ev.target, t = o.tree(), k = x.getAttribute("data-genm"), was;
-      if (k) { was = GoalTree.get(t, k).name; if (x.value.trim() === was) return; if (!GoalTree.rename(t, k, x.value)) { o.toast(x.value.trim() ? "同じ名前の目標があります" : "名前がありません"); x.value = was; } else { o.changed(); o.renamed(was, GoalTree.get(t, k).name); ask(); } }
+      if (k) { was = GoalTree.get(t, k).name; if (x.value.trim() === was) return; if (!GoalTree.rename(t, k, x.value)) { o.toast(x.value.trim() ? "同じ名前の目標があります" : "名前がありません"); x.value = was; } else { o.changed(); o.renamed(was, GoalTree.get(t, k).name); } }
       else if (x.getAttribute("data-gep")) { k = x.getAttribute("data-gep"); o.undoable(function () { return GoalTree.place(o.tree(), k, x.value); }, "移しました"); reveal(k); draw(); }
-      else if (x.getAttribute("data-gef")) { GoalTree.note(GoalTree.get(t, at), x.getAttribute("data-gef"), x.value); o.changed(); x.classList.toggle("no", /miss|good/.test(x.getAttribute("data-gef")) && !x.value.trim()); }
+      else if (x.getAttribute("data-gef")) { GoalTree.note(GoalTree.get(t, at), x.getAttribute("data-gef"), x.value); o.changed(); }
       else if (x.getAttribute("data-gelv") != null) { k = +x.getAttribute("data-gelv"); while (t.lv.length <= k) t.lv.push(GoalTree.lvName(t, t.lv.length)); if (x.value.trim()) t.lv[k] = x.value.trim(); done(); }
     });
-    /* 名前を直したとき、必ず書く2つが空なら、その欄へ */
-    function ask() { var m = GoalTree.lack(GoalTree.get(o.tree(), at))[0]; if (m) setTimeout(function () { var q = document.getElementById("ge-" + m), f = document.activeElement; if (q && !(f && f !== q && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName))) q.focus(); }, 0); }
     return { open: function (k) { at = k || ""; if (at) reveal(at); draw(); if (at) setTimeout(function () { var b = el.querySelector(".geb"); if (b) b.scrollIntoView({ block: "center" }); }, 0); }, draw: draw };
   }
   return { mount: mount };
 })();
 </script>
 <!-- /part:GoalEdit -->
-<!-- part:GoalAsk v202701021116 needs:Ui,GoalTree,AskPage -->
+<!-- part:GoalAsk v202701021723 needs:Ui,GoalTree,AskPage -->
 <script>
-/* GoalAsk: 新しい目標を決めるときの質問(名前・上の目標・達成の条件・期限・達成できなければどうなるか・自分への前向きな印象)。名前と最後の2つは必ず入れる
+/* GoalAsk: 新しい目標を決めるときの質問(名前・上の目標・達成の条件・期限・達成できなければどうなるか・自分への前向きな印象)。必ず入れるのは名前だけ
    GoalAsk.flow({tree()=木, up=はじめの上の目標の id, make({name, up, cond, due, miss, good})=木に入れて、その目標(だめなら空), done(目標), quit(), toast(文)}) = AskPage の流れ */
 window.GoalAsk = (function () {
   var esc = Ui.esc;
   function text(k, label, ph) { return function (d) { return '<textarea rows="3" data-ga="' + k + '" aria-label="' + label + '"' + (ph ? ' placeholder="' + ph + '"' : "") + ">" + esc(d[k]) + "</textarea>"; }; }
   function put(t, d) { var k = t.getAttribute("data-ga"); if (k) d[k] = t.value; }
-  function blank(k, no) { return function (d) { return String(d[k] || "").trim() ? "" : no; }; }
   function page(q, k, html, more) { return Object.assign({ q: q, html: html, input: put, change: put, skip: function (d) { d[k] = ""; } }, more || {}); }
   function flow(o) {
     return { key: "goal", title: "新しい目標", quit: o.quit, fresh: function () { return { name: "", up: o.up || "", cond: "", due: "", miss: "", good: "" }; },
@@ -4021,8 +4029,8 @@ window.GoalAsk = (function () {
           page("どの目標の下に入れますか？", "up", function (d) { var a = GoalTree.places(t, ""); if (!a.some(function (x) { return x[0] === d.up; })) d.up = ""; return '<select data-ga="up" aria-label="上の目標">' + Ui.opts([["", "いちばん上(" + GoalTree.lvName(t, 0) + ")"]].concat(a.slice(1)), d.up) + "</select>"; }),
           page("何ができたら達成ですか？", "cond", text("cond", "達成の条件")),
           page("いつまでに達成しますか？", "due", function (d) { return '<input type="date" data-ga="due" value="' + esc(d.due) + '" aria-label="期限">'; }),
-          page("達成できなかったら、どうなりますか？", "miss", text("miss", "達成できなければどうなるか"), { must: blank("miss", "達成できなかったらどうなるかを入れてください") }),
-          page("達成したら、自分にどんな前向きな印象を持てますか？", "good", text("good", "自分への前向きな印象", "例: 自分は自分との約束を守る"), { must: blank("good", "自分への前向きな印象を入れてください") })
+          page("達成できなかったら、どうなりますか？", "miss", text("miss", "達成できなければどうなるか")),
+          page("達成したら、自分にどんな前向きな印象を持てますか？", "good", text("good", "自分への前向きな印象", "例: 自分は自分との約束を守る"))
         ];
       },
       done: function (d) { var x = o.make(d); if (!x) { o.toast("同じ名前の目標があります"); return false; } o.done(x); } };
@@ -5127,7 +5135,7 @@ window.GCal = (function () {
 </style>
 <script>
 (function () {
-  var VER = "202701021116";
+  var VER = "202701021723";
   var KEY = "body_make_data_v1";
   var DKEY = "body_make_daily_v1";
   var NKEY = "body_make_foods_v1", NUT = null, NIDX = null;
@@ -5831,12 +5839,14 @@ window.GCal = (function () {
   }
   function paintHome() {
     var s = sess(false) || newDay();
-    $("sleep").value = s.sleep; $("rhr").value = s.rhr; $("hrv").value = s.hrv; $("vo2").value = s.vo2 == null ? "" : s.vo2; $("stress").value = s.stress == null ? "" : s.stress; $("bed").value = s.bed || ""; $("at").value = s.at || "";
+    $("bed").value = s.bed || ""; $("at").value = s.at || "";
     Seg.mount("fat", "fat", Seg.nums(5)); Seg.set("fat", "fat", s.fatigue);
     Seg.mount("fatm", "fatm", Seg.nums(5)); Seg.set("fatm", "fatm", s.fm);
     renderCal(); renderHome();
   }
-  function paintSet() { ensureNut(); renderSet(); refreshPreview(); renderNotify(); renderGarmin(); renderGoogle(); renderNut(); Seg.mount("thseg", "th", [["auto", "自動"], ["dark", "暗い"], ["light", "明るい"]]); Seg.set("thseg", "th", Theme.get()); }
+  /* 睡眠・心拍を手で入れる欄(歯車の中)。選んでいる日の分 */
+  function paintHand() { var s = sess(false) || newDay(); $("gmhd").textContent = md(cur) + " の数字を手で入れる"; GarminCard.HAND.forEach(function (x) { $(x[0]).value = s[x[0]] == null ? "" : s[x[0]]; }); }
+  function paintSet() { paintHand(); ensureNut(); renderSet(); refreshPreview(); renderNotify(); renderGarmin(); renderGoogle(); renderNut(); Seg.mount("thseg", "th", [["auto", "自動"], ["dark", "暗い"], ["light", "明るい"]]); Seg.set("thseg", "th", Theme.get()); }
   function lists() { $("nutlist").innerHTML = opt("nut").map(function (n) { return Ui.opt(n, ""); }).join(""); $("foodlist").innerHTML = S.foods.map(function (f) { return Ui.opt(f.name, ""); }).join(""); }
   function paintDo() {
     $("plansel").innerHTML = dayMenu();
@@ -5873,7 +5883,8 @@ window.GCal = (function () {
     return b && function () { b(); a(); S.plan = was[0]; S.planx = was[1]; };
   }
   function menuGears(items) { var o = []; items.forEach(function (x) { Combo.split((ledFind(x) || {}).gear).forEach(function (g) { if (o.indexOf(g) < 0) o.push(g); }); }); return o; }
-  function menuSum(m) { return Contrib.total(Contrib.sum(m.items.map(ledFind).filter(Boolean))); }
+  /* 目標ごとの寄与の合計(優先順位の順) */
+  function menuSum(m) { var t = goalTree(), by = {}, a = Contrib.sum(m.items.map(ledFind).filter(Boolean)), all = GoalTree.names(t); a.forEach(function (x) { by["$" + x.name] = x; }); return Contrib.total(GoalTree.sort(t, a.map(function (x) { return x.name; })).map(function (n) { return by["$" + n]; }), function (n) { return all.indexOf(n) + 1; }); }
   function paintMenus() {
     $("menulist").innerHTML = MenuView.list({ menus: S.menus, days: menuDays, useLabel: md(cur) + " に入れる", tag: toolTag, kind: kindOf, memo: memoOf, load: menuLoad, open: function (id, x) { return !!openMf[id + "|" + x]; }, steps: stepsOf, gears: function (m) { return menuGears(m.items); }, sum: menuSum });
   }
@@ -6900,7 +6911,7 @@ window.GCal = (function () {
   }
   var geAt = "";   // 質問で足した目標。戻った階層の画面で開いておく
   var GG = null;
-  function paintGoals() { var a = aimAt(cur); $("aimbar").innerHTML = AimBar.html(a && { id: a.id, names: Aims.of(a), days: md(a.from) + "〜" + md(a.until) }); if (!GG) GG = goalEdit($("goalbox")); GG.draw(); }
+  function paintGoals() { var a = aimAt(cur); $("aimbar").innerHTML = AimBar.html(a && { id: a.id, names: GoalTree.sort(goalTree(), Aims.of(a)), days: md(a.from) + "〜" + md(a.until) }); if (!GG) GG = goalEdit($("goalbox")); GG.draw(); }
   /* ---- 質問ごとのページ(部品 AskPage)。目標は GoalAsk、メニューは MenuAsk。途中の入力は、この端末に覚える(DRAFT) ---- */
   var AK = null, DRAFT = "body_make_draft_v1";
   function drafts() { try { return JSON.parse(localStorage.getItem(DRAFT)) || {}; } catch (e) { return {}; } }
@@ -6992,7 +7003,7 @@ window.GCal = (function () {
     if (t === "flow" && FL) FL.render();
     if (t === "mind") renderMind();
     var dayed = t === "do" || t === "eat" || t === "menus"; show($("daybar"), dayed); show($("anbar"), t === "anal"); show(document.querySelector("header.top"), !dayed && t !== "anal");
-    paint();
+    paint(); if (t === "home") gmAuto();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   /* 『戻る』: 開く前の画面へ。選んでいる途中で欄を直しに来たときは、続きから */
@@ -7655,7 +7666,7 @@ window.GCal = (function () {
     L.push("次の記録を見て、トレ・食事・疲労の傾向と、来週の調整案を、方針と重点に合わせて出してください。");
     L.push("方針: " + dir + (slim ? "(一気に痩身)" : ""));
     if (shapeOn().length) L.push("体型の目標: " + shapeOn().map(function (k) { return ShapeGoal.find(k).name; }).join("、"));
-    var am0 = aimAt(dstr(new Date())); if (am0) L.push("いまの目標: " + Aims.of(am0).join("、") + "(" + md(am0.from) + "〜" + md(am0.until) + ")");
+    var am0 = aimAt(dstr(new Date())); if (am0) L.push("いまの目標: " + GoalTree.sort(goalTree(), Aims.of(am0)).join("、") + "(" + md(am0.from) + "〜" + md(am0.until) + ")");
     L.push("重点: " + ((g.focus || []).length ? g.focus.join("、") : "なし"));
     if ($("aiprof").checked) {
       var p = S.profile || {}, T = targets(), pt = [];
@@ -7747,10 +7758,10 @@ window.GCal = (function () {
     var m = s.replace(/,/g, "").match(/\d+(\.\d+)?/);
     return m ? parseFloat(m[0]) : null;
   }
-  function putDays(pl) {
+  function setDays(pl) {
     pl.dates.forEach(function (d) { var s = S.sessions[d] || (S.sessions[d] = newDay()); Object.keys(pl.set[d]).forEach(function (f) { s[f] = pl.set[d][f]; }); });
-    saveNow(); render();
   }
+  function putDays(pl) { setDays(pl); saveNow(); render(); }
   var CSVF = [["date", "日付"]].concat(DayImport.F);
   function csvRenderMap() {
     var opt = Ui.opt("", "なし") + csvSt.rows[0].map(function (h, i) { return Ui.opt(i, h || ("列" + (i + 1))); }).join("");
@@ -7815,25 +7826,33 @@ window.GCal = (function () {
     $("gm").innerHTML = GarminView.html({ has: GM.has, until: gmUntil(), busy: GM.busy, over: GM.over, res: GM.res, plan: GM.by ? DayImport.html(gmPlan(), 'data-gm="apply"', md, GM.over ? "上書き" : "入力済み") : "" });
     if (GM.has) Seg.set("gmseg", "gmd", String(GM.days));
   }
-  function gmHas(on) { GM.has = on; GM.by = GM.res = null; Garmin.reset(); renderGarmin(); renderGmHome(); }
+  function gmHas(on) { gmBad(); GM.has = on; GM.by = GM.res = null; Garmin.reset(); renderGarmin(); renderGmHome(); }
   /* ホームの『Garmin』の欄。その日に数字が無ければ、前の2週間でいちばん近い日のものを出す */
   function renderGmHome() {
     var k = plugin("BmKey"), a = GarminCard.vals(S.sessions[cur]), d = cur, at = gmKeep("at"), i, t;
     $("fatmet").innerHTML = GarminCard.chips(a);
     for (i = 1; i < 15 && !a.length; i++) { d = shiftDay(cur, -i); a = GarminCard.vals(S.sessions[d]); }
-    t = at && new Date(at); $("gmh").innerHTML = GarminCard.html({ key: !k ? "" : GM.has ? "on" : "off", busy: GM.busy, at: t ? md(dstr(t)) + " " + p2(t.getHours()) + ":" + p2(t.getMinutes()) : "", day: a.length && d !== cur ? md(d) + " の数字" : "", vals: a });
+    show($("gmhome"), !!k || !!a.length);
+    t = at && new Date(at); $("gmh").innerHTML = GarminCard.html({ key: !k ? "" : GM.has ? "on" : "off", busy: GM.busy, at: t ? md(dstr(t)) + " " + p2(t.getHours()) + ":" + p2(t.getMinutes()) : "", day: a.length && d !== cur ? md(d) + " の数字" : "", err: gmKeep("err"), vals: a });
   }
-  /* 直近7日を取ってきて、そのまま入れる。手で入れた数字は変えない */
-  function gmPull() {
+  /* 最後の失敗(いつ・文)。この端末だけに覚える。空で呼ぶと消す */
+  function gmBad(t, say) { gmKeep("bad", t || 0); gmKeep("err", say || ""); }
+  function gmNg(r) { return r.ng.length ? "取れなかった: " + r.ng.map(function (x) { return x.name; }).join("、") : ""; }
+  /* 直近7日を取ってきて、そのまま入れる。手で入れた数字は変えない。auto=自動(知らせを出さず、失敗は欄に小さく出すだけ)。ほかの画面で入力していても、その欄は作り直さない */
+  function gmPull(auto) {
     var t = dstr(new Date()); if (GM.busy) return; GM.busy = "home"; renderGmHome();
     Garmin.pull(shiftDay(t, -6), t).then(function (r) {
-      var pl = DayImport.plan(r.by, function (d) { return GarminCard.open(S.sessions[d]); }, false);
-      GM.busy = ""; gmKeep("at", Date.now()); putDays(pl);
+      var pl = DayImport.plan(r.by, function (d) { return GarminCard.open(S.sessions[d]); }, false), ng = gmNg(r);
+      GM.busy = ""; gmKeep("at", Date.now()); gmBad(0, ng); setDays(pl);
       Object.keys(r.by).forEach(function (d) { var s = S.sessions[d]; if (!s) return; s.gm = s.gm || {}; Object.keys(r.by[d]).forEach(function (f) { if (Number(s[f]) === r.by[d][f]) s.gm[f] = r.by[d][f]; }); });
-      saveNow(); renderGmHome();
-      Toast.show(r.ng.length ? "取れなかった: " + r.ng.map(function (x) { return x.name; }).join("、") : pl.dates.length ? pl.dates.length + " 日ぶん取り込みました" : "新しい数字はありません", { ok: !r.ng.length && !!pl.dates.length });
-    }).catch(function (e) { GM.busy = ""; renderGmHome(); Toast.show(GarminView.fail(e), { ms: 5000 }); });
+      saveNow(); stale(); gmDone();
+      if (!auto) Toast.show(ng || (pl.dates.length ? pl.dates.length + " 日ぶん取り込みました" : "新しい数字はありません"), { ok: !ng && !!pl.dates.length });
+    }).catch(function (e) { GM.busy = ""; gmBad(Date.now(), GarminView.fail(e)); gmDone(); if (!auto) Toast.show(GarminView.fail(e), { ms: 5000 }); });
   }
+  function gmDone() { if (tab === "home") softPaint(); else if (tab === "set") { renderGarmin(); if (!$("gmhand").contains(document.activeElement)) paintHand(); } }
+  /* ホームを開いたとき(アプリに戻ったときも)、キーがあれば1日1回、自動で取り込む */
+  function gmAuto() { if (GM.has && !GM.busy && tab === "home" && !document.hidden && GarminCard.due(Date.now(), +gmKeep("at"), +gmKeep("bad"))) gmPull(true); }
+  document.addEventListener("visibilitychange", gmAuto);
   $("gmh").addEventListener("click", function (ev) {
     var b = ev.target.closest("[data-gmh]"); if (!b) return;
     if (b.getAttribute("data-gmh") === "pull") gmPull(); else { showTab("set"); $("gmbox").scrollIntoView(); var q = $("gm-key"); if (q) q.focus({ preventScroll: true }); }
@@ -7846,7 +7865,7 @@ window.GCal = (function () {
     Garmin.init({ now: function () { return Date.now(); },
       http: function (q) { return plugin("CapacitorHttp").request({ method: q.method, url: q.url, headers: q.headers, connectTimeout: 30000, readTimeout: 60000, responseType: "text" }); },
       key: function () { return plugin("BmKey").get().then(function (r) { return (r && r.value) || ""; }); } });
-    plugin("BmKey").get().then(function (r) { GM.has = !!(r && r.value); renderGarmin(); renderGmHome(); }).catch(function () {});
+    plugin("BmKey").get().then(function (r) { GM.has = !!(r && r.value); renderGarmin(); renderGmHome(); gmAuto(); }).catch(function () {});
   }
   $("gmbox").addEventListener("click", function (ev) {
     var b = ev.target.closest("button"); if (!b) return;
