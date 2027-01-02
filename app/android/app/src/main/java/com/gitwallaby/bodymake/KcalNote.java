@@ -117,10 +117,12 @@ final class KcalNote {
                 .build();
         Intent open = new Intent(c, KcalActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         PendingIntent tap = PendingIntent.getActivity(c, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String body = text == null ? x.optString("body") : text;
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_bm)
                 .setContentTitle(x.optString("title"))
-                .setContentText(text == null ? x.optString("body") : text)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body)) // 長い名前も折り返して全部読める
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(!alert)

@@ -16,6 +16,7 @@
     <string name="kcal_bad">記録できませんでした</string>
     <string name="kcal_add">食品を追加</string>
     <string name="kcal_more">成分を追加</string>
+    <string name="kcal_full">全文</string>
     <string name="kcal_send">送信</string>
     <string-array name="kcal_units">
         <item>g</item>

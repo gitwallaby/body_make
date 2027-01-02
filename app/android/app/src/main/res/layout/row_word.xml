@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 食事記録の窓の候補の1行: 名前(3行まで折り返す)と、長いときだけ出る『…』 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingStart="12dp">
+
+    <TextView
+        android:id="@+id/word_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="3"
+        android:paddingTop="6dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="6dp"
+        android:textAppearance="?android:attr/textAppearanceListItemSmall"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/word_more"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:clickable="true"
+        android:contentDescription="@string/kcal_full"
+        android:focusable="false"
+        android:gravity="center"
+        android:text="…"
+        android:textSize="18sp"
+        android:visibility="gone" />
+</LinearLayout>
